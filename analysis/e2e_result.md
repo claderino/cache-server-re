@@ -279,6 +279,17 @@ orig = 1600150002000000000000003f420f00000000000300
 ours = 1600150002000000000000003f420f00000000000300
 ```
 
+## RestoreCharacter (cmd 22) differential
+
+Format `hqq` = `[tid q][pcId q]`; success `0x17`, failure `0x18`. With a
+non-existent character both daemons emit the identical failure frame after
+`usp_RestoreCharacter`:
+
+```
+orig = 1600180002000000000000003f420f00000000000300
+ours = 1600180002000000000000003f420f00000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

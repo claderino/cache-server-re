@@ -62,6 +62,7 @@ int CacheDB_UpdateGuildMemberGrade(long long guildId, long long pcId, unsigned c
 int CacheDB_DeleteGuild(long long guildId, long long pcId);
 int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_DeleteCharacterSimple(long long pcId);
+int CacheDB_RestoreCharacterSimple(long long pcId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;
