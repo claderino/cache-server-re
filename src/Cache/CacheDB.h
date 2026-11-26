@@ -67,6 +67,16 @@ int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message);
 int CacheDB_UpdateGuildFlagBearer(long long guildId, long long oldPcid, long long newPcid,
                                   unsigned int duration, DbTimestamp* limitTime);
+struct RewardItem {
+    int itemDataId;
+    short itemLevel;
+    int itemAmount;
+    long long itemAmountLimit;
+};
+int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short schedule,
+                                      short ranking, int rewardDataId,
+                                      const RewardItem* items, int itemCount,
+                                      long long* rewardId);
 struct GuildMemberRow {
     long long pcId;
     unsigned char grade;

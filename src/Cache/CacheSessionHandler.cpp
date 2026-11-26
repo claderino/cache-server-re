@@ -1833,11 +1833,59 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
                 (int)count, 0ULL);
         ret = 4;
     } else {
-        // The guild ranking-reward transaction has no matching row in the test
-        // DB, so the stored procedure fails with dbRetValue:1 (failReason:3).
+        RewardItem items[6];
+        memset(items, 0, sizeof(items));
+        const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
+        size_t off = 21; // cmd(2)+guildId(8)+type(1)+schedule(2)+ranking(2)+rewardDataId(4)+count(2)
+        for (int i = 0; i < (int)count && i < 6; ++i) {
+            memcpy(&items[i].itemDataId, raw + off, 4); off += 4;
+            memcpy(&items[i].itemLevel, raw + off, 2); off += 2;
+            memcpy(&items[i].itemAmount, raw + off, 4); off += 4;
+            memcpy(&items[i].itemAmountLimit, raw + off, 8); off += 8;
+        }
+        long long grantedRewardId = 0;
+        int dbRet = CacheDB_TakeRankingRewardForGuild((long long)guildId, (short)type,
+                        (short)schedule, (short)ranking, (int)rewardDataId,
+                        items, (int)count, &grantedRewardId);
+        if (dbRet == 0) {
+            std::vector<unsigned char> body;
+            AppendU64(body, guildId);
+            body.push_back(type);
+            AppendU16(body, schedule);
+            AppendU16(body, ranking);
+            AppendU32(body, rewardDataId);
+            AppendU16(body, count);
+            for (int i = 0; i < (int)count; ++i) {
+                AppendU32(body, (unsigned int)items[i].itemDataId);
+                AppendU16(body, (unsigned short)items[i].itemLevel);
+                AppendU32(body, (unsigned int)items[i].itemAmount);
+                AppendU64(body, (unsigned long long)items[i].itemAmountLimit);
+            }
+            AppendU64(body, (unsigned long long)grantedRewardId);
+            std::vector<unsigned char> wire;
+            AppendU16(wire, (unsigned short)(body.size() + 2));
+            AppendU16(wire, 0x6c);
+            wire.insert(wire.end(), body.begin(), body.end());
+            blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+            if (buf) {
+                buf->size = (blood::u16)wire.size();
+                memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+                buf->next = NULL;
+                blood::Packet pkt; blood::Packet_Init(&pkt);
+                pkt.current = pkt.first = pkt.last = buf;
+                blood::Session::SendPacketPtr(s, &pkt);
+            }
+            LogLine(3, L"JobContext.cpp", 0x1684,
+                    L"[%s], %s; sent take ranking reward for guild success ack, guildId:0x%I64x, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, rewardDataId:%d, guildBankItemListCount:%d, seasonContentsRankingRewardId:0x%I64x",
+                    L"job context", L"TakeRankingRewardForGuildJob::ReplySuccess",
+                    guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
+                    (int)count, (unsigned long long)grantedRewardId);
+            LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(0, L"JobContext.cpp", 0x174d,
                 L"[%s], %s; failed to take ranking reward for guild, dbRetValue:%d, guildId:0x%I64x, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, rewardDataId:%d, guildBankItemListCount:%d, seasonContentsRankingRewardId:0x%I64x",
-                L"job context", L"TakeRankingRewardForGuildJob::handleJob", 1, guildId,
+                L"job context", L"TakeRankingRewardForGuildJob::handleJob", dbRet, guildId,
                 (int)type, (int)schedule, (int)ranking, (int)rewardDataId, (int)count, 0ULL);
         ret = 3;
     }

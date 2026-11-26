@@ -1127,6 +1127,81 @@ int CacheDB_RegisterGuildUniformWithDeletion(long long guildId, long long delId,
     return ret;
 }
 
+int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short schedule,
+                                      short ranking, int rewardDataId,
+                                      const RewardItem* items, int itemCount,
+                                      long long* rewardId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    *rewardId = 0;
+    SQLLEN ind[33] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_TakeSeasonContentsGuildRankingReward(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(type), 0, &type, sizeof(type), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(schedule), 0, &schedule, sizeof(schedule), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(ranking), 0, &ranking, sizeof(ranking), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 6, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(rewardDataId), 0, &rewardDataId, sizeof(rewardDataId), &ind[5]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 7, SQL_PARAM_OUTPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(*rewardId), 0, rewardId, sizeof(*rewardId), &ind[6]);
+        if (!RcOk(rc)) break;
+        static int s_dataId[6];
+        static short s_level[6];
+        static int s_amount[6];
+        static long long s_limit[6];
+        for (int i = 0; i < 6; ++i) {
+            s_dataId[i] = (i < itemCount) ? items[i].itemDataId : 0;
+            s_level[i] = (i < itemCount) ? items[i].itemLevel : 0;
+            s_amount[i] = (i < itemCount) ? items[i].itemAmount : 0;
+            s_limit[i] = (i < itemCount) ? items[i].itemAmountLimit : 0;
+        }
+        int slot = 8;
+        for (int i = 0; i < 6; ++i) {
+            SQLSMALLINT casts[4] = {SQL_C_SLONG, SQL_C_SSHORT, SQL_C_SLONG, SQL_C_SBIGINT};
+            SQLSMALLINT sqlTypes[4] = {SQL_INTEGER, SQL_SMALLINT, SQL_INTEGER, SQL_BIGINT};
+            void* vals[4] = {&s_dataId[i], &s_level[i], &s_amount[i], &s_limit[i]};
+            SQLULEN sizes[4] = {sizeof(int), sizeof(short), sizeof(int), sizeof(long long)};
+            for (int k = 0; k < 4; ++k) {
+                if (i >= itemCount) ind[slot - 1] = SQL_NULL_DATA;
+                rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)slot, SQL_PARAM_INPUT,
+                                      casts[k], sqlTypes[k], sizes[k], 0,
+                                      vals[k], sizes[k], &ind[slot - 1]);
+                if (!RcOk(rc)) break;
+                ++slot;
+            }
+            if (!RcOk(rc)) break;
+        }
+        if (!RcOk(rc)) break;
+        int transactionType = 1;
+        rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)slot, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(transactionType), 0, &transactionType,
+                              sizeof(transactionType), &ind[slot - 1]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

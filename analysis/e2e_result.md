@@ -885,6 +885,23 @@ pointers, not ASCII tokens. Flat payload probing therefore cannot reach the
 success path — a full counted-field decompose implementation would be required.
 The existing invalid/DB-failure paths remain oracle-matched.
 
+## TakeRankingRewardForGuild (cmd 107) success transaction — now ported
+
+Recovered the correct request layout (`q guildId, c type, h schedule, h ranking,
+i rewardDataId, C itemCount, [item: i/h/i/q] × count, q rewardId`). Added
+`CacheDB_TakeRankingRewardForGuild` binding all 31 parameters of
+`usp_TakeSeasonContentsGuildRankingReward` (including the 6-item NULL-padded
+list and OUTPUT reward ID), plus the success reply `hqchhiCihiq;q` cmd `0x6c`.
+
+```
+orig/ours = 31006c00ba1b0f000000000001020300040100000001006b5e0c0001000100000064000000000000000100000000000000
+DB: SeasonContentsGuildRankingReward row inserted (identity reseeded for parity)
+LOGS: JobContext.cpp 5892 (success), 5922/5965 (failure) identical
+```
+
+**Note:** the earlier "counted-field" conclusion was wrong — the format string
+works with ordinary `Packet_Decompose`; the bad probe had an extra `u64`.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
