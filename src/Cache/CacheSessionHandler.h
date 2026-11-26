@@ -56,6 +56,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameMakeGuildCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameRegisterGuildUniformExact(blood::Session*, blood::Packet*);
 bool HandleGamePutOnGuildUniformExact(blood::Session*, blood::Packet*);
+bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session*, blood::Packet*);
 bool HandleGameArchivePostExact(blood::Session*, blood::Packet*);
 bool HandleGameChangePostTypeExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostAttachmentExact(blood::Session*, blood::Packet*);

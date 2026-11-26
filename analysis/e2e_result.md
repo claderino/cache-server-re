@@ -681,6 +681,20 @@ LOGS: JobContext.cpp 3702 / 3714 / 3694 identical
 **Limitation:** the successful uniform-equip transaction is not reproduced;
 only the invalid and DB-failure paths are oracle-matched.
 
+## RegisterGuildUniformWithDeletion (cmd 194) — new port
+
+Format `hqqqqi`. Added verification (reason `0x8f`) and DB-failure path
+(reason `3`). Reply `hqqqqE` cmd `0xc4`.
+
+```
+invalid orig/ours = 2600c40002000000000000000000000000000000000000000000000000000000000000008f00
+db-fail  orig/ours = 2600c40002000000000000000600000000000000010000000000000002000000000000000300
+LOGS: JobContext.cpp 3796 / 3808 / 3787 identical
+```
+
+**Limitation:** the successful swap transaction is not reproduced; only the
+invalid and DB-failure paths are oracle-matched.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

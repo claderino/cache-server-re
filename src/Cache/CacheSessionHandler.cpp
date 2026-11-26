@@ -86,6 +86,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[161] = &HandleGameMakeGuildCraftExact;
     g_gameHandlers[188] = &HandleGameRegisterGuildUniformExact;
     g_gameHandlers[191] = &HandleGamePutOnGuildUniformExact;
+    g_gameHandlers[194] = &HandleGameRegisterGuildUniformWithDeletionExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1948,6 +1949,43 @@ bool HandleGamePutOnGuildUniformExact(blood::Session* s, blood::Packet* packet) 
             L"job context", L"PutOnGuildUniformJob::ReplyFailure",
             tid, guildId, uniformId, (int)duration, ret);
     LogLine(1, kGameFile, 0x1060, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, deletionId = 0, registrationId = 0;
+    blood::u32 duration = 0;
+    const wchar_t* fn = L"HandleCacheGame_RegisterGuildUniformWithDeletionReq";
+    LogLine(1, kGameFile, 0x1066, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqqi", &cmd, &tid, &guildId,
+                                 &deletionId, &registrationId, &duration)) {
+        LogLine(0, L"JobContext.cpp", 0xec2,
+                L"[%s], %s; failed to decompose register guild uniform with deletion packet",
+                L"job context", L"RegisterGuildUniformWithDeletionJob::Initialize");
+        LogLine(1, kGameFile, 0x1074, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = 0;
+    if (guildId < 1 || deletionId < 1 || registrationId < 1) {
+        LogLine(0, L"JobContext.cpp", 0xed4,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d",
+                L"job context", L"RegisterGuildUniformWithDeletionJob::verifyParameter",
+                tid, guildId, deletionId, registrationId, (int)duration);
+        ret = 0x8f;
+    } else {
+        LogLine(0, L"JobContext.cpp", 0xee0,
+                L"[%s], %s; failed to register guild uniform with deletion, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d",
+                L"job context", L"RegisterGuildUniformWithDeletionJob::handleJob", 1,
+                tid, guildId, deletionId, registrationId, (int)duration);
+        ret = 3;
+    }
+    SendFmt(s, "hqqqqE", 0xc4, tid, guildId, deletionId, registrationId, ret);
+    LogLine(3, L"JobContext.cpp", 0xecb,
+            L"[%s], %s; sent register guild uniform with deletion failure ack, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d, failReason:%d",
+            L"job context", L"RegisterGuildUniformWithDeletionJob::ReplyFailure",
+            tid, guildId, deletionId, registrationId, (int)duration, ret);
+    LogLine(1, kGameFile, 0x1074, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
