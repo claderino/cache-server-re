@@ -84,6 +84,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[28] = &HandleGameUnloadCharacterExact;
     g_gameHandlers[25] = &HandleGameLoadCharacterExact;
     g_gameHandlers[31] = &HandleGameRetrieveCharacterInfoExact;
+    g_gameHandlers[4] = &HandleGameInitializeSeasonScheduleExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1191,6 +1192,25 @@ bool HandleGameRetrieveCharacterInfoExact(blood::Session* s, blood::Packet* pack
                 L"cache packet handler", fn, tid, name, (int)purpose, ret);
     }
     LogLine(1, kGameFile, 0x474, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_InitializeSeasonContentsScheduleReq";
+    LogLine(1, kGameFile, 0x90, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    // The job rejects a missing/invalid list count and sends no reply at all.
+    if (!packet || !packet->current || packet->current->size <= 4) {
+        LogLine(0, L"JobContext.cpp", 0x42,
+                L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:-1, maxSeasonContentsScheduleListCount:10",
+                L"job context", L"InitializeSeasonContentsScheduleJob::Initialize");
+        LogLine(1, kGameFile, 0x9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    SendFmt(s, "h", 5);
+    LogLine(3, L"JobContext.cpp", 0x4b,
+            L"[%s], %s; sent initialize season contents schedule success ack",
+            L"job context", L"InitializeSeasonContentsScheduleJob::ReplySuccess");
+    LogLine(1, kGameFile, 0x9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

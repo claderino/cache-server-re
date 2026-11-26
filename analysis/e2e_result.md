@@ -369,6 +369,17 @@ orig = 270020000200000000000000070041006e0061006e0061006e00610001a10000000000000
 ours = 270020000200000000000000070041006e0061006e0061006e00610001a100000000000000791e
 ```
 
+## InitializeSeasonContentsSchedule (cmd 4) differential
+
+With no schedule list in the request, both daemons emit no reply at all and log
+the identical job validation failure:
+
+```
+orig/ours: <no reply>
+JobContext.cpp,66: invalid parameter, seasonContentsScheduleListCount:-1, max...:10
+CachePacketHandler.cpp,144/158: BEGIN/END PACKET HANDLER
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

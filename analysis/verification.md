@@ -41,6 +41,7 @@
 | UnloadCharacter diff | direct oracle probe (28) | byte-identical failure frame |
 | LoadCharacter diff | direct oracle probe (25) | byte-identical failure frame |
 | RetrieveCharacterInfo diff | direct oracle probe (31) | byte-identical DB-derived reply |
+| InitializeSeasonSchedule diff | direct oracle probe (4) | same no-reply + identical logs |
 
 ## E2E checks
 
