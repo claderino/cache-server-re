@@ -80,6 +80,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
     g_gameHandlers[19] = &HandleGameDeleteCharacterExact;
     g_gameHandlers[7] = &HandleGameRetrieveFactionStatisticsExact;
+    g_gameHandlers[62] = &HandleGameRetrievePostBriefListExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1060,6 +1061,22 @@ bool HandleGameRetrieveFactionStatisticsExact(blood::Session* s, blood::Packet* 
                 L"cache packet handler", fn, ret);
     }
     LogLine(1, kGameFile, 0xb8, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameRetrievePostBriefListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_RetrievePostBriefListReq";
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x787, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x40, tid, pcId, 2);
+        return true;
+    }
+    LogLine(0, kGameFile, 0x795, L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    SendFmt(s, "hqqE", 0x40, tid, pcId, 0x36);
     return true;
 }
 

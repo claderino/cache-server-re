@@ -53,6 +53,7 @@ bool HandleGameDeleteCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameRestoreCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameRetrievePostExact(blood::Session*, blood::Packet*);
 bool HandleGameRetrieveFactionStatisticsExact(blood::Session*, blood::Packet*);
+bool HandleGameRetrievePostBriefListExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostItemForInsertExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostItemForUpdateExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);

@@ -37,6 +37,7 @@
 | DetachPostItemForInsert diff | direct oracle probe (74) | byte-identical failure frame |
 | DetachPostItemForUpdate diff | direct oracle probe (77) | byte-identical failure frame |
 | FactionStatistics diff | direct oracle probe (7) | byte-identical DB-derived reply |
+| RetrievePostBriefList diff | direct oracle probe (62) | byte-identical failure frame |
 
 ## E2E checks
 
