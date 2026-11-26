@@ -546,6 +546,24 @@ DB: Guild 990126 NotificationMessage = 'hello guild' for both
 LOGS: 3263/3278/3284/3286 and JobContext.cpp 1913 identical
 ```
 
+## UpdateGuildFlagBearer (cmd 110) — new port
+
+Format `hqqcqqi` (`[guildId q][pcId q][type c][current q][new q][duration i]`).
+Added `CacheDB_UpdateGuildFlagBearer` calling
+`usp_UpdateGuildPartyBattleFlagBearer` and `UpdateGuildFlagBearerJob` paths:
+verifyParameter reason `0x04`, DB-failure reason `3`, success `hqqcqqq` cmd
+`0x6f` with the limit-time converted from SQL local DATETIME to UTC epoch
+(`_mktime64`).
+
+```
+invalid orig/ours = 1700700000000000000000000000000000000000000400
+db-fail  orig/ours = 17007000af1b0f0000000000a100000000000000010300
+success  orig = 2d006f00af1b0f...a2000000000000009197086b00000000
+success  ours = 2d006f00af1b0f...a2000000000000009397086b00000000
+  (only the UTC timestamp differs, by the 2 s elapsed between the two runs)
+LOGS: JobContext.cpp 1586/1600/1572 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

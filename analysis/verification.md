@@ -52,6 +52,7 @@
 | Post item detach + crash | direct oracle probe (74/77/83) | byte-identical reasons + logs, no crash |
 | MarkPostType validation | direct oracle probe (86) | byte-identical reasons + logs |
 | UpdateGuildNotificationMessage port | direct oracle probe (131) | byte-identical reply + logs + DB state |
+| UpdateGuildFlagBearer port | direct oracle probe (110) | byte-identical fixed paths, UTC timestamp |
 
 ## E2E checks
 

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cstring>
 #include <stdio.h>
+#include <time.h>
 #include <vector>
 
 namespace cached {
@@ -76,6 +77,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[116] = &HandleGameDeleteGuildExact;
     g_gameHandlers[119] = &HandleGameJoinGuildExact;
     g_gameHandlers[131] = &HandleGameUpdateGuildNotificationExact;
+    g_gameHandlers[110] = &HandleGameUpdateGuildFlagBearerExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1510,6 +1512,73 @@ bool HandleGameUpdateGuildNotificationExact(blood::Session* s, blood::Packet* pa
                 L"cache packet handler", fn, ret, tid, guildId, message);
         LogLine(1, kGameFile, 0xcdd, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
+    return true;
+}
+
+static long long DbTimestampToEpoch(const DbTimestamp& t) {
+    // SQL Server DATETIME values are in local time; _mktime64 interprets the
+    // fields as local time and returns the corresponding UTC epoch seconds.
+    struct tm parts;
+    memset(&parts, 0, sizeof(parts));
+    parts.tm_year = (int)t.year - 1900;
+    parts.tm_mon = (int)t.month - 1;
+    parts.tm_mday = (int)t.day;
+    parts.tm_hour = t.hour;
+    parts.tm_min = t.minute;
+    parts.tm_sec = t.second;
+    parts.tm_isdst = -1;
+    return (long long)_mktime64(&parts);
+}
+
+bool HandleGameUpdateGuildFlagBearerExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    unsigned char type = 0;
+    blood::u64 guildId = 0, pcId = 0, current = 0, next = 0;
+    blood::u32 duration = 0;
+    const wchar_t* fn = L"HandleCacheGame_UpdateGuildFlagBearerReq";
+    LogLine(1, kGameFile, 0xb91, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqcqqi", &cmd, &guildId, &pcId, &type,
+                                 &current, &next, &duration)) {
+        LogLine(0, L"JobContext.cpp", 0x608, L"[%s], %s; failed to decompose update guild flag bearer packet",
+                L"job context", L"UpdateGuildFlagBearerJob::Initialize");
+        LogLine(1, kGameFile, 0xb9f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = 0;
+    DbTimestamp limit;
+    memset(&limit, 0, sizeof(limit));
+    if (guildId == 0 || pcId == 0 || type < 1 || current == 0 || next == 0 || (int)duration < 0) {
+        LogLine(0, L"JobContext.cpp", 0x632,
+                L"[%s], %s; invalid parameter, guildId:0x%I64X, pcId:0x%I64X, seasonContentsType:%d, currentFlagBearer:0x%I64X, newFlagBearer:0x%I64x, updateLimitDuration:%d",
+                L"job context", L"UpdateGuildFlagBearerJob::verifyParameter",
+                guildId, pcId, (int)type, current, next, (int)duration);
+        ret = 4;
+    } else {
+        int dbRet = CacheDB_UpdateGuildFlagBearer((long long)guildId, (long long)current,
+                                                  (long long)next, duration, &limit);
+        if (dbRet != 0) {
+            LogLine(0, L"JobContext.cpp", 0x5fa,
+                    L"[%s], %s; failed to update guild flag bearer, dbRetValue:%d, guildId:0x%I64X, pcId:0x%I64X, seasonContentsType:%d, currentFlagBearer:0x%I64X, newFlagBearer:0x%I64x, updateLimitDuration:%d",
+                    L"job context", L"UpdateGuildFlagBearerJob::handleJob", dbRet,
+                    guildId, pcId, (int)type, current, next, (int)duration);
+            ret = 3;
+        }
+    }
+    if (ret == 0) {
+        long long limitEpoch = DbTimestampToEpoch(limit);
+        SendFmt(s, "hqqcqqq", 0x6f, guildId, pcId, type, current, next, limitEpoch);
+        LogLine(3, L"JobContext.cpp", 0x617,
+                L"[%s], %s; sent update guild flag bearer success ack,guildId:0x%I64X, pcId:0x%I64X, seasonContentsType:%d, currentFlagBearer:0x%I64X, newFlagBearer:0x%I64x, updateLimitDuration:%d, updateLimitTime:0x%I64d",
+                L"job context", L"UpdateGuildFlagBearerJob::ReplySuccess",
+                guildId, pcId, (int)type, current, next, (int)duration, limitEpoch);
+    } else {
+        SendFmt(s, "hqqcE", 0x70, guildId, pcId, type, ret);
+        LogLine(3, L"JobContext.cpp", 0x5fa,
+                L"[%s], %s; sent update guild flag bearer failure ack, guildId:0x%I64X, pcId:0x%I64X, seasonContentsType:%d, currentFlagBearer:0x%I64X, newFlagBearer:0x%I64x, updateLimitDuration:%d, failReason:%d",
+                L"job context", L"UpdateGuildFlagBearerJob::ReplyFailure",
+                guildId, pcId, (int)type, current, next, (int)duration, ret);
+    }
+    LogLine(1, kGameFile, 0xb9f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
