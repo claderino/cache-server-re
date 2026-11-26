@@ -62,6 +62,7 @@
 | MakeGuildCraft success | seeded GuildCraft | reply + DB state match (epochs differ by run time) |
 | RegisterGuildUniform success | seeded GuildUniform | byte-identical reply + DB state + logs |
 | PutOnGuildUniform success | seeded registered uniform | reply + DB state match (epoch differs by run time) |
+| RegisterGuildUniformWithDeletion success | seeded two uniforms | reply + DB state + logs match |
 | RegisterGuildUniform port | direct oracle probe (188) | byte-identical reply + logs |
 | PutOnGuildUniform port | direct oracle probe (191) | byte-identical reply + logs |
 | RegisterGuildUniformWithDeletion port | direct oracle probe (194) | byte-identical reply + logs |

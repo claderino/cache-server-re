@@ -2031,9 +2031,26 @@ bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session* s, blood::P
                 tid, guildId, deletionId, registrationId, (int)duration);
         ret = 0x8f;
     } else {
+        DbTimestamp limit;
+        int dbRet = CacheDB_RegisterGuildUniformWithDeletion((long long)guildId,
+                        (long long)deletionId, (long long)registrationId, duration, &limit);
+        if (dbRet == 0) {
+            long long limitEpoch = DbTimestampToEpoch(limit);
+            SendFmt(s, "hqqqqq", 0xc3, tid, guildId, deletionId, registrationId, limitEpoch);
+            LogLine(3, L"JobContext.cpp", 0xec0,
+                    L"[%s], %s; sent register guild uniform with deletion success ack, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d, newUniformUpdateLimitTime:%I64d",
+                    L"job context", L"RegisterGuildUniformWithDeletionJob::ReplySuccess",
+                    tid, guildId, deletionId, registrationId, (int)duration, limitEpoch);
+            LogLine(1, L"JobContext.cpp", 0xeec,
+                    L"[%s], %s; succeeded to register guild uniform with deletion, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d, newUniformUpdateLimitTime:%I64d",
+                    L"job context", L"RegisterGuildUniformWithDeletionJob::handleJob",
+                    tid, guildId, deletionId, registrationId, (int)duration, limitEpoch);
+            LogLine(1, kGameFile, 0x1074, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(0, L"JobContext.cpp", 0xee0,
                 L"[%s], %s; failed to register guild uniform with deletion, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d",
-                L"job context", L"RegisterGuildUniformWithDeletionJob::handleJob", 1,
+                L"job context", L"RegisterGuildUniformWithDeletionJob::handleJob", dbRet,
                 tid, guildId, deletionId, registrationId, (int)duration);
         ret = 3;
     }

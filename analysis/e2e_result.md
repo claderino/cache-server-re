@@ -834,6 +834,18 @@ DB: Guild.UniformID = 7 for both
 LOGS: JobContext.cpp 3683 / 3726 identical
 ```
 
+## RegisterGuildUniformWithDeletion (cmd 194) success — now ported
+
+Seeded two uniformly-registered uniforms (del=4, reg=3) and exercised the full
+swap transaction. Added `CacheDB_RegisterGuildUniformWithDeletion` calling
+`usp_RegisterGuildUniformWithDeletion`; success reply `hqqqqq` cmd `0xc3`.
+
+```
+orig/ours = 2c00c3000200...0800...0900...<limitEpoch>  (epoch differs by run time)
+DB: del uniform state 4 -> 5, reg uniform state 3 -> 4 for both
+LOGS: JobContext.cpp 3776 / 3820 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
