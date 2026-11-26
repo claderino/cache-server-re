@@ -809,6 +809,18 @@ DB: GuildCraft.CraftState 2 -> 3 and GuildCraftProduct(810603,1,1) inserted for 
 LOG: JobContext.cpp 3069 (debug) "succeeded to make guild craft" identical
 ```
 
+## RegisterGuildUniform (cmd 188) success transaction — now ported
+
+Seeded `GuildUniform` (state 3) + `GuildUniformCount` and exercised the full
+success path. Added `CacheDB_RegisterGuildUniform` calling
+`usp_RegisterGuildUniform`; the success reply is `hqqq` cmd `0xbd`.
+
+```
+orig/ours = 1c00bd000200000000000000b71b0f00000000000500000000000000
+DB: GuildUniformState 3 -> 4, GuildUniformCount.RegistrationCount 0 -> 1 for both
+LOGS: JobContext.cpp 3579 / 3592 / 3635 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

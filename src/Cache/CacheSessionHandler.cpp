@@ -1909,12 +1909,15 @@ bool HandleGameRegisterGuildUniformExact(blood::Session* s, blood::Packet* packe
     const wchar_t* fn = L"HandleCacheGame_RegisterGuildUniformReq";
     LogLine(1, kGameFile, 0x103e, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
     if (!blood::Packet_Decompose(packet, "hqqqh", &cmd, &tid, &guildId, &uniformId, &quota)) {
-        LogLine(0, L"JobContext.cpp", 0xe09,
-                L"[%s], %s; failed to decompose register guild uniform packet",
+        LogLine(0, L"JobContext.cpp", 0xdf8,
+                L"[%s], %s; failed to decompose packet",
                 L"job context", L"RegisterGuildUniformJob::Initialize");
         LogLine(1, kGameFile, 0x104c, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
+    LogLine(1, L"JobContext.cpp", 0xdfb,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, defaultRegistrationQuota:%d",
+            L"job context", L"RegisterGuildUniformJob::Initialize", tid, guildId, uniformId, (int)quota);
     int ret = 0;
     if (guildId < 1 || uniformId < 1) {
         LogLine(0, L"JobContext.cpp", 0xe1b,
@@ -1923,9 +1926,24 @@ bool HandleGameRegisterGuildUniformExact(blood::Session* s, blood::Packet* packe
                 tid, guildId, uniformId, (int)quota);
         ret = 0x8b;
     } else {
+        int dbRet = CacheDB_RegisterGuildUniform((long long)guildId, (long long)uniformId,
+                                                 (short)quota);
+        if (dbRet == 0) {
+            SendFmt(s, "hqqq", 0xbd, tid, guildId, uniformId);
+            LogLine(3, L"JobContext.cpp", 0xe08,
+                    L"[%s], %s; sent register guild uniform success ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, defaultRegistrationQuota:%d",
+                    L"job context", L"RegisterGuildUniformJob::ReplySuccess",
+                    tid, guildId, uniformId, (int)quota);
+            LogLine(1, L"JobContext.cpp", 0xe33,
+                    L"[%s], %s; succeeded to register guild uniform, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, defaultRegistrationQuota:%d",
+                    L"job context", L"RegisterGuildUniformJob::handleJob",
+                    tid, guildId, uniformId, (int)quota);
+            LogLine(1, kGameFile, 0x104c, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(0, L"JobContext.cpp", 0xe27,
                 L"[%s], %s; failed to register guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, defaultRegistrationQuota:%d",
-                L"job context", L"RegisterGuildUniformJob::handleJob", 1,
+                L"job context", L"RegisterGuildUniformJob::handleJob", dbRet,
                 tid, guildId, uniformId, (int)quota);
         ret = 3;
     }
