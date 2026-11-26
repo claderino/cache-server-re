@@ -310,6 +310,28 @@ int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, in
     return ret;
 }
 
+bool CacheDB_CharacterExists(long long pcId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    bool found = false;
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT pcid FROM dbo.CreatureProperty WHERE pcid=?", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &ind);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        long long id = 0; SQLLEN outInd = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &id, sizeof(id), &outInd);
+        found = SQLFetch(tx->stmt) == SQL_SUCCESS;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return found;
+}
+
 int CacheDB_RetrieveFactionStatistics(std::vector<std::pair<int, long long>>& out) {
     out.clear();
     DbTransaction* tx = GetTransaction(1);

@@ -64,6 +64,7 @@ int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_DeleteCharacterSimple(long long pcId);
 int CacheDB_RestoreCharacterSimple(long long pcId);
 int CacheDB_RetrieveFactionStatistics(std::vector<std::pair<int, long long>>& out);
+bool CacheDB_CharacterExists(long long pcId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

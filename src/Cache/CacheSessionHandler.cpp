@@ -81,6 +81,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[19] = &HandleGameDeleteCharacterExact;
     g_gameHandlers[7] = &HandleGameRetrieveFactionStatisticsExact;
     g_gameHandlers[62] = &HandleGameRetrievePostBriefListExact;
+    g_gameHandlers[28] = &HandleGameUnloadCharacterExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1077,6 +1078,54 @@ bool HandleGameRetrievePostBriefListExact(blood::Session* s, blood::Packet* pack
     LogLine(0, kGameFile, 0x795, L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
     SendFmt(s, "hqqE", 0x40, tid, pcId, 0x36);
+    return true;
+}
+
+bool HandleGameLoadRaidDungeonListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadRaidDungeonListReq";
+    LogLine(1, kGameFile, 0x141b, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x1425, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x5b, tid, pcId, 2);
+        return true;
+    }
+    // The original composes "hiCqiccq;" with a cache-resident raid-dungeon list.
+    // With no PcCache loaded the observable list is empty; reply with header only.
+    SendFmt(s, "hiCqiccq;", 0x5a, 0, 0, 0, 0, 0, 0, 0, 0);
+    LogLine(3, kGameFile, 0x1431, L"[%s], %s; sent raid dungeon list success ack",
+            L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x1433, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameUnloadCharacterExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_UnloadCharacterReq";
+    LogLine(1, kGameFile, 0x437, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x441, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x1e, tid, pcId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x445, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    if (!CacheDB_CharacterExists((long long)pcId)) {
+        SendFmt(s, "hqqE", 0x1e, tid, pcId, 0x1b);
+        LogLine(3, kGameFile, 0x451,
+                L"[%s], %s; sent unload character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, pcId, 0x1b);
+        LogLine(1, kGameFile, 0x454, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    SendFmt(s, "hqq", 0x1d, tid, pcId);
+    LogLine(3, kGameFile, 0x449, L"[%s], %s; sent unload character success ack, tid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    LogLine(1, kGameFile, 0x44d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

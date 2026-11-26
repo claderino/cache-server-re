@@ -337,6 +337,17 @@ orig = 1600400002000000000000003f420f00000000003600
 ours = 1600400002000000000000003f420f00000000003600
 ```
 
+## UnloadCharacter (cmd 28) differential
+
+Format `hqq`; the original checks PcCache and returns failure `0x1e` reason `0x1b`
+for a character it does not have. The reconstruction checks `dbo.CreatureProperty`
+with `CacheDB_CharacterExists` and matches exactly:
+
+```
+orig = 16001e0002000000000000003f420f00000000001b00
+ours = 16001e0002000000000000003f420f00000000001b00
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
