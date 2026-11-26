@@ -209,6 +209,17 @@ PASS grade_authority orig=24008700...01000000020000000300000004000000/auth=1,2,3
                 ours=24008700...01000000020000000300000004000000/auth=1,2,3,4
 ```
 
+## UpdateGuildMemberGrade (cmd 137) differential
+
+Format `hqqqQ` = `[gameTid q][guildId q][pcId q][grade u8]`; success `0x8a`,
+failure `0x8b`. Both daemons produce identical failure frames through
+`usp_UpdateGuildMemberGrade` (DB unchanged for these inputs):
+
+```
+orig = 1f008b00020000000000000004000000000000005600000000000000050300/grade=1
+ours = 1f008b00020000000000000004000000000000005600000000000000050300/grade=1
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
