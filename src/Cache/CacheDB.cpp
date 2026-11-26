@@ -949,6 +949,29 @@ int CacheDB_WithdrawGuildBank(long long guildId, int itemDataId, short itemLevel
     return ret;
 }
 
+bool CacheDB_GuildHasContents(long long guildId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    bool found = false;
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT TOP 1 CraftID FROM dbo.GuildCraft WHERE GuildID=?", SQL_NTS);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        long long id = 0; SQLLEN outInd = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &id, sizeof(id), &outInd);
+        found = SQLFetch(tx->stmt) == SQL_SUCCESS;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return found;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

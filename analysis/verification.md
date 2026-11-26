@@ -55,6 +55,7 @@
 | UpdateGuildFlagBearer port | direct oracle probe (110) | byte-identical fixed paths, UTC timestamp |
 | LoadGuildMemberList port | direct oracle probe (92) | byte-identical DB-derived list + logs |
 | WithdrawGuildBankByManager port | direct oracle probe (146) | byte-identical reply + logs + DB state |
+| LoadGuildContentsList port | direct oracle probe (95) | byte-identical invalid + no-contents ack |
 
 ## E2E checks
 

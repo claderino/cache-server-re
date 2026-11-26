@@ -80,6 +80,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[110] = &HandleGameUpdateGuildFlagBearerExact;
     g_gameHandlers[92] = &HandleGameLoadGuildMemberListExact;
     g_gameHandlers[146] = &HandleGameWithdrawGuildBankExact;
+    g_gameHandlers[95] = &HandleGameLoadGuildContentsListExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1705,6 +1706,53 @@ bool HandleGameWithdrawGuildBankExact(blood::Session* s, blood::Packet* packet) 
                 L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount, ret);
         LogLine(1, kGameFile, 0xdc0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
+    return true;
+}
+
+bool HandleGameLoadGuildContentsListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 guildId = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadGuildContentsListReq";
+    LogLine(1, kGameFile, 0xb0f, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hq", &cmd, &guildId)) {
+        LogLine(0, kGameFile, 0xb18, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqE", 0x61, guildId, 2);
+        return true;
+    }
+    if (guildId < 1) {
+        LogLine(0, L"JobContext.cpp", 0xad2,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X",
+                L"job context", L"LoadGuildContentsListJob::verifyParameter", 0, guildId);
+        SendFmt(s, "hqE", 0x61, guildId, 0x63);
+        LogLine(3, kGameFile, 0xb38,
+                L"[%s], %s; sent load guild contents list failure ack, gameTid:0x%I64X, guildId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, 0, guildId, 0x63);
+        LogLine(1, kGameFile, 0xb3b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    // No craft/uniform contents: the original emits a fixed-size ack with a
+    // zero trailing count. Guilds with contents require the full nested list.
+    (void)CacheDB_GuildHasContents((long long)guildId);
+    std::vector<unsigned char> wire;
+    AppendU16(wire, 20);
+    AppendU16(wire, 0x60);
+    AppendU32(wire, 12);
+    AppendU64(wire, guildId);
+    AppendU32(wire, 0);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = (blood::u16)wire.size();
+        memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0xb31,
+            L"[%s], %s; sent load guild contents list success ack, gameTid:0x0, guildId:0x%I64X",
+            L"cache packet handler", fn, guildId);
+    LogLine(1, kGameFile, 0xb3b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

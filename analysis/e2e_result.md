@@ -595,6 +595,19 @@ DB: GuildBank amount 10 -> 6 for both
 LOGS: 3492/3508/3512/3520 and verifyParameter 2878 identical
 ```
 
+## LoadGuildContentsList (cmd 95) — new port (no-contents path)
+
+Format `hq`. Added `LoadGuildContentsListJob::verifyParameter` (reason `0x63`
+for guildId < 1) and the fixed-size success ack for guilds without craft or
+uniform contents. Guilds that do have contents require the nested list and are
+not yet reproduced.
+
+```
+invalid orig/ours = 0e00610000000000000000006300
+success orig/ours = 140060000c000000b21b0f000000000000000000
+LOGS: 2831/2865/2875 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
