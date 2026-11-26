@@ -47,6 +47,8 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
   (invalid pc + uncached pc) and `CheckPostCapacity` (`..\tests\e2e\db_diff.ps1`).
 - Pawn-money family: **4/4 byte-identical replies and DB state** for Add/Subtract,
   including real `dbo.Pawn` UPDATE side effects (`..\tests\e2e\pawn_diff.ps1`).
+- CancelPawn (cmd 40): byte-identical reply and `PawnState 1→2` transition
+  (`..\tests\e2e\cancel_pawn_diff.ps1`).
 - All 69 populated game commands in the dumped table resolve to handlers; 248 stored
   procedures from the original `db.c` are callable via the generated proc table.
 

@@ -37,6 +37,8 @@ int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, in
 int CacheDB_CheckPostCapacity(int postKind, int pcId, int maxCount);
 int CacheDB_PawnMoney(bool add, long long pcId, unsigned char serviceType,
                       long long serviceId, unsigned char reason, long long amount);
+int CacheDB_CancelPawn(long long pawnId, long long ownerPcId,
+                       unsigned char serviceType, long long serviceId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

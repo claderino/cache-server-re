@@ -59,6 +59,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[59] = &HandleGameRetrievePostCountExact;
     g_gameHandlers[43] = &HandleGameAddPawnMoneyExact;
     g_gameHandlers[46] = &HandleGameSubtractPawnMoneyExact;
+    g_gameHandlers[40] = &HandleGameCancelPawnExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -362,6 +363,52 @@ PAWN_MONEY_HANDLER(HandleGameAddPawnMoneyExact, "HandleCacheGame_AddPawnMoneyReq
                    0x2c, 0x2d, 0x54e, 0x55c, 0x560, 0x568, 0x56f, 0x577, 0x57e, 0x579, 0x580, L"addition")
 PAWN_MONEY_HANDLER(HandleGameSubtractPawnMoneyExact, "HandleCacheGame_SubtractPawnMoneyReq", false,
                    0x2f, 0x30, 0x586, 0x594, 0x598, 0x5a0, 0x5a7, 0x5af, 0x5b6, 0x5b1, 0x5b8, L"subtraction")
+
+bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, reserved = 0, pawnId = 0, ownerPcId = 0, serviceId = 0;
+    unsigned char serviceType = 0;
+    const wchar_t* fn = L"HandleCacheGame_CancelPawnReq";
+    LogLine(1, kGameFile, 0x514, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    // "hqqqqcq" has an unlogged reserved qword between the game tid and pawn id.
+    if (!blood::Packet_Decompose(packet, "hqqqqcq", &cmd, &tid, &reserved, &pawnId, &ownerPcId,
+                                 &serviceType, &serviceId)) {
+        LogLine(0, kGameFile, 0x523, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x2a, tid, pawnId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x527,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
+            L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
+    if (pawnId < 1 || ownerPcId < 1 || serviceType < 1 || serviceType > 6 || serviceId < 1) {
+        LogLine(0, kGameFile, 0x52e,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
+                L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
+        SendFmt(s, "hqqE", 0x2a, tid, pawnId, 0x23);
+        LogLine(1, kGameFile, 0x548, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = CacheDB_CancelPawn((long long)pawnId, (long long)ownerPcId,
+                                 serviceType, (long long)serviceId);
+    if (ret == 0) {
+        SendFmt(s, "hqq", 0x29, tid, reserved);
+        LogLine(3, kGameFile, 0x53e,
+                L"[%s], %s; sent pawn cancellation success ack, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
+                L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
+        LogLine(1, kGameFile, 0x540, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        LogLine(0, kGameFile, 0x535,
+                L"[%s], %s; failed to cancel pawn, dbRetValue:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
+                L"cache packet handler", fn, ret, pawnId, ownerPcId, (int)serviceType, serviceId);
+        SendFmt(s, "hqqE", 0x2a, tid, pawnId, 3);
+        LogLine(3, kGameFile, 0x546,
+                L"[%s], %s; sent pawn cancellation failure ack, gameTid:0x%I64X, failReason:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
+                L"cache packet handler", fn, tid, 3, pawnId, ownerPcId, (int)serviceType, serviceId);
+        LogLine(1, kGameFile, 0x548, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
+    return true;
+}
 
 bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) {
     blood::u16 cmd = 0;

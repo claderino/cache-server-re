@@ -70,6 +70,20 @@ serviceId 777777, reason 4, state 1, money 1000) and reset before each run.
 This verifies both the wire replies and the real SQL side effect
 (`usp_AddPawnMoney` / `usp_SubtractPawnMoney` UPDATE on `dbo.Pawn`).
 
+## CancelPawn differential (byte-identical reply + DB state)
+
+Runner: `tests/e2e/cancel_pawn_diff.ps1`; output in `analysis/cancel_pawn_diff.txt`.
+Format `hqqqqcq` contains an unlogged reserved qword between gameTid and pawnId
+(found by oracle probing; the decompiled log only shows three of the four qwords).
+
+```
+PASS cancel_pawn orig=1400290002000000000000000000000000000000/state=2
+                ours=1400290002000000000000000000000000000000/state=2
+```
+
+The test pawn row (`pcId=999998`, `serviceId=777776`) transitions from `PawnState=1`
+to `2` on both daemons through `usp_CancelPawn`; the row is deleted afterwards.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
