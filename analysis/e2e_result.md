@@ -97,6 +97,19 @@ PASS restore_pawn orig=0c0032000200000000000000/state=2
 
 Real `usp_RestorePawn` side effect verified: pawn `PawnState 1 → 2` on both daemons.
 
+## ReadPost (cmd 80) differential
+
+Decompose format `hqQqq` maps to `[tid q][postKind u8][pcId q][postId q]`
+(the first qword after postKind is the pcId, verified against the oracle).
+With no character loaded in PcCache, both daemons emit the identical failure frame:
+
+```
+orig =1f005200020000000000000000740000000000000011000000000000003b00
+ours =1f005200020000000000000000740000000000000011000000000000003b00
+```
+
+The original's `no such pc` log line (`CachePacketHandler.cpp,0xa26`) is reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

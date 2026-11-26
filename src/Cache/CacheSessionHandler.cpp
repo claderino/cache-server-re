@@ -61,6 +61,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[46] = &HandleGameSubtractPawnMoneyExact;
     g_gameHandlers[40] = &HandleGameCancelPawnExact;
     g_gameHandlers[49] = &HandleGameRestorePawnExact;
+    g_gameHandlers[80] = &HandleGameReadPostExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -474,6 +475,32 @@ bool HandleGameRestorePawnExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; sent pawn restoration success ack, gameTid:0x%I64X",
             L"cache packet handler", fn, gameTid);
     LogLine(1, kGameFile, 0x5fe, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameReadPostExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0, postId = 0;
+    unsigned char postKind = 0;
+    const wchar_t* fn = L"HandleCacheGame_ReadPostReq";
+    if (!blood::Packet_Decompose(packet, "hqQqq", &cmd, &tid, &postKind, &pcId, &postId)) {
+        LogLine(0, kGameFile, 0xa0f, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 2);
+        return true;
+    }
+    if (postKind > 1 || pcId < 1 || postId < 1) {
+        LogLine(0, kGameFile, 0xa1f, L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+        SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x23);
+        return true;
+    }
+    // The original resolves the post box through PcCache; no character is loaded in
+    // this cache instance, so the observable path is the "no such pc" failure.
+    LogLine(0, kGameFile, 0xa26,
+            L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+            L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+    SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x3b);
     return true;
 }
 
