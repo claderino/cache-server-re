@@ -1,0 +1,74 @@
+// Cache session handlers. Original: GamedChannel.cpp, EconomyChannel.cpp,
+// CachePacketHandler.cpp, EconomySessionHandler.cpp.
+// Command tables were dumped from the live image: game table 0x197858 (cmd 1..205),
+// economy/gate table 0x198f18 (cmd 1..9), economy sub-table 0x199098.
+#pragma once
+#include "../BloodLib/BloodLib.h"
+#include "../BloodLib/Channel.h"
+#include "../BloodLib/Packet.h"
+#include "../BloodLib/Session.h"
+
+namespace cached {
+
+typedef bool (*PacketHandlerFn)(blood::Session*, blood::Packet*);
+
+// Game hello (cmd 1) and the implemented cache-game requests.
+bool HandleGameHello(blood::Session*, blood::Packet*);
+bool HandleGameInitializeSeasonContentsSchedule(blood::Session*, blood::Packet*);
+bool HandleGameRetrieveFactionStatistics(blood::Session*, blood::Packet*);
+bool HandleGameUpdateCacheNotify(blood::Session*, blood::Packet*);
+bool HandleGameDeleteCacheNotify(blood::Session*, blood::Packet*);
+bool HandleGameInsertCache(blood::Session*, blood::Packet*);
+bool HandleGameUnloadCacheNotify(blood::Session*, blood::Packet*);
+bool HandleGameCreateCharacter(blood::Session*, blood::Packet*);
+bool HandleGameDeleteCharacter(blood::Session*, blood::Packet*);
+bool HandleGameRestoreCharacter(blood::Session*, blood::Packet*);
+bool HandleGameLoadCharacter(blood::Session*, blood::Packet*);
+bool HandleGameUnloadCharacter(blood::Session*, blood::Packet*);
+bool HandleGameRetrieveCharacterInfo(blood::Session*, blood::Packet*);
+bool HandleGameRetrieveBuilderRight(blood::Session*, blood::Packet*);
+bool HandleGameCancelPawn(blood::Session*, blood::Packet*);
+bool HandleGameAddPawnMoney(blood::Session*, blood::Packet*);
+bool HandleGameSubtractPawnMoney(blood::Session*, blood::Packet*);
+bool HandleGameRestorePawn(blood::Session*, blood::Packet*);
+bool HandleGameCheckPostCapacity(blood::Session*, blood::Packet*);
+bool HandleGameGeneric(blood::Session*, blood::Packet*);
+
+// Economy/gate port handlers.
+bool HandleGateHello(blood::Session*, blood::Packet*);
+bool HandleGateHelloOk(blood::Session*, blood::Packet*);
+bool HandleGateHelloFail(blood::Session*, blood::Packet*);
+bool HandleGateFragmentRelay(blood::Session*, blood::Packet*);
+bool HandleEconomyPing(blood::Session*, blood::Packet*);
+bool HandleEconomyRemovePawn(blood::Session*, blood::Packet*);
+bool HandleEconomyCheckPostCapacity(blood::Session*, blood::Packet*);
+bool HandleEconomyDeliverPost(blood::Session*, blood::Packet*);
+
+// Command dispatch tables (1-based indices; NULL = unknown/unhandled command).
+extern PacketHandlerFn g_gameHandlers[206];
+extern PacketHandlerFn g_economyHandlers[10];
+
+class CacheGameSessionHandler : public blood::SessionHandler {
+public:
+    bool OnAccept(blood::Session*) override;
+    bool OnConnect(blood::Session*) override;
+    void OnClose(blood::Session*, bool closeAll = false) override;
+    bool PacketHandler(blood::Session*, blood::Packet*) override;
+};
+class CacheEconomySessionHandler : public blood::SessionHandler {
+public:
+    bool OnAccept(blood::Session*) override;
+    bool OnConnect(blood::Session*) override;
+    void OnClose(blood::Session*, bool closeAll = false) override;
+    bool PacketHandler(blood::Session*, blood::Packet*) override;
+};
+
+// Game channel manager (one channel per connected GameDaemon).
+void CacheGameChannelMgr_Init();
+void CacheGameChannelMgr_Shutdown();
+bool CacheGameChannelMgr_IsBound(blood::Session*);
+void CacheGameChannelMgr_Bind(blood::Session*, const wchar_t* publisher, blood::u32 ip,
+                              blood::u16 port, blood::u32 gameVersion, blood::u32 economyVersion);
+void CacheGameChannelMgr_Unbind(blood::Session*);
+
+} // namespace cached

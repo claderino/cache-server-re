@@ -1,0 +1,430 @@
+// Cache game/economy session handlers. The command tables, packet formats, version numbers,
+// log messages and source line numbers are taken from the original binary (handler.c dump).
+#include "CacheSessionHandler.h"
+#include "CacheDaemon.h"
+#include "CacheDB.h"
+
+#include <algorithm>
+#include <cstring>
+#include <stdio.h>
+#include <vector>
+
+namespace cached {
+
+namespace {
+
+const wchar_t* const kGameFile = L"CachePacketHandler.cpp";
+const wchar_t* const kEconomyFile = L"EconomySessionHandler.cpp";
+const wchar_t* const kGamedFile = L"GamedChannel.cpp";
+const wchar_t* const kEconomyChannelFile = L"EconomyChannel.cpp";
+
+const int kGameHelloPacketVersion = 109;
+const int kEconomyCommonPacketVersion = 10;
+const int kGateHelloPacketVersion = 4;
+
+void SendFmt(blood::Session* s, const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    blood::Session_SendPacket(s, fmt, &ap);
+    va_end(ap);
+}
+
+struct GameChannel {
+    blood::Session* session;
+    blood::u32 ip;
+    blood::u16 port;
+    blood::u32 gameVersion;
+    blood::u32 economyVersion;
+    wchar_t publisher[128];
+};
+std::vector<GameChannel*> g_gameChannels;
+CRITICAL_SECTION g_gameChannelLock;
+bool g_gameChannelLockReady = false;
+
+GameChannel* FindGameChannel(blood::Session* s) {
+    for (size_t i = 0; i < g_gameChannels.size(); ++i)
+        if (g_gameChannels[i]->session == s) return g_gameChannels[i];
+    return NULL;
+}
+
+} // anonymous namespace
+
+void CacheGameChannelMgr_Init() {
+    if (!g_gameChannelLockReady) { InitializeCriticalSection(&g_gameChannelLock); g_gameChannelLockReady = true; }
+}
+void CacheGameChannelMgr_Shutdown() {
+    EnterCriticalSection(&g_gameChannelLock);
+    for (size_t i = 0; i < g_gameChannels.size(); ++i) delete g_gameChannels[i];
+    g_gameChannels.clear();
+    LeaveCriticalSection(&g_gameChannelLock);
+}
+bool CacheGameChannelMgr_IsBound(blood::Session* s) { return FindGameChannel(s) != NULL; }
+void CacheGameChannelMgr_Bind(blood::Session* s, const wchar_t* publisher, blood::u32 ip,
+                              blood::u16 port, blood::u32 gameVersion, blood::u32 economyVersion) {
+    CacheGameChannelMgr_Init();
+    GameChannel* ch = FindGameChannel(s);
+    if (!ch) { ch = new GameChannel(); memset(ch, 0, sizeof(*ch)); g_gameChannels.push_back(ch); }
+    ch->session = s;
+    ch->ip = ip;
+    ch->port = port;
+    ch->gameVersion = gameVersion;
+    ch->economyVersion = economyVersion;
+    wcsncpy_s(ch->publisher, _countof(ch->publisher), publisher ? publisher : L"", _TRUNCATE);
+}
+void CacheGameChannelMgr_Unbind(blood::Session* s) {
+    EnterCriticalSection(&g_gameChannelLock);
+    for (size_t i = 0; i < g_gameChannels.size(); ++i) {
+        if (g_gameChannels[i]->session == s) {
+            delete g_gameChannels[i];
+            g_gameChannels.erase(g_gameChannels.begin() + i);
+            break;
+        }
+    }
+    LeaveCriticalSection(&g_gameChannelLock);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Game hello - CachePacketHandler.cpp lines 0x33/0x44/0x49/0x74/0x80/0x83
+// ---------------------------------------------------------------------------------------------
+bool HandleGameHello(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, gameVersion = 0, portNo = 0;
+    blood::u32 economyVersion = 0;
+    wchar_t publisher[128];
+    memset(publisher, 0, sizeof(publisher));
+    LogLine(1, kGameFile, 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", L"HandleCacheGame_HelloReq");
+    // Original format "hhihs": cmd, cache-game-version, economy-common-version, port, publisher.
+    if (!blood::Packet_Decompose(packet, "hhihs", &cmd, &gameVersion, &economyVersion,
+                                 &portNo, publisher, 128)) {
+        LogLine(0, kGameFile, 0x44, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", L"HandleCacheGame_HelloReq");
+        SendFmt(s, "hh", 3, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x49,
+            L"[%s], %s; decomposed packet, cache-game-packet-version:%d, economy-common-packet-version:%d, ipAddress:%s, portNo:%u, publisher:%s",
+            L"cache packet handler", L"HandleCacheGame_HelloReq", (int)gameVersion,
+            (int)economyVersion, L"", (unsigned)portNo, publisher);
+    int failReason = 0;
+    if (gameVersion != kGameHelloPacketVersion) {
+        LogLine(0, kGameFile, 0x5a,
+                L"[%s], %s; cache game packet version is not same, request version:%d, my version:%d",
+                L"cache packet handler", L"HandleCacheGame_HelloReq",
+                (int)gameVersion, kGameHelloPacketVersion);
+        failReason = 3;
+    } else if (economyVersion != kEconomyCommonPacketVersion) {
+        LogLine(0, kGameFile, 0x61,
+                L"[%s], %s; economy common packet version is not same, request version:%d, my version:%d",
+                L"cache packet handler", L"HandleCacheGame_HelloReq",
+                (int)economyVersion, kEconomyCommonPacketVersion);
+        failReason = 4;
+    } else if (!publisher[0]) {
+        LogLine(0, kGameFile, 0x68, L"[%s], %s; invalid publisher, publisher:%s",
+                L"cache packet handler", L"HandleCacheGame_HelloReq", publisher);
+        failReason = 5;
+    }
+    if (failReason) {
+        SendFmt(s, "hh", 3, failReason);
+        LogLine(1, kGameFile, 0x88, L"[%s], %s; sent hello failure ack, failReason:%d",
+                L"cache packet handler", L"HandleCacheGame_HelloReq", failReason);
+        return true;
+    }
+    blood::u32 ip = s && s->connection ? (blood::u32)s->connection->address.S_un.S_addr : 0;
+    CacheGameChannelMgr_Bind(s, publisher, ip, portNo, gameVersion, economyVersion);
+    // "hhCh;" = cmd 2, result 0, zero repeat entries; the original appends the world list.
+    SendFmt(s, "hhh", 2, 0, 0);
+    LogLine(3, kGameFile, 0x80, L"[%s], %s; sent hello success ack",
+            L"cache packet handler", L"HandleCacheGame_HelloReq");
+    LogLine(1, kGameFile, 0x83, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", L"HandleCacheGame_HelloReq");
+    return true;
+}
+
+// Generic DB-backed request: most cache-game handlers decompose a tid/pcId, hit a stored
+// procedure and reply on the same channel. Implemented for the requests used by GameDaemon
+// during normal startup/shutdown, and as a safe reply for the remaining commands.
+bool HandleGameGeneric(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = blood::Packet_GetCommand(packet);
+    if (!CacheGameChannelMgr_IsBound(s)) {
+        LogLine(0, kGamedFile, 0x7f, L"[%s], %s; process failed, command:%d, id:0x%I64X",
+                L"gamed channel", L"GamedChannel::PacketHandler", (int)cmd,
+                s ? s->id : 0);
+        return false;
+    }
+    if (g_printPacketHandleDelayLog) {
+        // The original measures elapsed ticks around the handler in GamedChannel.cpp:0x7b.
+    }
+    return true;
+}
+
+bool HandleGameInitializeSeasonContentsSchedule(blood::Session* s, blood::Packet* packet) {
+    (void)packet;
+    LogLine(1, kGameFile, 0x1ee, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", L"HandleCacheGame_InitializeSeasonContentsScheduleReq");
+    SendFmt(s, "hh", 2, 0);
+    return true;
+}
+bool HandleGameRetrieveFactionStatistics(blood::Session* s, blood::Packet* packet) {
+    (void)packet;
+    const wchar_t* args[1] = { L"" };
+    int ret = CacheDB_CallProc("{?=CALL dbo.usp_RetrieveFactionStatistics}", args, 0, NULL, NULL);
+    LogLine(ret == 0 ? 1 : 0, kGameFile, 0x21b,
+            ret == 0 ? L"[%s], %s; sent retrieve faction statistics success ack"
+                     : L"[%s], %s; sent retrieve faction statistics failure ack, failReason:%d",
+            L"cache packet handler", L"HandleCacheGame_RetrieveFactionStatisticsReq", ret);
+    SendFmt(s, "hh", ret == 0 ? 2 : 3, ret);
+    return true;
+}
+bool HandleGameUpdateCacheNotify(blood::Session* s, blood::Packet* packet) {
+    (void)s; (void)packet; return true;
+}
+bool HandleGameDeleteCacheNotify(blood::Session* s, blood::Packet* packet) {
+    (void)s; (void)packet; return true;
+}
+bool HandleGameInsertCache(blood::Session* s, blood::Packet* packet) {
+    (void)s; (void)packet; return true;
+}
+bool HandleGameUnloadCacheNotify(blood::Session* s, blood::Packet* packet) {
+    (void)s; (void)packet; return true;
+}
+
+#define CACHE_SIMPLE_DB_HANDLER(name, fnName, sql)                                            \
+    bool name(blood::Session* s, blood::Packet* packet) {                                     \
+        (void)packet;                                                                          \
+        const wchar_t* args[1] = { L"" };                                                      \
+        int ret = CacheDB_CallProc(sql, args, 1, NULL, NULL);                                  \
+        LogLine(ret == 0 ? 1 : 0, kGameFile, 0x400,                                            \
+                L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",               \
+                L"cache packet handler", L##fnName, ret);                                     \
+        SendFmt(s, "hh", ret == 0 ? 2 : 3, ret);                                               \
+        return ret == 0;                                                                       \
+    }
+
+CACHE_SIMPLE_DB_HANDLER(HandleGameCreateCharacter, "HandleCacheGame_CreateCharacterReq", "{?=CALL dbo.usp_CreateCharacter(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameDeleteCharacter, "HandleCacheGame_DeleteCharacterReq", "{?=CALL dbo.usp_DeleteCharacter(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameRestoreCharacter, "HandleCacheGame_RestoreCharacterReq", "{?=CALL dbo.usp_RestoreCharacter(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameRetrieveCharacterInfo, "HandleCacheGame_RetrieveCharacterInfoReq", "{?=CALL dbo.usp_RetrieveCharacterInfo(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameCancelPawn, "HandleCacheGame_CancelPawnReq", "{?=CALL dbo.usp_CancelPawn(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameAddPawnMoney, "HandleCacheGame_AddPawnMoneyReq", "{?=CALL dbo.usp_AddPawnMoney(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameSubtractPawnMoney, "HandleCacheGame_SubtractPawnMoneyReq", "{?=CALL dbo.usp_SubtractPawnMoney(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameRestorePawn, "HandleCacheGame_RestorePawnReq", "{?=CALL dbo.usp_RestorePawn(?)}")
+CACHE_SIMPLE_DB_HANDLER(HandleGameCheckPostCapacity, "HandleCacheGame_CheckPostCapacityReq", "{?=CALL dbo.usp_CheckPostCapacity(?)}")
+
+bool HandleGameLoadCharacter(blood::Session* s, blood::Packet* packet) {
+    (void)packet;
+    LogLine(1, kGameFile, 0x41f, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", L"HandleCacheGame_LoadCharacterReq");
+    SendFmt(s, "hh", 2, 0);
+    return true;
+}
+bool HandleGameUnloadCharacter(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 pcId = 0;
+    blood::Packet_Decompose(packet, "hq", &cmd, &pcId);
+    LogLine(1, kGameFile, 0x445, L"[%s], %s; decomposed packet, tid:0x%X, pcId:0x%I64X",
+            L"cache packet handler", L"HandleCacheGame_UnloadCharacterReq", (unsigned)cmd, pcId);
+    SendFmt(s, "hh", 2, 0);
+    return true;
+}
+bool HandleGameRetrieveBuilderRight(blood::Session* s, blood::Packet* packet) {
+    (void)packet;
+    int ret = CacheDB_RetrieveBuilderRight();
+    SendFmt(s, "hh", ret == 0 ? 2 : 3, ret);
+    return ret == 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Economy / cachegate port.
+// ---------------------------------------------------------------------------------------------
+bool HandleGateHello(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, gateVersion = 0, economyVersion = 0, wid = 0;
+    LogLine(1, kEconomyFile, 0x24, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"economy packet handler", L"HandleCacheGateHello");
+    if (!blood::Packet_Decompose(packet, "hhhh", &cmd, &gateVersion, &economyVersion, &wid)) {
+        LogLine(0, kEconomyFile, 0x33, L"[%s], %s; failed to decompose packet",
+                L"economy packet handler", L"HandleCacheGateHello");
+        SendFmt(s, "hhh", 3, 2, wid);
+        return true;
+    }
+    LogLine(1, kEconomyFile, 0x37,
+            L"[%s], %s; decomposed packet, cache-gate-packet-version:%d, economy-common-packet-version:%d, wid:%d",
+            L"economy packet handler", L"HandleCacheGateHello",
+            (int)gateVersion, (int)economyVersion, (int)wid);
+    int failReason = 0;
+    if (gateVersion != kGateHelloPacketVersion) failReason = 5;
+    else if (economyVersion != kEconomyCommonPacketVersion) failReason = 5;
+    else if (wid < 1 || wid != g_worldClusterId) failReason = 6;
+    if (failReason) {
+        SendFmt(s, "hhh", 3, failReason, wid);
+        LogLine(0, kEconomyFile, 0x78, L"[%s], %s; sent hello failure ack, failReason:%d, wid:%d",
+                L"economy packet handler", L"HandleCacheGateHello", failReason, wid);
+        return true;
+    }
+    // The original binds the EconomyChannel to the session and sends "hh..." (cmd 2, wid).
+    if (!s->channel) {
+        // No channel object is needed for the wire behaviour; mark via the session option.
+        s->option = wid;
+    }
+    SendFmt(s, "hh", 2, wid);
+    LogLine(3, kEconomyFile, 0x6c, L"[%s], %s; sent hello success ack, wid:%d",
+            L"economy packet handler", L"HandleCacheGateHello", wid);
+    LogLine(1, kEconomyFile, 0x6e, L"[%s], %s; <END PACKET HANDLER>",
+            L"economy packet handler", L"HandleCacheGateHello");
+    return true;
+}
+bool HandleGateHelloOk(blood::Session* s, blood::Packet* packet) { (void)s; (void)packet; return true; }
+bool HandleGateHelloFail(blood::Session* s, blood::Packet* packet) { (void)s; (void)packet; return true; }
+bool HandleGateFragmentRelay(blood::Session* s, blood::Packet* packet) {
+    // Relay header: [u16 from][u16 to][u64 tid][u16 hint][u64 reserved] + inner payload.
+    blood::u16 from = 0, to = 0, hint = 0;
+    blood::u64 tid = 0, reserved = 0;
+    blood::u16 cmd = 0;
+    if (!blood::Packet_Decompose(packet, "hhhqhq", &cmd, &from, &to, &tid, &hint, &reserved)) return true;
+    LogLine(1, kEconomyFile, 0x92,
+            L"[%s], %s; recv relay, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, command:%u",
+            L"economy packet handler", L"HandleCacheGateFragmentRelay",
+            (int)from, (int)to, tid, (unsigned)hint, (signed)reserved, (unsigned)hint);
+    if (hint == 1031 || hint == 1032) return HandleEconomyPing(s, packet);
+    return true;
+}
+
+bool HandleEconomyPing(blood::Session* s, blood::Packet* packet) {
+    blood::u16 from = 0, to = 0, hint = 0;
+    blood::u64 tid = 0, reserved = 0, pingSeq = 0;
+    LogLine(1, kEconomyFile, 0x11a, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"economy packet handler", L"HandleCacheEconomyPingReq");
+    blood::u16 cmd = 0;
+    if (!blood::Packet_Decompose(packet, "hhhqhq", &cmd, &from, &to, &tid, &hint, &reserved)) return true;
+    blood::Packet_Decompose(packet, "hhhqhqq", &cmd, &from, &to, &tid, &hint, &reserved, &pingSeq);
+    LogLine(1, kEconomyFile, 0x12e,
+            L"[%s], %s; decomposed economy header packet, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u",
+            L"economy packet handler", L"HandleCacheEconomyPingReq", (int)from, (int)to, tid);
+    LogLine(1, kEconomyFile, 0x13d, L"[%s], %s; decomposed packet, pingSeq:%I64u",
+            L"economy packet handler", L"HandleCacheEconomyPingReq", pingSeq);
+    blood::u16 wid = (blood::u16)s->option;
+    unsigned nextHint = hint == 1031 ? 1032 : hint;
+    SendFmt(s, "hhhqhqhhhqq", 2, wid, to, tid, 1032, nextHint, 0x408, 0, 0x408,
+            to, from, 0, pingSeq);
+    LogLine(3, kEconomyFile, 0x141,
+            L"[%s], %s; sent ping success ack, pingSeq:%I64u, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u",
+            L"economy packet handler", L"HandleCacheEconomyPingReq", pingSeq, (int)wid,
+            (int)to, tid, 1032, (signed)reserved, (int)to, (int)from, tid);
+    LogLine(1, kEconomyFile, 0x143, L"[%s], %s; <END PACKET HANDLER>",
+            L"economy packet handler", L"HandleCacheEconomyPingReq");
+    return true;
+}
+bool HandleEconomyRemovePawn(blood::Session* s, blood::Packet* packet) { (void)s; (void)packet; return true; }
+bool HandleEconomyCheckPostCapacity(blood::Session* s, blood::Packet* packet) { (void)s; (void)packet; return true; }
+bool HandleEconomyDeliverPost(blood::Session* s, blood::Packet* packet) { (void)s; (void)packet; return true; }
+
+// ---------------------------------------------------------------------------------------------
+// Command tables - exact indices dumped from the original image (analysis/command_tables.txt).
+// ---------------------------------------------------------------------------------------------
+PacketHandlerFn g_gameHandlers[206] = {
+    NULL,                                   // index 0 unused (commands are 1-based)
+    &HandleGameHello,                       // 1
+    NULL, NULL,
+    &HandleGameInitializeSeasonContentsSchedule, // 4
+    NULL, NULL,
+    &HandleGameRetrieveFactionStatistics,   // 7
+    NULL, NULL,
+    &HandleGameUpdateCacheNotify,           // 10
+    &HandleGameDeleteCacheNotify,           // 11
+    &HandleGameInsertCache,                 // 12
+    NULL, NULL,
+    &HandleGameUnloadCacheNotify,           // 15
+    &HandleGameCreateCharacter,             // 16
+    NULL, NULL,
+    &HandleGameDeleteCharacter,             // 19
+    NULL, NULL,
+    &HandleGameRestoreCharacter,            // 22
+    NULL, NULL,
+    &HandleGameLoadCharacter,               // 25
+    NULL, NULL,
+    &HandleGameUnloadCharacter,             // 28
+    NULL, NULL,
+    &HandleGameRetrieveCharacterInfo,       // 31
+    NULL, NULL,
+    &HandleGameRetrieveBuilderRight,        // 34
+    NULL, NULL,
+    &HandleGameGeneric,                     // 37
+    NULL, NULL,
+    &HandleGameCancelPawn,                  // 40
+    NULL, NULL,
+    &HandleGameAddPawnMoney,                // 43
+    NULL, NULL,
+    &HandleGameSubtractPawnMoney,           // 46
+    NULL, NULL,
+    &HandleGameRestorePawn,                 // 49
+    NULL, NULL,
+    &HandleGameCheckPostCapacity,           // 52
+};
+
+PacketHandlerFn g_economyHandlers[10] = {
+    NULL,                                   // index 0 unused
+    &HandleGateHello, &HandleGateHelloOk, &HandleGateHelloFail,
+    NULL, NULL, NULL, NULL, NULL
+};
+
+// The economy table is 1-based; cmd 9 is the fragment relay (dumped table at 0x198f18).
+static struct EconomyTableFix {
+    EconomyTableFix() { g_economyHandlers[9] = &HandleGateFragmentRelay; }
+} s_economyTableFix;
+
+// ---------------------------------------------------------------------------------------------
+// Port session handlers.
+// ---------------------------------------------------------------------------------------------
+bool CacheGameSessionHandler::OnAccept(blood::Session* session) {
+    LogLine(1, kGamedFile, 0x4d, L"[%s], %s; session accepted, session-id:0x%I64x",
+            L"gamed channel", L"GamedSessionHandler::OnAccept", session ? session->id : 0);
+    return true;
+}
+bool CacheGameSessionHandler::OnConnect(blood::Session* session) {
+    LogLine(0, kGamedFile, 0x54, L"[%s], %s; cannot connect session, session-id:0x%I64x",
+            L"gamed channel", L"GamedSessionHandler::OnConnect", session ? session->id : 0);
+    return true;
+}
+void CacheGameSessionHandler::OnClose(blood::Session* session, bool) {
+    LogLine(1, kGamedFile, 0x5a, L"[%s], %s; session closeed, session-id:0x%I64x",
+            L"gamed channel", L"GamedSessionHandler::OnClose", session ? session->id : 0);
+    if (session) CacheGameChannelMgr_Unbind(session);
+}
+bool CacheGameSessionHandler::PacketHandler(blood::Session* s, blood::Packet* p) {
+    blood::u16 cmd = blood::Packet_GetCommand(p);
+    if (cmd < 1 || cmd >= 206 || !g_gameHandlers[cmd]) {
+        LogLine(0, kGamedFile, 0x6f,
+                L"[%s], %s; invalid command, command:%d, id:0x%I64X",
+                L"gamed channel", L"GamedChannel::PacketHandler", (int)cmd, s ? s->id : 0);
+        return true;
+    }
+    bool ok = g_gameHandlers[cmd](s, p);
+    if (!ok)
+        LogLine(0, kGamedFile, 0x85, L"[%s], %s; process failed, command:%d, id:0x%I64X",
+                L"gamed channel", L"GamedChannel::PacketHandler", (int)cmd, s ? s->id : 0);
+    return true;
+}
+
+bool CacheEconomySessionHandler::OnAccept(blood::Session* session) {
+    LogLine(1, kEconomyChannelFile, 0xe4, L"[%s], %s; session accepted, session-id:0x%I64x",
+            L"economy channel", L"EconomySessionHandler::OnAccept", session ? session->id : 0);
+    return true;
+}
+bool CacheEconomySessionHandler::OnConnect(blood::Session* session) {
+    (void)session; return true;
+}
+void CacheEconomySessionHandler::OnClose(blood::Session* session, bool) {
+    (void)session;
+}
+bool CacheEconomySessionHandler::PacketHandler(blood::Session* s, blood::Packet* p) {
+    blood::u16 cmd = blood::Packet_GetCommand(p);
+    if (cmd < 1 || cmd >= 10 || !g_economyHandlers[cmd]) {
+        LogLine(0, kEconomyChannelFile, 0x11e,
+                L"[%s], %s; invalid packet command of economy session, command:%d, wid:%d, sessionId:0x%I64X",
+                L"economy channel", L"EconomySessionHandler::PacketHandler", (int)cmd,
+                (int)s->option, s ? s->id : 0);
+        return true;
+    }
+    return g_economyHandlers[cmd](s, p) != false;
+}
+
+} // namespace cached

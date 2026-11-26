@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config module='cached'>
+
+	<!-- ${host} ${type} -->
+
+	<!-- ==== path ==== -->
+	<!-- [REQ] full root path -->
+	<option name='root-path' value='D:\Service\CacheDaemon01\'/>
+	<!-- [REQ] full log path -->
+	<option name='log-path' value='D:\log\CacheDaemon01\'/>
+
+	<!-- ==== certification ==== -->
+	<!-- [REQ] certification file path -->
+	<option name='cert' value='D:\service\DBConfig\Cached.cfg'/>
+
+	<!-- ==== system configuration ==== -->
+	<!-- [OPT] 0 is system recommend -->
+	<option name='worker-thread' value='0'/>
+	<!-- [OPT] 0: no dump, 1: minimal dump(default), 2: full dump -->
+	<option name='dump-type' value='2'/>
+	<!-- [OPT] publisher, support(default, tencent, innova, ncjapan, sea, nctaiwan, ncwest) -->
+	<option name='publisher' value='garena'/>
+
+	<!-- ==== network configuration ==== -->
+	<!-- [REQ] game daemon listen port -->
+	<option name='gamed-listen-port' value='20201'/>
+	<!-- [REQ] economy listen port -->
+	<option name='economy-listen-port' value='20202'/>
+	<!-- [OPT] alert log send address (ip:port) -->
+	<option name='alert-send-address' value='127.0.0.1:21102'/>
+
+	<!-- ==== world configuration ==== -->
+	<!-- [OPT] max post count -->
+	<option name='max-post-count' value='20'/>
+
+	<!-- ==== debug configuration ==== -->
+	<!-- [OPT] [CacheSyncDelayLog] print insert/delete cache sync log. (yes or no) -->
+	<option name='print-cache-sync-delay-log' value='yes'/>
+	<!-- [OPT] [CacheSyncDelayLog] total sync delay check time. (default 3000 msec) -->
+	<option name='total-sync-delay-check-time' value='1500'/>
+	<!-- [OPT] [CacheSyncDelayLog] dequeue delay check time. (default 1000 msec) -->
+	<option name='dequeue-delay-check-time' value='500'/>
+	<!-- [OPT] [CacheSyncDelayLog] db sync delay check time. (default 1000 msec) -->
+	<option name='db-sync-delay-check-time' value='500'/>
+	<!-- [OPT] [CacheSyncDelayLog] callback delay check time. (default 1000 msec) -->
+	<option name='callback-delay-check-time' value='500'/>
+	<!-- [OPT] print sync packet receipt log. (yes or no) -->
+	<option name='print-sync-packet-receipt-log' value='yes'/>
+	<!-- [OPT] [PacketHandleDelayLog] print packet handle delay log. (yes or no) -->
+	<option name='print-packet-handle-delay-log' value='yes'/>
+	<!-- [OPT] [PacketHandleDelayLog] packet handle delay check time. (default 1000 msec) -->
+	<option name='packet-handle-delay-check-time' value='1000'/>
+
+</config>

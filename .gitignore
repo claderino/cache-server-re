@@ -1,0 +1,25 @@
+# Build intermediates
+build/
+**/*.obj
+**/*.pdb
+**/*.exp
+**/*.lib
+**/*.ilk
+analysis/ghidra_proj/
+analysis/objs/
+
+# Read-only analysis artifacts (large; reproducible via dump_process.py / run_ghidra.ps1)
+analysis/mem/*.raw
+analysis/mem/*.exe
+analysis/mem/*.strings.txt
+analysis/orig/*.exe
+analysis/orig/*.dll
+analysis/db/*.bak
+analysis/db/*.mdf
+analysis/db/*.ldf
+run/log/
+run/stdout.txt
+run/stderr.txt
+
+# Local junk
+*.tmp

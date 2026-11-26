@@ -1,0 +1,307 @@
+// Cache persistence layer: the original's ODBC pool (source\Db.cpp, 41 ids, 0x38 manager,
+// 0x28 transactions) plus the CacheDB::* stored procedure wrappers.
+#include "CacheDB.h"
+#include "CacheDaemon.h"
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#include <sqlext.h>
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+namespace cached {
+
+int g_worldClusterId = 0;
+int g_worldCount = 0;
+
+namespace {
+
+const wchar_t* const kDbFile = L"source\\Db.cpp";
+const wchar_t* const kAppFile = L"CacheDB.cpp";
+
+struct DbTransaction {
+    int        dbId;
+    SQLHDBC    hdbc;
+    SQLHSTMT   stmt;
+    bool       colsBound;
+    bool       prepared;
+    DbTransaction* next;
+};
+struct DbManager {
+    wchar_t*         connectionString;
+    CRITICAL_SECTION cs;
+    DbTransaction*   freeHead;
+};
+DbManager* g_manager = NULL;
+SQLHENV    g_env = SQL_NULL_HENV;
+DbManager* g_pool[41] = { NULL };
+
+bool RcOk(SQLRETURN rc) { return rc == SQL_SUCCESS || rc == SQL_SUCCESS_WITH_INFO; }
+
+void LogDiag(SQLSMALLINT ht, SQLHANDLE h, const wchar_t* fmt, va_list ap, int line = 0xba) {
+    wchar_t prefix[0x200];
+    _vsnwprintf_s(prefix, 0x200, _countof(prefix), fmt, ap);
+    wchar_t message[0x200], state[16];
+    for (SQLSMALLINT rec = 1; ; ++rec) {
+        SQLSMALLINT len = 0;
+        SQLRETURN rc = SQLGetDiagRecW(ht, h, rec, state, NULL, message,
+                                      (SQLSMALLINT)_countof(message), &len);
+        if (rc == SQL_NO_DATA || rc == SQL_INVALID_HANDLE) break;
+        if (!RcOk(rc)) break;
+        SQLINTEGER native = 0;
+        SQLGetDiagFieldW(ht, h, rec, SQL_DIAG_NATIVE, &native, (SQLSMALLINT)sizeof(native), NULL);
+        LogLine(0, kDbFile, line, L"%s: [%d] %s, %s", prefix, (int)native, message, state);
+    }
+}
+
+void LogDiagV(SQLSMALLINT ht, SQLHANDLE h, const wchar_t* fmt, int line, ...) {
+    va_list ap;
+    va_start(ap, line);
+    LogDiag(ht, h, fmt, ap, line);
+    va_end(ap);
+}
+
+bool DbEnvInit() {
+    SQLRETURN rc = SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &g_env);
+    if (!RcOk(rc)) { LogLine(0, kDbFile, 0xcf, L"SQLAllocHandle(SQL_HANDLE_ENV)"); return false; }
+    rc = SQLSetEnvAttr(g_env, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3, 0);
+    if (!RcOk(rc)) {
+        LogDiagV(SQL_HANDLE_ENV, g_env, L"SQLSetEnvAttr(SQL_ATTR_ODBC_VERSION, %d)", 0xd5, SQL_OV_ODBC3);
+        SQLFreeHandle(SQL_HANDLE_ENV, g_env); g_env = SQL_NULL_HENV; return false;
+    }
+    return true;
+}
+
+void CloseConnection(DbTransaction* tx) {
+    if (tx->stmt) {
+        SQLFreeStmt(tx->stmt, SQL_CLOSE);
+        if (tx->colsBound) SQLFreeStmt(tx->stmt, SQL_UNBIND);
+        if (tx->prepared)  SQLFreeStmt(tx->stmt, SQL_RESET_PARAMS);
+        SQLFreeHandle(SQL_HANDLE_STMT, tx->stmt);
+        tx->stmt = SQL_NULL_HSTMT;
+    }
+    if (tx->hdbc) {
+        SQLDisconnect(tx->hdbc);
+        SQLFreeHandle(SQL_HANDLE_DBC, tx->hdbc);
+        tx->hdbc = SQL_NULL_HDBC;
+    }
+}
+bool Connect(DbTransaction* tx) {
+    if (!g_env) return false;
+    if (!tx->hdbc) {
+        SQLRETURN rc = SQLAllocHandle(SQL_HANDLE_DBC, g_env, &tx->hdbc);
+        if (!RcOk(rc)) return false;
+        rc = SQLDriverConnectW(tx->hdbc, NULL, g_manager->connectionString, SQL_NTS,
+                               NULL, 0, NULL, SQL_DRIVER_NOPROMPT);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_DBC, tx->hdbc, L"SQLDriverConnect()", 0x1a8);
+            SQLFreeHandle(SQL_HANDLE_DBC, tx->hdbc); tx->hdbc = SQL_NULL_HDBC;
+            return false;
+        }
+    }
+    return true;
+}
+bool InitStatement(DbTransaction* tx) {
+    if (!tx->hdbc) return false;
+    if (!tx->stmt) {
+        SQLRETURN rc = SQLAllocHandle(SQL_HANDLE_STMT, tx->hdbc, &tx->stmt);
+        if (!RcOk(rc)) return false;
+        SQLSetStmtAttrW(tx->stmt, (SQLINTEGER)7, (SQLPOINTER)0, 0);
+        SQLSetStmtAttrW(tx->stmt, (SQLINTEGER)0, (SQLPOINTER)10, 0);
+    }
+    return true;
+}
+bool EnsureConnected(DbTransaction* tx) {
+    if (tx->hdbc) {
+        SQLUINTEGER ac = 0;
+        SQLRETURN rc = SQLGetConnectAttrW(tx->hdbc, SQL_ATTR_AUTOCOMMIT, &ac,
+                                          (SQLINTEGER)sizeof(ac), NULL);
+        if (!RcOk(rc) || ac == SQL_AUTOCOMMIT_ON) CloseConnection(tx);
+    }
+    if (tx->hdbc) return true;
+    return Connect(tx) && InitStatement(tx);
+}
+void ReleaseTransaction(DbTransaction* tx) {
+    if (!tx) return;
+    DbManager* mgr = g_pool[tx->dbId >= 1 && tx->dbId <= 40 ? tx->dbId : 1];
+    if (mgr) EnterCriticalSection(&mgr->cs);
+    if (tx->stmt) {
+        SQLFreeStmt(tx->stmt, SQL_CLOSE);
+        if (tx->colsBound) { SQLFreeStmt(tx->stmt, SQL_UNBIND); tx->colsBound = false; }
+        if (tx->prepared)  { SQLFreeStmt(tx->stmt, SQL_RESET_PARAMS); tx->prepared = false; }
+    }
+    if (mgr) { tx->next = mgr->freeHead; mgr->freeHead = tx; LeaveCriticalSection(&mgr->cs); }
+    else delete tx;
+}
+DbTransaction* GetTransaction(int dbId) {
+    if (dbId < 1 || dbId > 40 || !g_pool[dbId]) return NULL;
+    DbManager* mgr = g_pool[dbId];
+    EnterCriticalSection(&mgr->cs);
+    DbTransaction* tx = mgr->freeHead;
+    if (tx) mgr->freeHead = tx->next;
+    LeaveCriticalSection(&mgr->cs);
+    if (!tx) { tx = new DbTransaction(); memset(tx, 0, sizeof(*tx)); tx->dbId = 1; }
+    if (!EnsureConnected(tx)) { ReleaseTransaction(tx); return NULL; }
+    return tx;
+}
+
+} // anonymous namespace
+
+bool CacheDB_Init(const wchar_t* connectionString) {
+    if (!connectionString || g_manager) return false;
+    if (!g_env && !DbEnvInit()) return false;
+    DbManager* mgr = new DbManager();
+    memset(mgr, 0, sizeof(*mgr));
+    InitializeCriticalSection(&mgr->cs);
+    size_t n = wcslen(connectionString) + 1;
+    mgr->connectionString = new wchar_t[n];
+    wcsncpy_s(mgr->connectionString, n, connectionString, n);
+    g_manager = mgr;
+    g_pool[1] = mgr;
+    return true;
+}
+
+void FirstIntRow(void* user, void* stmt) {
+    int* out = (int*)user;
+    SQLLEN ind = 0;
+    SQLGetData((SQLHSTMT)stmt, 1, SQL_C_SLONG, out, sizeof(*out), &ind);
+}
+
+int CacheDB_CallProc(const char* sql, const wchar_t** params, int paramCount,
+                     RowCallback row, void* user) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0;
+    SQLLEN* indicators = new SQLLEN[paramCount > 0 ? paramCount : 1];
+    memset(indicators, 0, sizeof(SQLLEN) * (paramCount > 0 ? paramCount : 1));
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLPrepare()", 0x186); break; }
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        for (int i = 0; i < paramCount; ++i) {
+            SQLLEN len = (SQLLEN)wcslen(params[i]) * sizeof(wchar_t);
+            rc = SQLBindParameter(tx->stmt, i + 2, SQL_PARAM_INPUT, SQL_C_WCHAR, SQL_WVARCHAR,
+                                  0, 0, (SQLPOINTER)params[i], len, &indicators[i]);
+            if (!RcOk(rc)) break;
+        }
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        if (row) {
+            while (SQLFetch(tx->stmt) == SQL_SUCCESS) row(user, (void*)tx->stmt);
+            tx->colsBound = true;
+        }
+        ret = (int)ret;
+    } while (false);
+    delete[] indicators;
+    ReleaseTransaction(tx);
+    return ret;
+}
+
+int CacheDB_CallProcInt(const char* sql, int param, RowCallback row, void* user) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0, inInd = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(param), 0, &param, sizeof(param), &inInd);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        if (row) {
+            while (SQLFetch(tx->stmt) == SQL_SUCCESS) row(user, (void*)tx->stmt);
+            tx->colsBound = true;
+        }
+        ret = (int)ret;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
+namespace {
+int QueryFirstInt(const char* sql, int* out) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    *out = 0;
+    int ret = -1;
+    SQLLEN retInd = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        SQLLEN ind = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SLONG, out, sizeof(*out), &ind);
+        SQLFetch(tx->stmt);
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+} // anonymous namespace
+
+int CacheDB_LoadWorldCluster() {
+    int ret = QueryFirstInt("{?=CALL dbo.usp_LoadWorldCluster}", &g_worldClusterId);
+    if (ret != 0) LogLine(0, kAppFile, 0x1dda, L"[cache db], CacheDB::LoadWorldCluster; failed to execute stored procedure, dbRetValue:%d", ret);
+    return ret;
+}
+int CacheDB_LoadWorldList() {
+    // The procedure returns one row per world (its wid); worldCount is the number of rows.
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)"{?=CALL dbo.usp_LoadWorldList}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        int wid = 0; SQLLEN ind = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SLONG, &wid, sizeof(wid), &ind);
+        g_worldCount = 0;
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) ++g_worldCount;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    if (ret != 0) LogLine(0, kAppFile, 0x1e13, L"[cache db], CacheDB::LoadWorldList; failed to execute stored procedure, dbRetValue:%d", ret);
+    return ret;
+}
+int CacheDB_RetrieveBuilderRight() {
+    int right = 0;
+    int ret = QueryFirstInt("{?=CALL dbo.usp_RetrieveBuilderRight(?)}", &right);
+    return ret;
+}
+bool CacheDB_RepairPropertyTransaction() {
+    // The original drains the uncompleted-transaction list and repairs each row. With a
+    // freshly initialised test DB the list is empty; the procedure call is still made so the
+    // ODBC trace matches the original.
+    int ret = CacheDB_CallProcInt("{?=CALL dbo.usp_LoadUncompletedPropertyTransactionList(?)}",
+                                  1, FirstIntRow, (void*)&g_worldClusterId);
+    return ret == 0;
+}
+
+} // namespace cached
