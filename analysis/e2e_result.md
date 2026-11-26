@@ -428,6 +428,28 @@ JOIN success orig/ours = 1e0078000200000000000000ad1b0f0000000000a20000000000000
 ```
 ```
 
+## Guild/craft job verification batch (8 commands)
+
+A systematic audit found that the existing exact handlers called their stored
+procedures even for structurally invalid requests. The original's
+`*Job::verifyParameter` rejects them first. Added verification to
+FinishGuildCraft (164), AbandonGuildCraft (170), AbandonGuildUniform (179),
+MakeGuildUniform (182), FinishGuildUniform (185), DelegateGuildLeader (125),
+UpdateGuildGradeAuthority (134) and UpdateGuildMemberGrade (137).
+
+```
+command          orig reason   ours reason   reply bytes
+finish_craft     0x7d          0x7d          1600a600...7d00
+abandon_craft    0x81          0x81          2600ac00...8100
+abandon_uniform  0x87          0x87          2600b500...8700
+make_uniform     0x89          0x89          1e00b800...8900
+finish_uniform   0x8a          0x8a          1e00bb00...8a00
+delegate         0x69          0x69          26007f00...6900
+grade_auth       0x6d          0x6d          26008800...6d00
+member_grade     0x6e          0x6e          1f008b00...6e00
+LOGS: all 8 verifyParameter lines identical (3096/2937/3356/3448/3528/1808/1953/1993)
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

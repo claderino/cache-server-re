@@ -605,12 +605,23 @@ bool HandleGameAbandonGuildCraftExact(blood::Session* s, blood::Packet* packet) 
         SendFmt(s, "hqqqqE", 0xac, tid, guildId, craftId, pcId, 2);
         return true;
     }
-    int ret = CacheDB_AbandonGuildCraft((long long)pcId, (long long)craftId,
+    int ret = 0;
+    if (guildId == 0 || craftId == 0 || pcId == 0 ||
+        craftScale < 1 || craftScale > 2 || contractType < 1 || contractType > 2) {
+        LogLine(0, L"JobContext.cpp", 0xb79,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, craftId:0x%I64X, pcId:0x%I64X, craftScale:%d, contractType:%d",
+                L"job context", L"AbandonGuildCraftJob::verifyParameter",
+                tid, guildId, craftId, pcId, (int)craftScale, (int)contractType);
+        ret = 0x81;
+    } else {
+        ret = CacheDB_AbandonGuildCraft((long long)pcId, (long long)craftId,
                                         (long long)guildId, craftScale, contractType);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0)
         SendFmt(s, "hqqqq", 0xab, tid, guildId, craftId, pcId);
     else
-        SendFmt(s, "hqqqqE", 0xac, tid, guildId, craftId, pcId, 3);
+        SendFmt(s, "hqqqqE", 0xac, tid, guildId, craftId, pcId, ret);
     LogLine(1, kGameFile, 0xfbc, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -626,7 +637,21 @@ bool HandleGameFinishGuildCraftExact(blood::Session* s, blood::Packet* packet) {
         SendFmt(s, "hqqE", 0xa6, tid, craftId, 2);
         return true;
     }
-    int ret = CacheDB_FinishGuildCraft((long long)craftId, (long long)guildId);
+    int ret = 0;
+    if (craftId == 0 || guildId == 0) {
+        LogLine(0, L"JobContext.cpp", 0xc18,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, craftId:0x%I64X",
+                L"job context", L"FinishGuildCraftJob::verifyParameter", tid, craftId);
+        ret = 0x7d;
+    } else {
+        ret = CacheDB_FinishGuildCraft((long long)craftId, (long long)guildId);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0xc24,
+                    L"[%s], %s; failed to finish guild craft, dbRetValue:%d, gameTid:0x%I64X, craftId:0x%I64X",
+                    L"job context", L"FinishGuildCraftJob::handleJob", ret, tid, craftId);
+            ret = 3;
+        }
+    }
     if (ret == 0)
         SendFmt(s, "hqq", 0xa5, tid, craftId);
     else
@@ -646,11 +671,21 @@ bool HandleGameAbandonGuildUniformExact(blood::Session* s, blood::Packet* packet
         SendFmt(s, "hqqqqE", 0xb5, tid, guildId, uniformId, pcId, 2);
         return true;
     }
-    int ret = CacheDB_AbandonGuildUniform((long long)guildId, (long long)uniformId, (long long)pcId);
+    int ret = 0;
+    if (guildId < 1 || uniformId < 1 || pcId < 1) {
+        LogLine(0, L"JobContext.cpp", 0xd1c,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X",
+                L"job context", L"AbandonGuildUniformJob::verifyParameter",
+                tid, guildId, uniformId, pcId);
+        ret = 0x87;
+    } else {
+        ret = CacheDB_AbandonGuildUniform((long long)guildId, (long long)uniformId, (long long)pcId);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0)
         SendFmt(s, "hqqqq", 0xb4, tid, guildId, uniformId, pcId);
     else
-        SendFmt(s, "hqqqqE", 0xb5, tid, guildId, uniformId, pcId, 3);
+        SendFmt(s, "hqqqqE", 0xb5, tid, guildId, uniformId, pcId, ret);
     LogLine(1, kGameFile, 0x1010, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -666,11 +701,21 @@ bool HandleGameFinishGuildUniformExact(blood::Session* s, blood::Packet* packet)
         SendFmt(s, "hqqqE", 0xbb, tid, guildId, uniformId, 2);
         return true;
     }
-    int ret = CacheDB_FinishGuildUniform((long long)uniformId, (long long)guildId);
+    int ret = 0;
+    if (guildId < 1 || uniformId < 1) {
+        LogLine(0, L"JobContext.cpp", 0xdc8,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
+                L"job context", L"FinishGuildUniformJob::verifyParameter",
+                tid, guildId, uniformId);
+        ret = 0x8a;
+    } else {
+        ret = CacheDB_FinishGuildUniform((long long)uniformId, (long long)guildId);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0)
         SendFmt(s, "hqqq", 0xba, tid, guildId, uniformId);
     else
-        SendFmt(s, "hqqqE", 0xbb, tid, guildId, uniformId, 3);
+        SendFmt(s, "hqqqE", 0xbb, tid, guildId, uniformId, ret);
     LogLine(1, kGameFile, 0x1038, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -689,12 +734,22 @@ bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
     }
     DbTimestamp start, end;
     memset(&start, 0, sizeof(start)); memset(&end, 0, sizeof(end));
-    int ret = CacheDB_MakeGuildUniform((long long)uniformId, (long long)guildId,
+    int ret = 0;
+    if (guildId < 1 || uniformId < 1 || duration < 1) {
+        LogLine(0, L"JobContext.cpp", 0xd78,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, craftDuration:%d",
+                L"job context", L"MakeGuildUniformJob::verifyParameter",
+                tid, guildId, uniformId, (int)duration);
+        ret = 0x89;
+    } else {
+        ret = CacheDB_MakeGuildUniform((long long)uniformId, (long long)guildId,
                                        duration, &start, &end);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0)
         SendFmt(s, "hqqqqq", 0xb7, tid, guildId, uniformId, duration, 0LL, 0LL);
     else
-        SendFmt(s, "hqqqE", 0xb8, tid, guildId, uniformId, 3);
+        SendFmt(s, "hqqqE", 0xb8, tid, guildId, uniformId, ret);
     LogLine(1, kGameFile, 0x1024, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -713,8 +768,18 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
     LogLine(1, kGameFile, 0xc60,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
             L"cache packet handler", fn, tid, guildId, oldLeader, newLeader);
-    int ret = CacheDB_DelegateGuildLeader((long long)guildId, (long long)oldLeader,
+    int ret = 0;
+    if (guildId < 1 || oldLeader < 1 || newLeader < 1) {
+        LogLine(0, L"JobContext.cpp", 0x710,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
+                L"job context", L"DelegateGuildLeaderJob::verifyParameter",
+                tid, guildId, oldLeader, newLeader);
+        ret = 0x69;
+    } else {
+        ret = CacheDB_DelegateGuildLeader((long long)guildId, (long long)oldLeader,
                                           (long long)newLeader);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0) {
         SendFmt(s, "hqqqq", 0x7e, tid, guildId, oldLeader, newLeader);
         LogLine(3, kGameFile, 0xc64,
@@ -722,10 +787,10 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
                 L"cache packet handler", fn, tid, guildId, oldLeader, newLeader);
         LogLine(1, kGameFile, 0xc68, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
-        SendFmt(s, "hqqqqE", 0x7f, tid, guildId, oldLeader, newLeader, 3);
+        SendFmt(s, "hqqqqE", 0x7f, tid, guildId, oldLeader, newLeader, ret);
         LogLine(3, kGameFile, 0xc6c,
                 L"[%s], %s; sent delegate guild leader failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
-                L"cache packet handler", fn, 3, tid, guildId, oldLeader, newLeader);
+                L"cache packet handler", fn, ret, tid, guildId, oldLeader, newLeader);
         LogLine(1, kGameFile, 0xc6f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
     return true;
@@ -746,7 +811,17 @@ bool HandleGameUpdateGuildGradeAuthorityExact(blood::Session* s, blood::Packet* 
     LogLine(1, kGameFile, 0xcf5,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
             L"cache packet handler", fn, tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
-    int ret = CacheDB_UpdateGuildGradeAuthority((long long)guildId, a1, a2, a3, a4);
+    int ret = 0;
+    if (guildId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x7a1,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
+                L"job context", L"UpdateGuildGradeAuthorityJob::verifyParameter",
+                tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
+        ret = 0x6d;
+    } else {
+        ret = CacheDB_UpdateGuildGradeAuthority((long long)guildId, a1, a2, a3, a4);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0) {
         SendFmt(s, "hqqiiii", 0x87, tid, guildId, a1, a2, a3, a4);
         LogLine(3, kGameFile, 0xcf9,
@@ -777,14 +852,24 @@ bool HandleGameUpdateGuildMemberGradeExact(blood::Session* s, blood::Packet* pac
     LogLine(1, kGameFile, 0xd18,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
             L"cache packet handler", fn, tid, guildId, pcId, (int)grade);
-    int ret = CacheDB_UpdateGuildMemberGrade((long long)guildId, (long long)pcId, grade);
+    int ret = 0;
+    if (guildId < 1 || pcId < 1 || grade < 2 || grade > 5) {
+        LogLine(0, L"JobContext.cpp", 0x7c9,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
+                L"job context", L"UpdateGuildMemberGradeJob::verifyParameter",
+                tid, guildId, pcId, (int)grade);
+        ret = 0x6e;
+    } else {
+        ret = CacheDB_UpdateGuildMemberGrade((long long)guildId, (long long)pcId, grade);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0) {
         SendFmt(s, "hqqqQ", 0x8a, tid, guildId, pcId, grade);
         LogLine(3, kGameFile, 0xd1e,
                 L"[%s], %s; sent update guild member grade success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
                 L"cache packet handler", fn, tid, guildId, pcId, (int)grade);
     } else {
-        SendFmt(s, "hqqqQE", 0x8b, tid, guildId, pcId, grade, 3);
+        SendFmt(s, "hqqqQE", 0x8b, tid, guildId, pcId, grade, ret);
         LogLine(0, kGameFile, 0xd26,
                 L"[%s], %s; sent update guild member grade failure ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, failReason:%d",
                 L"cache packet handler", fn, tid, guildId, pcId, (int)grade, ret);
