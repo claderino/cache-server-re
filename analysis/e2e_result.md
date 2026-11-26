@@ -875,6 +875,16 @@ SWEEP: 62/62 same, 0 differ
 
 All 62 named game commands agree byte-for-byte on degenerate input.
 
+## cmd 107 counted-field format (investigation)
+
+`TakeRankingRewardForGuildJob__Initialize` does not use the ASCII format string
+`hqchhiCihiq;` directly in `Packet_Decompose`; it calls
+`FUN_7ff674132b50(packet, &DAT_7ff67419ea30, 5, job+8)` where the descriptor at
+`0x19ea30` (dump offset `0x11ea30`) holds binary field descriptors / code
+pointers, not ASCII tokens. Flat payload probing therefore cannot reach the
+success path — a full counted-field decompose implementation would be required.
+The existing invalid/DB-failure paths remain oracle-matched.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
