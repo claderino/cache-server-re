@@ -34,6 +34,7 @@ bool HandleGameSubtractPawnMoneyExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawnExact(blood::Session*, blood::Packet*);
 bool HandleGameRestorePawnExact(blood::Session*, blood::Packet*);
 bool HandleGameReadPostExact(blood::Session*, blood::Packet*);
+bool HandleGameDepositGuildBankExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);
 bool HandleGameAddPawnMoney(blood::Session*, blood::Packet*);
 bool HandleGameSubtractPawnMoney(blood::Session*, blood::Packet*);

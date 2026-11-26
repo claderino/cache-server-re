@@ -41,6 +41,9 @@ int CacheDB_CancelPawn(long long pawnId, long long ownerPcId,
                        unsigned char serviceType, long long serviceId);
 int CacheDB_RestorePawn(long long ownerPcId, unsigned char serviceType,
                         long long serviceId, unsigned char reason);
+int CacheDB_DepositGuildBank(long long guildId, unsigned char transactionType,
+                             unsigned int itemDataId, short itemLevel,
+                             long long amount, long long amountLimit);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

@@ -110,6 +110,21 @@ ours =1f005200020000000000000000740000000000000011000000000000003b00
 
 The original's `no such pc` log line (`CachePacketHandler.cpp,0xa26`) is reproduced.
 
+## Guild-bank deposit (cmd 143) differential
+
+Runner: `tests/e2e/guild_deposit_diff.ps1`; output `analysis/guild_deposit_diff.txt`.
+Wire format `hqqihqq` = `[gameTid q][guildId q][itemDataId u32][itemLevel u16][amount q][limit q]`.
+The RVA→command mapping was corrected: cmd 122 is `LeaveGuildReq`, cmd 143 is
+`DepositInGuildBankByManagerReq`.
+
+```
+PASS guild_deposit orig=1400900002000000000000000500000000000000/bank=1010
+                ours=1400900002000000000000000500000000000000/bank=1010
+```
+
+Real `usp_DepositInGuildBankByManager` side effect verified on `dbo.GuildBank`
+(`ItemAmount 1000 → 1010`) identically on both daemons.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

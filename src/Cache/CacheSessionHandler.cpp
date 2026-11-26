@@ -62,6 +62,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[40] = &HandleGameCancelPawnExact;
     g_gameHandlers[49] = &HandleGameRestorePawnExact;
     g_gameHandlers[80] = &HandleGameReadPostExact;
+    g_gameHandlers[143] = &HandleGameDepositGuildBankExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -501,6 +502,39 @@ bool HandleGameReadPostExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
             L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
     SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x3b);
+    return true;
+}
+
+bool HandleGameDepositGuildBankExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, itemLevel = 0;
+    blood::u64 tid = 0, guildId = 0, amount = 0, limit = 0;
+    blood::u32 itemDataId = 0;
+    const wchar_t* fn = L"HandleCacheGame_DepositInGuildBankByManagerReq";
+    LogLine(1, kGameFile, 0xd81, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqihqq", &cmd, &tid, &guildId, &itemDataId,
+                                 &itemLevel, &amount, &limit)) {
+        LogLine(0, kGameFile, 0xd8f, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x91, tid, guildId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xd92,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d",
+            L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount, limit);
+    int ret = CacheDB_DepositGuildBank((long long)guildId, 1, itemDataId,
+                                       (short)itemLevel, (long long)amount, (long long)limit);
+    if (ret == 0) {
+        SendFmt(s, "hqq", 0x90, tid, guildId);
+        LogLine(3, kGameFile, 0xd96,
+                L"[%s], %s; sent deposit in guild bank by manager success ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d",
+                L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount, limit);
+    } else {
+        SendFmt(s, "hqqE", 0x91, tid, guildId, ret);
+        LogLine(3, kGameFile, 0xd9a,
+                L"[%s], %s; sent deposit in guild bank by manager failure ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d, failReason:%d",
+                L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount, limit, ret);
+    }
+    LogLine(1, kGameFile, 0xd9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
