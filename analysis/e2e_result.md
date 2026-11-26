@@ -532,6 +532,20 @@ no-pc    orig/ours = 1f005800020002000000000000000074000000000000001100000000004
 LOG invalid: CachePacketHandler.cpp,2504 identical
 ```
 
+## UpdateGuildNotificationMessage (cmd 131) — new port
+
+Format `hqqs` (`[tid q][guildId q][message s]`). Added
+`CacheDB_UpdateGuildNotificationMessage` calling
+`usp_UpdateGuildNotificationMessage`, plus `UpdateGuildNotificationMessageJob::verifyParameter`
+(reason `0x6c` when guildId < 1) and exact log lines.
+
+```
+invalid orig/ours = 16008500020000000000000000000000000000006c00
+success orig/ours = 140084000200000000000000ae1b0f0000000000
+DB: Guild 990126 NotificationMessage = 'hello guild' for both
+LOGS: 3263/3278/3284/3286 and JobContext.cpp 1913 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

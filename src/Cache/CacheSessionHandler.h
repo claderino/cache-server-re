@@ -46,6 +46,7 @@ bool HandleGameUpdateGuildGradeAuthorityExact(blood::Session*, blood::Packet*);
 bool HandleGameUpdateGuildMemberGradeExact(blood::Session*, blood::Packet*);
 bool HandleGameDeleteGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameJoinGuildExact(blood::Session*, blood::Packet*);
+bool HandleGameUpdateGuildNotificationExact(blood::Session*, blood::Packet*);
 bool HandleGameArchivePostExact(blood::Session*, blood::Packet*);
 bool HandleGameChangePostTypeExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostAttachmentExact(blood::Session*, blood::Packet*);

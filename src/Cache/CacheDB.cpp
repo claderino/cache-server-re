@@ -797,6 +797,38 @@ int CacheDB_CreateGuild(long long guildId, unsigned char type, unsigned char fac
     return ret;
 }
 
+int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLWCHAR wmsg[256];
+    size_t n = wcslen(message); if (n > 255) n = 255;
+    for (size_t i = 0; i < n; ++i) wmsg[i] = (SQLWCHAR)message[i];
+    wmsg[n] = 0;
+    SQLLEN ind[3] = {0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_UpdateGuildNotificationMessage(?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[1]);
+        if (!RcOk(rc)) break;
+        ind[2] = SQL_NTS;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_WCHAR, SQL_WVARCHAR,
+                              (SQLULEN)(n + 1), 0, wmsg, (SQLLEN)((n + 1) * sizeof(SQLWCHAR)), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

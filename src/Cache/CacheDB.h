@@ -64,6 +64,7 @@ int CacheDB_UpdateGuildGradeAuthority(long long guildId, unsigned int a1, unsign
 int CacheDB_UpdateGuildMemberGrade(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_DeleteGuild(long long guildId, long long pcId);
 int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
+int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message);
 int CacheDB_DeleteCharacterSimple(long long pcId);
 int CacheDB_RestoreCharacterSimple(long long pcId);
 int CacheDB_RetrieveFactionStatistics(std::vector<std::pair<int, long long>>& out);

@@ -75,6 +75,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[137] = &HandleGameUpdateGuildMemberGradeExact;
     g_gameHandlers[116] = &HandleGameDeleteGuildExact;
     g_gameHandlers[119] = &HandleGameJoinGuildExact;
+    g_gameHandlers[131] = &HandleGameUpdateGuildNotificationExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1465,6 +1466,49 @@ bool HandleGameCreateGuildExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, ret, tid, guildId, (int)type, (int)faction,
                 name, pcId, master, a1, a2, a3, a4);
         LogLine(1, kGameFile, 0xbd2, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
+    return true;
+}
+
+bool HandleGameUpdateGuildNotificationExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0;
+    wchar_t message[256];
+    memset(message, 0, sizeof(message));
+    const wchar_t* fn = L"HandleCacheGame_UpdateGuildNotificationMessageReq";
+    LogLine(1, kGameFile, 0xcbf, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqs", &cmd, &tid, &guildId, message, 256)) {
+        LogLine(0, kGameFile, 0xcca, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x85, tid, guildId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xcce,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
+            L"cache packet handler", fn, tid, guildId, message);
+    int ret = 0;
+    if (guildId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x779,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
+                L"job context", L"UpdateGuildNotificationMessageJob::verifyParameter",
+                tid, guildId, message);
+        ret = 0x6c;
+    } else {
+        ret = CacheDB_UpdateGuildNotificationMessage((long long)guildId, message);
+        if (ret != 0) ret = 3;
+    }
+    if (ret == 0) {
+        SendFmt(s, "hqq", 0x84, tid, guildId);
+        LogLine(3, kGameFile, 0xcd4,
+                L"[%s], %s; sent update guild notification message success ack, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
+                L"cache packet handler", fn, tid, guildId, message);
+        LogLine(1, kGameFile, 0xcd6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hqqE", 0x85, tid, guildId, ret);
+        LogLine(3, kGameFile, 0xcdb,
+                L"[%s], %s; sent update guild notification message failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
+                L"cache packet handler", fn, ret, tid, guildId, message);
+        LogLine(1, kGameFile, 0xcdd, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
     return true;
 }
