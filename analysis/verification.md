@@ -63,6 +63,7 @@
 | PutOnGuildUniform port | direct oracle probe (191) | byte-identical reply + logs |
 | RegisterGuildUniformWithDeletion port | direct oracle probe (194) | byte-identical reply + logs |
 | DeliverPost non-fragment | direct oracle probe (55) | no reply + identical logs |
+| DepositInGuildBank non-fragment | direct oracle probe (140) | no reply + identical logs |
 
 ## E2E checks
 

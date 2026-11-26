@@ -709,6 +709,14 @@ LOGS: CachePacketHandler.cpp 1605 / 1617 / 1620 identical
 **Limitation:** the full fragmented multi-part deliver-post transaction is not
 reproduced.
 
+## DepositInGuildBank (cmd 140) — non-fragment path
+
+Like cmd 55, the original rejects non-fragment packets with no reply. Added an
+exact handler: `orig/ours: <no reply>` with identical log lines
+`CachePacketHandler.cpp 3375 / 3387 / 3389`.
+
+**Limitation:** the full fragmented property-transaction deposit is not reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

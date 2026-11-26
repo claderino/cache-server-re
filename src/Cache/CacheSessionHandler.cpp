@@ -88,6 +88,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[191] = &HandleGamePutOnGuildUniformExact;
     g_gameHandlers[194] = &HandleGameRegisterGuildUniformWithDeletionExact;
     g_gameHandlers[55] = &HandleGameDeliverPostExact;
+    g_gameHandlers[140] = &HandleGameDepositInGuildBankExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1997,6 +1998,17 @@ bool HandleGameDeliverPostExact(blood::Session* s, blood::Packet* packet) {
     // fails that step, logs the error below and sends no reply at all.
     LogLine(0, kGameFile, 0x651, L"[%s], %s; invalid packet from peer.", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0x654, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s; (void)packet;
+    return true;
+}
+
+bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_DepositInGuildBankReq";
+    LogLine(1, kGameFile, 0xd2f, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    // Non-fragment packets fail FragmentPacketConcatenater::Add in the original:
+    // it logs the error below and sends no reply.
+    LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)s; (void)packet;
     return true;
 }
