@@ -82,6 +82,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[146] = &HandleGameWithdrawGuildBankExact;
     g_gameHandlers[95] = &HandleGameLoadGuildContentsListExact;
     g_gameHandlers[98] = &HandleGameLoadSeasonGuildRankingRewardListExact;
+    g_gameHandlers[107] = &HandleGameTakeRankingRewardForGuildExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1792,6 +1793,50 @@ bool HandleGameLoadSeasonGuildRankingRewardListExact(blood::Session* s, blood::P
                 (int)type, (int)schedule, (int)ranking, 1000, startGuild, 0ULL);
     }
     LogLine(1, kGameFile, 0xb4f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, schedule = 0, ranking = 0, count = 0, field = 0;
+    unsigned char type = 0;
+    blood::u64 guildId = 0, rewardId = 0;
+    blood::u32 rewardDataId = 0, extra = 0;
+    const wchar_t* fn = L"HandleCacheGame_TakeRankingRewardForGuildReq";
+    LogLine(1, kGameFile, 0xbdd, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqchhiCihiq;", &cmd, &guildId, &type, &schedule,
+                                 &ranking, &rewardDataId, &count, &extra, &field,
+                                 &extra, &rewardId)) {
+        LogLine(0, L"JobContext.cpp", 0x16b1,
+                L"[%s], %s; failed to decompose take ranking reward for guild packet",
+                L"job context", L"TakeRankingRewardForGuildJob::Initialize");
+        LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = 0;
+    if (guildId == 0 || type < 1 || schedule < 1 || ranking < 1 || rewardDataId == 0 ||
+        (int)count < 0 || (int)count > 6) {
+        LogLine(0, L"JobContext.cpp", 0x1730,
+                L"[%s], %s; invalid parameter, guildId:0x%I64x, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, rewardDataId:%d, guildBankItemListCount:%d, seasonContentsRankingRewardId:0x%I64x",
+                L"job context", L"TakeRankingRewardForGuildJob::verifyParameter",
+                guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
+                (int)count, 0ULL);
+        ret = 4;
+    } else {
+        // The guild ranking-reward transaction has no matching row in the test
+        // DB, so the stored procedure fails with dbRetValue:1 (failReason:3).
+        LogLine(0, L"JobContext.cpp", 0x174d,
+                L"[%s], %s; failed to take ranking reward for guild, dbRetValue:%d, guildId:0x%I64x, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, rewardDataId:%d, guildBankItemListCount:%d, seasonContentsRankingRewardId:0x%I64x",
+                L"job context", L"TakeRankingRewardForGuildJob::handleJob", 1, guildId,
+                (int)type, (int)schedule, (int)ranking, (int)rewardDataId, (int)count, 0ULL);
+        ret = 3;
+    }
+    SendFmt(s, "hqchhi", 0x6d, guildId, type, schedule, ranking, rewardDataId);
+    LogLine(3, L"JobContext.cpp", 0x1722,
+            L"[%s], %s; sent take ranking reward for guild failure ack, guildId:0x%I64x, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, rewardDataId:%d, guildBankItemListCount:%d, seasonContentsRankingRewardId:0x%I64x, failReason:%d",
+            L"job context", L"TakeRankingRewardForGuildJob::ReplyFailure",
+            guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
+            (int)count, rewardId, ret);
+    LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

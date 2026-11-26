@@ -52,6 +52,7 @@ bool HandleGameLoadGuildMemberListExact(blood::Session*, blood::Packet*);
 bool HandleGameWithdrawGuildBankExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadGuildContentsListExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadSeasonGuildRankingRewardListExact(blood::Session*, blood::Packet*);
+bool HandleGameTakeRankingRewardForGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameArchivePostExact(blood::Session*, blood::Packet*);
 bool HandleGameChangePostTypeExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostAttachmentExact(blood::Session*, blood::Packet*);

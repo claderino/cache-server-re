@@ -57,6 +57,7 @@
 | WithdrawGuildBankByManager port | direct oracle probe (146) | byte-identical reply + logs + DB state |
 | LoadGuildContentsList port | direct oracle probe (95) | byte-identical invalid + no-contents ack |
 | SeasonGuildRankingRewardList port | direct oracle probe (98) | byte-identical reply + logs |
+| TakeRankingRewardForGuild port | direct oracle probe (107) | byte-identical reply + logs |
 
 ## E2E checks
 

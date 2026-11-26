@@ -621,6 +621,23 @@ success orig/ours = 170063000f000000010203000400000000000000000000
 LOGS: JobContext.cpp 4409 (verify), 4383 (success), 4397 (failure) identical
 ```
 
+## TakeRankingRewardForGuild (cmd 107) — new port
+
+Format `hqchhiCihiq;`. Added `TakeRankingRewardForGuildJob` verification
+(reason `4`), handleJob DB-failure path (`dbRetValue:1`, reason `3`) and the
+failure reply `hqchhi` cmd `0x6d`. Note the reply carries no reason field — the
+reason is only in the `JobContext.cpp:5922` log.
+
+```
+invalid orig/ours = 15006d000000000000000000000000000000000000
+db-fail  orig/ours = 15006d000600000000000000010203000401000000
+LOGS: JobContext.cpp 5922 / 5936 / 5965 identical
+```
+
+**Limitation:** the successful reward-taking transaction (property transaction
+with `usp_TryToTakeSeasonContentsRankingReward`) is not reproduced; only the
+invalid and DB-failure paths are oracle-matched.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
