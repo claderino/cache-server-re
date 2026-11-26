@@ -46,6 +46,7 @@
 | CreateGuild diff | direct oracle probe (113) | byte-identical reply + logs + DB state |
 | Delete/JoinGuild verify | direct oracle probe (116/119) | byte-identical reason 101/102 + logs |
 | Guild/craft verify batch | direct oracle probe (8 commands) | byte-identical reasons + verifyParameter logs |
+| Character verify batch | direct oracle probe (19/22/34) | byte-identical reasons + logs, DBDIFF 5/5 |
 
 ## E2E checks
 

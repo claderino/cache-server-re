@@ -450,6 +450,20 @@ member_grade     0x6e          0x6e          1f008b00...6e00
 LOGS: all 8 verifyParameter lines identical (3096/2937/3356/3448/3528/1808/1953/1993)
 ```
 
+## Character job verification batch (3 commands)
+
+DeleteCharacter (19), RestoreCharacter (22) and RetrieveBuilderRight (34) also
+called their DB paths for `pcId:0`; the original rejects them in their jobs'
+`verifyParameter`:
+
+```
+delete  orig/ours = 16001500020000000000000000000000000000000e00  (reason 0x0e)
+restore orig/ours = 16001800020000000000000000000000000000001300  (reason 0x13)
+builder orig/ours = 16002400020000000000000000000000000000001e00  (reason 0x1e)
+LOGS: JobContext.cpp 263 / 325 / 994 identical
+DBDIFF regression: 5/5 PASS (builder_ok / builder_bad unchanged)
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

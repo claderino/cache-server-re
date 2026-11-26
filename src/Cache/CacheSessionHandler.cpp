@@ -291,19 +291,28 @@ bool HandleGameRetrieveBuilderRight(blood::Session* s, blood::Packet* packet) {
             L"cache packet handler", fn, tid, pcId);
     wchar_t name[64];
     int right = 0;
-    int ret = CacheDB_RetrieveBuilderRightInfo((int)pcId, name, 64, &right);
-    if (ret == 0 && name[0]) {
-        SendFmt(s, "hqqsh", 0x23, tid, pcId, name, (blood::u16)right);
-        LogLine(3, kGameFile, 0x48e,
-                L"[%s], %s; sent builder right retrieve success ack, tid:0x%I64X, pcId:0x%I64X, characterName:%s, builderRight:%d",
-                L"cache packet handler", fn, tid, pcId, name, right);
-        LogLine(1, kGameFile, 0x497, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-        return true;
+    int ret = 0;
+    if (pcId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x3e2,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"RetrieveBuilderRightJob::verifyParameter", tid, pcId);
+        ret = 0x1e;
+    } else {
+        int dbRet = CacheDB_RetrieveBuilderRightInfo((int)pcId, name, 64, &right);
+        if (dbRet == 0 && name[0]) {
+            SendFmt(s, "hqqsh", 0x23, tid, pcId, name, (blood::u16)right);
+            LogLine(3, kGameFile, 0x48e,
+                    L"[%s], %s; sent builder right retrieve success ack, tid:0x%I64X, pcId:0x%I64X, characterName:%s, builderRight:%d",
+                    L"cache packet handler", fn, tid, pcId, name, right);
+            LogLine(1, kGameFile, 0x497, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
+        ret = 31;
     }
-    SendFmt(s, "hqqE", 0x24, tid, pcId, 31);
+    SendFmt(s, "hqqE", 0x24, tid, pcId, ret);
     LogLine(3, kGameFile, 0x495,
             L"[%s], %s; sent builder right retrieve failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
-            L"cache packet handler", fn, tid, pcId, 31);
+            L"cache packet handler", fn, tid, pcId, ret);
     LogLine(1, kGameFile, 0x497, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -1036,17 +1045,26 @@ bool HandleGameDeleteCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x222, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
-    int ret = CacheDB_DeleteCharacterSimple((long long)pcId);
+    int ret = 0;
+    if (pcId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x107,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"DeleteCharacterJob::verifyParameter", tid, pcId);
+        ret = 0x0e;
+    } else {
+        ret = CacheDB_DeleteCharacterSimple((long long)pcId);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0) {
         SendFmt(s, "hqqocccscc", 0x14, tid, pcId, 0,0,0,0,0,0,0,0);
         LogLine(3, kGameFile, 0x228,
                 L"[%s], %s; sent delete character success ack, tid:0x%I64X, pcId:0x%I64X",
                 L"cache packet handler", fn, tid, pcId);
     } else {
-        SendFmt(s, "hqqE", 0x15, tid, pcId, 3);
+        SendFmt(s, "hqqE", 0x15, tid, pcId, ret);
         LogLine(3, kGameFile, 0x22d,
                 L"[%s], %s; sent delete character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
-                L"cache packet handler", fn, tid, pcId, 3);
+                L"cache packet handler", fn, tid, pcId, ret);
     }
     LogLine(1, kGameFile, 0x22a, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
@@ -1065,7 +1083,16 @@ bool HandleGameRestoreCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x245, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
-    int ret = CacheDB_RestoreCharacterSimple((long long)pcId);
+    int ret = 0;
+    if (pcId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x145,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"RestoreCharacterJob::verifyParameter", tid, pcId);
+        ret = 0x13;
+    } else {
+        ret = CacheDB_RestoreCharacterSimple((long long)pcId);
+        if (ret != 0) ret = 3;
+    }
     if (ret == 0) {
         SendFmt(s, "hqq", 0x17, tid, pcId);
         LogLine(3, kGameFile, 0x24a,
@@ -1073,10 +1100,10 @@ bool HandleGameRestoreCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, pcId);
         LogLine(1, kGameFile, 0x24d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
-        SendFmt(s, "hqqE", 0x18, tid, pcId, 3);
+        SendFmt(s, "hqqE", 0x18, tid, pcId, ret);
         LogLine(3, kGameFile, 0x251,
                 L"[%s], %s; sent restore character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
-                L"cache packet handler", fn, tid, pcId, 3);
+                L"cache packet handler", fn, tid, pcId, ret);
         LogLine(1, kGameFile, 0x254, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
     return true;
