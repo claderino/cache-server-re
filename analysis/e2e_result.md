@@ -695,6 +695,20 @@ LOGS: JobContext.cpp 3796 / 3808 / 3787 identical
 **Limitation:** the successful swap transaction is not reproduced; only the
 invalid and DB-failure paths are oracle-matched.
 
+## DeliverPost (cmd 55) — non-fragment path
+
+The original concatenates `FragmentPacket`s first; a non-fragment packet fails
+that step and produces no reply. The reconstruction previously sent a wrong
+`...ffff` frame. Added an exact handler for this path:
+
+```
+orig/ours: <no reply>
+LOGS: CachePacketHandler.cpp 1605 / 1617 / 1620 identical
+```
+
+**Limitation:** the full fragmented multi-part deliver-post transaction is not
+reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
