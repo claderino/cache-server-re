@@ -953,6 +953,15 @@ fallback was emitting a wrong `...ffff` frame. Added an exact handler with
 orig/ours: <no reply> + identical logs (4218 / 4230 / 4233)
 ```
 
+## Zero-payload sweep (62 commands)
+
+`tests/e2e/payload_sweep.py` repeats the global sweep with a 16-byte zero
+payload, exercising each handler's verifyParameter/decompose-failure path with
+non-empty input. Result: `PAYLOAD SWEEP: 62/62 same, 0 differ`.
+
+Combined with the empty-payload sweep, all 62 named game commands agree on
+degenerate inputs of both sizes.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

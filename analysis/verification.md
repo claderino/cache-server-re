@@ -81,6 +81,7 @@
 | E2E runner | capture_oracle_frames.py | 4 checks now byte-exact, 6/6 PASS |
 | Oracle batch | oracle_batch.py | 27 deterministic handlers, 27/27 byte-exact |
 | Empty-payload sweep | command_sweep.py | all 62 named commands agree |
+| Zero-payload sweep | payload_sweep.py | all 62 named commands agree (16-byte input) |
 
 ## E2E checks
 
