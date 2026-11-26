@@ -51,10 +51,10 @@ for line in tables.splitlines():
         0x55cb0:'ReportPostDetachmentResult', 0x5a310:'LeaveGuild',
         0x5a9e0:'UpdateGuildNotificationMessage',
         0x5c230:'DepositInGuildBankByManager',
-        0x5c7e0:'WithdrawFromGuildBankByManager',
+        0x5c7e0:'ContractGuildCraft',
         0x5d3a0:'DonateGuildCraftNormalMaterial',
         0x5dbc0:'DonateGuildCraftBrandMaterial',
-        0x5e8c0:'DonateGuildUniformMaterial',
+        0x5e8c0:'MakeGuildCraft',
     }
     if name == '?' and rva in rva_names:
         name = 'HandleCacheGame_' + rva_names[rva] + 'Req'
