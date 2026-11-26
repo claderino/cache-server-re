@@ -767,6 +767,17 @@ exact handlers; both binaries now produce no reply with identical logs:
 
 **Limitation:** the full fragment transactions are not reproduced.
 
+## GateHello success reply byte fix
+
+The success ack carried two spurious zero bytes (`060002000000`) versus the
+original's `04000200`. Changed `SendFmt(s, "hh", 2, 0)` to `SendFmt(s, "h", 2)`.
+
+```
+orig/ours = 04000200
+LOGS unchanged (EconomySessionHandler.cpp 36/55/108/110)
+E2E regression: 8/8 PASS
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

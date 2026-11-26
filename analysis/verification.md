@@ -68,6 +68,7 @@
 | LoadGuildList invalid path | direct oracle probe (89) | byte-identical reply + logs |
 | ContractGuildUniform invalid | direct oracle probe (173) | no reply + identical logs |
 | Fragment no-reply (176/200) | direct oracle probe (176/200) | no reply + identical logs |
+| GateHello success reply | direct oracle probe (gate cmd 1) | byte-identical 4-byte frame |
 
 ## E2E checks
 

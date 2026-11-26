@@ -2190,7 +2190,7 @@ bool HandleGateHello(blood::Session* s, blood::Packet* packet) {
         // No channel object is needed for the wire behaviour; mark via the session option.
         s->option = wid;
     }
-    SendFmt(s, "hh", 2, 0);
+    SendFmt(s, "h", 2);
     LogLine(3, kEconomyFile, 0x6c, L"[%s], %s; sent hello success ack, wid:%d",
             L"economy packet handler", L"HandleCacheGateHello", wid);
     LogLine(1, kEconomyFile, 0x6e, L"[%s], %s; <END PACKET HANDLER>",
