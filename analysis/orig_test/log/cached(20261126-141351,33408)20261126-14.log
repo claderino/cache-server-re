@@ -1,0 +1,13 @@
+2026/11/26-14:13:51.139,Daemon.cpp,483,(debug),[cached], Starting, daemon: Blade&Soul Cache Daemon, version: 0.0.210.828, desc: Blade&Soul Cache Daemon
+2026/11/26-14:13:51.139,Daemon.cpp,484,(debug),[cached], Network Configuration, daemon: Blade&Soul Cache Daemon, hostname: WIN-TCL813L8OKK, public: 0.0.0.0, internal: 172.17.86.194
+2026/11/26-14:13:51.140,CacheDaemon.cpp,344,(debug),[cached], CacheDaemon::checkPublisher; succeeded to check publisher, publisher:garena, publisherCode:7
+2026/11/26-14:13:51.163,CacheDaemon.cpp,389,(debug),[cached], CacheDaemon::loadWorldConfig; succeeded to load world cluster, worldClusterId:7801
+2026/11/26-14:13:51.163,WorldManager.cpp,62,(debug),[world manager], WorldManager::AddWorld; succeeded to add world, worldId:7801
+2026/11/26-14:13:51.163,CacheDaemon.cpp,396,(debug),[cached], CacheDaemon::loadWorldConfig; succeeded to load world list, worldCount:1
+2026/11/26-14:13:51.166,JobContext.cpp,1105,(notice),[job context], RepairPropertyTransactionJob::handleJob; repair completed, loaded:0, repaired:0
+2026/11/26-14:13:51.166,CacheDaemon.cpp,332,(notice),[cached], CacheDaemon::initialize; daemon initialization success
+2026/11/26-14:13:52.168,CacheDaemon.cpp,432,(notice),[cached], CacheDaemon::initNetwork; opened gamed port successfully, portId:1, portNumber:20401
+2026/11/26-14:13:52.170,CacheDaemon.cpp,445,(notice),[cached], CacheDaemon::initNetwork; network initialization success
+2026/11/26-14:13:52.170,CacheDaemon.cpp,482,(notice),[cached], CacheDaemon::openListenPort; opened economy port successfully, portId:2, portNumber:20402
+2026/11/26-14:13:52.170,CacheDaemon.cpp,472,(notice),[cached], CacheDaemon::onStart; service ready
+2026/11/26-14:13:52.170,Daemon.cpp,530,(debug),[cached], start, daemon: Blade&Soul Cache Daemon, version: 0.0.210.828, loading time: 1047

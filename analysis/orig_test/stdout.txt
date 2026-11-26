@@ -1,1 +1,0 @@
-[cached], cannot start, daemon: Blade&Soul Cache Daemon
