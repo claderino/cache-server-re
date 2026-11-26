@@ -220,6 +220,16 @@ orig = 1f008b00020000000000000004000000000000005600000000000000050300/grade=1
 ours = 1f008b00020000000000000004000000000000005600000000000000050300/grade=1
 ```
 
+## DeleteGuild (cmd 116) differential
+
+Format `hqqq` = `[gameTid q][guildId q][pcId q]`; success `0x75`, failure `0x76`.
+With a non-existent guild both daemons reply identically through `usp_DeleteGuild`:
+
+```
+orig = 1e0076000200000000000000e70300000000000056000000000000000300
+ours = 1e0076000200000000000000e70300000000000056000000000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

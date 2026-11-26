@@ -72,6 +72,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[125] = &HandleGameDelegateGuildLeaderExact;
     g_gameHandlers[134] = &HandleGameUpdateGuildGradeAuthorityExact;
     g_gameHandlers[137] = &HandleGameUpdateGuildMemberGradeExact;
+    g_gameHandlers[116] = &HandleGameDeleteGuildExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -772,6 +773,37 @@ bool HandleGameUpdateGuildMemberGradeExact(blood::Session* s, blood::Packet* pac
                 L"cache packet handler", fn, tid, guildId, pcId, (int)grade, ret);
     }
     LogLine(1, kGameFile, 0xd22, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameDeleteGuildExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_DeleteGuildReq";
+    LogLine(1, kGameFile, 0xbd8, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqq", &cmd, &tid, &guildId, &pcId)) {
+        LogLine(0, kGameFile, 0xbe3, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqqE", 0x76, tid, guildId, pcId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xbe7,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, guildId, pcId);
+    int ret = CacheDB_DeleteGuild((long long)guildId, (long long)pcId);
+    if (ret == 0) {
+        SendFmt(s, "hqqq", 0x75, tid, guildId, pcId);
+        LogLine(3, kGameFile, 0xbec,
+                L"[%s], %s; sent delete guild success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, guildId, pcId);
+        LogLine(1, kGameFile, 0xbef, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hqqqE", 0x76, tid, guildId, pcId, 3);
+        LogLine(3, kGameFile, 0xbf3,
+                L"[%s], %s; sent delete guild failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, 3, tid, guildId, pcId);
+        LogLine(1, kGameFile, 0xbf6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
     return true;
 }
 

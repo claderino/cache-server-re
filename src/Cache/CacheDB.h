@@ -59,6 +59,7 @@ int CacheDB_DelegateGuildLeader(long long guildId, long long oldLeader, long lon
 int CacheDB_UpdateGuildGradeAuthority(long long guildId, unsigned int a1, unsigned int a2,
                                       unsigned int a3, unsigned int a4);
 int CacheDB_UpdateGuildMemberGrade(long long guildId, long long pcId, unsigned char grade);
+int CacheDB_DeleteGuild(long long guildId, long long pcId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;
