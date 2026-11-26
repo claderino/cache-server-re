@@ -4,6 +4,7 @@
 #include "CacheDaemon.h"
 #include "CacheDB.h"
 #include "CacheGeneratedHandlers.h"
+#include "../BloodLib/PacketBuffer.h"
 
 #include <algorithm>
 #include <cstring>
@@ -78,6 +79,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
     g_gameHandlers[19] = &HandleGameDeleteCharacterExact;
+    g_gameHandlers[7] = &HandleGameRetrieveFactionStatisticsExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1015,6 +1017,49 @@ bool HandleGameDetachPostItemForUpdateExact(blood::Session* s, blood::Packet* pa
             L"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X",
             L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId);
     SendFmt(s, "hqqE", 0x4f, tid, pcId, 0x38);
+    return true;
+}
+
+bool HandleGameRetrieveFactionStatisticsExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    const wchar_t* fn = L"HandleCacheGame_RetrieveFactionStatisticsReq";
+    LogLine(1, kGameFile, 0xa4, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "h", &cmd)) {
+        LogLine(0, kGameFile, 0xac, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        return true;
+    }
+    std::vector<std::pair<int, long long>> rows;
+    int ret = CacheDB_RetrieveFactionStatistics(rows);
+    if (ret == 0) {
+        size_t bytes = 6 + rows.size() * 9;
+        std::vector<unsigned char> wire(bytes, 0);
+        wire[0] = (unsigned char)(bytes & 0xff); wire[1] = (unsigned char)(bytes >> 8);
+        wire[2] = 8; wire[3] = 0;
+        wire[4] = (unsigned char)(rows.size() & 0xff); wire[5] = (unsigned char)(rows.size() >> 8);
+        size_t off = 6;
+        for (auto& r : rows) {
+            wire[off++] = (unsigned char)r.first;
+            for (int k = 0; k < 8; ++k) wire[off++] = (unsigned char)((unsigned long long)r.second >> (8*k));
+        }
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = (blood::u16)bytes;
+            memcpy(&buf->size + 1, wire.data() + 2, bytes - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(3, kGameFile, 0xb1,
+                L"[%s], %s; sent retrieve faction statistics success ack",
+                L"cache packet handler", fn);
+    } else {
+        LogLine(0, kGameFile, 0xb6,
+                L"[%s], %s; sent retrieve faction statistics failure ack, failReason:%d",
+                L"cache packet handler", fn, ret);
+    }
+    LogLine(1, kGameFile, 0xb8, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

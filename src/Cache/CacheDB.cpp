@@ -310,6 +310,32 @@ int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, in
     return ret;
 }
 
+int CacheDB_RetrieveFactionStatistics(std::vector<std::pair<int, long long>>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0, aInd = 0, bInd = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_RetrieveFactionStatistics}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        int faction = 0; long long count = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SLONG, &faction, sizeof(faction), &aInd);
+        SQLBindCol(tx->stmt, 2, SQL_C_SBIGINT, &count, sizeof(count), &bInd);
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) out.push_back(std::make_pair(faction, count));
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_RestoreCharacterSimple(long long pcId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return -1;

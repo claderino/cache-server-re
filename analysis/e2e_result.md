@@ -318,6 +318,16 @@ orig = 16004f00020000000000000074000000000000000200
 ours = 16004f00020000000000000074000000000000000200
 ```
 
+## RetrieveFactionStatistics (cmd 7) differential
+
+Command has no payload; reply is `hCcq;` with faction rows from
+`usp_RetrieveFactionStatistics`. Both daemons return the identical frame:
+
+```
+orig = 210008000300003200000000000000011a00000000000000021d00000000000000
+ours = 210008000300003200000000000000011a00000000000000021d00000000000000
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
