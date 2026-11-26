@@ -59,6 +59,7 @@
 | SeasonGuildRankingRewardList port | direct oracle probe (98) | byte-identical reply + logs |
 | TakeRankingRewardForGuild port | direct oracle probe (107) | byte-identical reply + logs |
 | MakeGuildCraft port | direct oracle probe (161) | byte-identical reply + logs |
+| MakeGuildCraft success | seeded GuildCraft | reply + DB state match (epochs differ by run time) |
 | RegisterGuildUniform port | direct oracle probe (188) | byte-identical reply + logs |
 | PutOnGuildUniform port | direct oracle probe (191) | byte-identical reply + logs |
 | RegisterGuildUniformWithDeletion port | direct oracle probe (194) | byte-identical reply + logs |

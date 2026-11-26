@@ -793,6 +793,22 @@ gate_hello     = 04000200   (this check caught the earlier 2-byte regression)
 
 Result against the reconstruction: `E2E RESULT: 6/6 PASS` (4 byte-exact + 2 structural).
 
+## MakeGuildCraft (cmd 161) success transaction — now ported
+
+Seeded a valid `GuildCraft` row (`CraftState=2`) in the test DB and exercised
+the full success path. Added `CacheDB_MakeGuildCraft` calling
+`usp_MakeGuildCraft` with both DATETIME outputs, converted to UTC epoch with
+`_mktime64`, and the success reply `hqsqqq` cmd `0xa2`.
+
+```
+orig = 3400a2000200...0300...<startEpoch>...<endEpoch>
+ours = 3400a2000200...0300...<startEpoch>...<endEpoch>
+  (all fields identical; the two epochs differ only by the wall-clock time
+   between the two sequential runs; both have the 3600 s duration delta)
+DB: GuildCraft.CraftState 2 -> 3 and GuildCraftProduct(810603,1,1) inserted for both
+LOG: JobContext.cpp 3069 (debug) "succeeded to make guild craft" identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

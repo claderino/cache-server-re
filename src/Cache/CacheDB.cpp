@@ -972,6 +972,56 @@ bool CacheDB_GuildHasContents(long long guildId) {
     return found;
 }
 
+int CacheDB_MakeGuildCraft(long long craftId, long long guildId, unsigned int duration,
+                           int itemDataId, short itemLevel, int itemAmount,
+                           DbTimestamp* start, DbTimestamp* end) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    memset(start, 0, sizeof(*start));
+    memset(end, 0, sizeof(*end));
+    SQLLEN ind[9] = {0,0,0,0,0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_MakeGuildCraft(?,?,?,?,?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(craftId), 0, &craftId, sizeof(craftId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[2]);
+        if (!RcOk(rc)) break;
+        unsigned int d = duration;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(d), 0, &d, sizeof(d), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(itemDataId), 0, &itemDataId, sizeof(itemDataId), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 6, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(itemLevel), 0, &itemLevel, sizeof(itemLevel), &ind[5]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 7, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(itemAmount), 0, &itemAmount, sizeof(itemAmount), &ind[6]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 8, SQL_PARAM_OUTPUT, SQL_C_TIMESTAMP, SQL_TIMESTAMP,
+                              sizeof(*start), 0, start, sizeof(*start), &ind[7]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 9, SQL_PARAM_OUTPUT, SQL_C_TIMESTAMP, SQL_TIMESTAMP,
+                              sizeof(*end), 0, end, sizeof(*end), &ind[8]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

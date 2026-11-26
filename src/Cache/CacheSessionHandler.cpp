@@ -1877,9 +1877,24 @@ bool HandleGameMakeGuildCraftExact(blood::Session* s, blood::Packet* packet) {
                 (int)productLevel, (int)productAmount);
         ret = 0x7d;
     } else {
+        DbTimestamp start, end;
+        int dbRet = CacheDB_MakeGuildCraft((long long)craftId, (long long)guildId, makeTime,
+                                          (int)productDataId, (short)productLevel,
+                                          (int)productAmount, &start, &end);
+        if (dbRet == 0) {
+            long long startEpoch = DbTimestampToEpoch(start);
+            long long endEpoch = DbTimestampToEpoch(end);
+            SendFmt(s, "hqsqqq", 0xa2, tid, pcName, craftId, startEpoch, endEpoch);
+            LogLine(1, L"JobContext.cpp", 0xbfd,
+                    L"[%s], %s; succeeded to make guild craft, gameTid:0x%I64X, pcName:%s, craftId:0x%I64X, guildId:0x%I64X, makeTimeInSeconds:%d, productDataId:%u, productLevel:%d, productAmount:%d",
+                    L"job context", L"MakeGuildCraftJob::handleJob", tid, pcName, craftId,
+                    guildId, (int)makeTime, productDataId, (int)productLevel, (int)productAmount);
+            LogLine(1, kGameFile, 0xf28, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(0, L"JobContext.cpp", 0xbf8,
                 L"[%s], %s; failed to make guild craft, dbRetValue:%d, gameTid:0x%I64X, pcName:%s, craftId:0x%I64X, guildId:0x%I64X, makeTimeInSeconds:%d, productDataId:%u, productLevel:%d, productAmount:%d",
-                L"job context", L"MakeGuildCraftJob::handleJob", 1, tid, pcName, craftId,
+                L"job context", L"MakeGuildCraftJob::handleJob", dbRet, tid, pcName, craftId,
                 guildId, (int)makeTime, productDataId, (int)productLevel, (int)productAmount);
         ret = 3;
     }
