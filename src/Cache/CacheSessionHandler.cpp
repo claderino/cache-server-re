@@ -2172,14 +2172,27 @@ bool HandleGameDeliverPostExact(blood::Session* s, blood::Packet* packet) {
     return true;
 }
 
+static bool IsCompleteSingleFragment(blood::Packet* packet) {
+    if (!packet || !packet->current || packet->current->size < 10) return false;
+    const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
+    unsigned int flag = 0;
+    memcpy(&flag, raw + 2, 4);
+    int dataLen = (int)packet->current->size - 8;
+    return (int)flag == dataLen && dataLen > 0;
+}
+
 bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_DepositInGuildBankReq";
     LogLine(1, kGameFile, 0xd2f, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    // Non-fragment packets fail FragmentPacketConcatenater::Add in the original:
-    // it logs the error below and sends no reply.
+    if (IsCompleteSingleFragment(packet)) {
+        // The inner payload is too short to decompose; the original logs only
+        // BEGIN and returns without a reply.
+        (void)s;
+        return true;
+    }
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s; (void)packet;
+    (void)s;
     return true;
 }
 
@@ -2274,18 +2287,36 @@ bool HandleGameContractGuildUniformExact(blood::Session* s, blood::Packet* packe
 bool HandleGameDonateGuildUniformMaterialExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_DonateGuildUniformMaterialReq";
     LogLine(1, kGameFile, 0xfd6, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (IsCompleteSingleFragment(packet)) {
+        (void)s;
+        return true;
+    }
     LogLine(0, kGameFile, 0xfe2, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xfe5, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s; (void)packet;
+    (void)s;
     return true;
 }
 
 bool HandleGameTryWarehouseItemAcquisitionExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_TryWarehouseItemAcquisitionReq";
     LogLine(1, kGameFile, 0x10a6, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    LogLine(0, kGameFile, 0x10b2, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
-    LogLine(1, kGameFile, 0x10b4, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s; (void)packet;
+    bool validFragment = false;
+    if (packet && packet->current && packet->current->size >= 10) {
+        const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
+        unsigned int flag = 0;
+        memcpy(&flag, raw + 2, 4);
+        int dataLen = (int)packet->current->size - 8;
+        if ((int)flag == dataLen && dataLen > 0) validFragment = true;
+    }
+    if (validFragment) {
+        LogLine(0, kGameFile, 0x10c9,
+                L"[%s], %s; failed to decompose sync param, gameTid:0x0",
+                L"cache packet handler", fn);
+    } else {
+        LogLine(0, kGameFile, 0x10b2, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
+    }
+    LogLine(1, kGameFile, 0x10d8, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s;
     return true;
 }
 

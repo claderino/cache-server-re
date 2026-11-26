@@ -928,6 +928,20 @@ LOGS: CachePacketHandler.cpp 1671 / 1682 / 1859 / 1866 identical
 **Limitation:** multi-fragment reassembly and valid post-delivery transactions
 are not reproduced.
 
+## Fragment single-packet paths for cmd 140 / 176 / 200
+
+Using the recovered fragment layout `[u16 size][u16 cmd][u32 flag][data]` with
+`flag == dataLength`, a single 2-byte zero inner payload produces:
+
+```
+140: no reply, only CachePacketHandler.cpp 3375 (BEGIN)
+176: no reply, only CachePacketHandler.cpp 4054 (BEGIN)
+200: no reply, logs 4262 / 4297 ("failed to decompose sync param") / 4312
+```
+
+Added shared `IsCompleteSingleFragment()` and aligned all three handlers;
+byte-identical log behaviour with the original in each case.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
