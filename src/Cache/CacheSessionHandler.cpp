@@ -1253,7 +1253,7 @@ bool HandleGateHello(blood::Session* s, blood::Packet* packet) {
     if (!blood::Packet_Decompose(packet, "hhhh", &cmd, &gateVersion, &economyVersion, &wid)) {
         LogLine(0, kEconomyFile, 0x33, L"[%s], %s; failed to decompose packet",
                 L"economy packet handler", L"HandleCacheGateHello");
-        SendFmt(s, "hhh", 3, 2, wid);
+        SendFmt(s, "hh", 3, 2);
         return true;
     }
     LogLine(1, kEconomyFile, 0x37,
@@ -1265,9 +1265,14 @@ bool HandleGateHello(blood::Session* s, blood::Packet* packet) {
     else if (economyVersion != kEconomyCommonPacketVersion) failReason = 5;
     else if (wid < 1 || wid != g_worldClusterId) failReason = 6;
     if (failReason) {
-        SendFmt(s, "hhh", 3, failReason, wid);
-        LogLine(0, kEconomyFile, 0x78, L"[%s], %s; sent hello failure ack, failReason:%d, wid:%d",
-                L"economy packet handler", L"HandleCacheGateHello", failReason, wid);
+        if (failReason == 6)
+            LogLine(0, kEconomyFile, 0x50, L"[%s], %s; no such world id, wid:%d",
+                    L"economy packet handler", L"HandleCacheGateHello", wid);
+        SendFmt(s, "hh", 3, failReason);
+        LogLine(3, kEconomyFile, 0x73, L"[%s], %s; sent hello failure ack, wid:%d, failReason:%d",
+                L"economy packet handler", L"HandleCacheGateHello", wid, failReason);
+        LogLine(1, kEconomyFile, 0x78, L"[%s], %s; <END PACKET HANDLER>",
+                L"economy packet handler", L"HandleCacheGateHello");
         return true;
     }
     // The original binds the EconomyChannel to the session and sends "hh..." (cmd 2, wid).

@@ -380,6 +380,15 @@ JobContext.cpp,66: invalid parameter, seasonContentsScheduleListCount:-1, max...
 CachePacketHandler.cpp,144/158: BEGIN/END PACKET HANDLER
 ```
 
+## GateHello failure path differential
+
+Wrong world id (`9999`) produces the identical `hh` failure frame (`cmd 3`,
+reason `6`) and the same four log lines (`EconomySessionHandler.cpp,55/80/115/120`):
+
+```
+orig/ours = 060003000600
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
