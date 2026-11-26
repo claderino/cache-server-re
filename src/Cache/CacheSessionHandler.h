@@ -39,6 +39,7 @@ bool HandleGameAssentGuildCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameAbandonGuildCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameFinishGuildCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameAbandonGuildUniformExact(blood::Session*, blood::Packet*);
+bool HandleGameFinishGuildUniformExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);
 bool HandleGameAddPawnMoney(blood::Session*, blood::Packet*);
 bool HandleGameSubtractPawnMoney(blood::Session*, blood::Packet*);

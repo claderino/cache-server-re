@@ -168,6 +168,16 @@ orig = 2600b50002000000000000000600000000000000e703000000000000a5000000000000000
 ours = 2600b50002000000000000000600000000000000e703000000000000a5000000000000000300
 ```
 
+## FinishGuildUniform (cmd 185) differential
+
+Job format `hqqq` = `[gameTid q][guildId q][uniformId q]`; success `0xba`, failure `0xbb`.
+With no matching uniform both daemons reply identically:
+
+```
+orig = 1e00bb0002000000000000000600000000000000e7030000000000000300
+ours = 1e00bb0002000000000000000600000000000000e7030000000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

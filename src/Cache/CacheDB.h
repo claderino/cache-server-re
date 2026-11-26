@@ -51,6 +51,7 @@ int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guild
                               unsigned char craftScale, unsigned char contractType);
 int CacheDB_FinishGuildCraft(long long craftId, long long guildId);
 int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long long pcId);
+int CacheDB_FinishGuildUniform(long long uniformId, long long guildId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

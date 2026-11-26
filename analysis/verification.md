@@ -21,6 +21,7 @@
 | AbandonGuildCraft diff | direct oracle probe (170) | byte-identical failure frame |
 | FinishGuildCraft diff | `tests/e2e/finish_craft_diff.ps1` (164) | reply + `GuildCraft.CraftState` identical |
 | AbandonGuildUniform diff | direct oracle probe (179) | byte-identical failure frame |
+| FinishGuildUniform diff | direct oracle probe (185) | byte-identical failure frame |
 
 ## E2E checks
 
