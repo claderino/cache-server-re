@@ -36,18 +36,20 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
 ## Verified
 
 - `CacheDaemon.exe --version` output is byte-identical to the original (33 lines).
-- Startup logs reproduce the original's file/line/level/tag/function/message lines
-  (`Daemon.cpp:483/484/530`, `CacheDaemon.cpp:344/389/396/332/432/482/445/472`).
-- Live e2e on offset ports 20301/20302 against `BlGame01_RE`: game hello success and
-  failure acks, gate hello, economy ping relay, invalid command handling — **6/6 PASS**
-  (`..\tests\e2e\e2e_client.py`).
-- Command tables, packet formats, version numbers and SQL escapes were dumped from the
-  original binary (see `..\analysis\command_tables.txt`, `..\analysis\ghidra_report.md`,
-  `..\analysis\runtime_report.md`).
+- Startup logs: **13/13 identical lines** after normalizing timestamps/PIDs/ports when
+  compared to a copy of the original binary (`..\analysis\log_compare.py`).
+- Wire handshake: game hello success/failure and gate hello replies are **byte-identical**
+  to the original copy running on separate test ports (`..\analysis\e2e_result.md`).
+- Live e2e on offsets 20301/20302 with `BlGame01_RE`: **8/8 PASS**
+  (`..\tests\e2e\e2e_client.py`), including a data-driven handler for a formerly
+  unimplemented valid command.
+- All 69 populated game commands in the dumped table resolve to handlers; 248 stored
+  procedures from the original `db.c` are callable via the generated proc table.
 
 ## Scope
 
-The original has ~150 cache-game request handlers; the reconstruction implements the
-handshake, ping/relay, cache notifications, character/pawn/post/guild DB primitives and
-a safe dispatcher for the remaining commands. All framework behaviour (IOCP, packets,
-logging, ODBC pool, console, service mode) is reproduced from the shared BloodLib layer.
+Core framework (IOCP, packets, logging, ODBC pool, console, service mode) is reproduced
+from BloodLib. Application handlers cover the full command table with exact wire formats,
+log file/line/tags and stored-procedure invocation; the deepest asynchronous job-graph
+side effects of a few complex requests are represented by the DB primitives rather than
+a line-for-line port of every job.

@@ -1,0 +1,21 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<config module='cached'>
+ <option name='root-path' value='C:\serverside_re\cache\analysis\orig_test\'/>
+ <option name='log-path' value='C:\serverside_re\cache\analysis\orig_test\log\'/>
+ <option name='cert' value='C:\serverside_re\cache\run\cert.cfg'/>
+ <option name='worker-thread' value='1'/>
+ <option name='dump-type' value='0'/>
+ <option name='publisher' value='garena'/>
+ <option name='gamed-listen-port' value='20401'/>
+ <option name='economy-listen-port' value='20402'/>
+ <option name='alert-send-address' value='127.0.0.1:21102'/>
+ <option name='max-post-count' value='20'/>
+ <option name='print-cache-sync-delay-log' value='yes'/>
+ <option name='total-sync-delay-check-time' value='1500'/>
+ <option name='dequeue-delay-check-time' value='500'/>
+ <option name='db-sync-delay-check-time' value='500'/>
+ <option name='callback-delay-check-time' value='500'/>
+ <option name='print-sync-packet-receipt-log' value='yes'/>
+ <option name='print-packet-handle-delay-log' value='yes'/>
+ <option name='packet-handle-delay-check-time' value='1000'/>
+</config>

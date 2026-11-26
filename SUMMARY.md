@@ -41,8 +41,13 @@ Run: `build\CacheDaemon.exe [--text] [--conf=<dir>]`; `--version` prints the com
 
 - `--version`: byte-identical to the original (33 lines, 0 differences).
 - Startup log lines match the original's file, line, level, tag, function and text.
-- E2E on test ports 20301/20302 with `BlGame01_RE`: 6/6 PASS
-  (see `analysis/e2e_result.md`). Production ports and DB were never touched.
+- E2E on test ports 20301/20302 with `BlGame01_RE`: 8/8 PASS.
+- Oracle differential on a copy of the original binary (20401/20402): hello/gate replies
+  byte-identical; startup logs 13/13 identical after normalization; all handshake
+  handler log lines present verbatim.
+- All 69 populated game commands resolve to handlers; 248 stored procedures extracted
+  from `db.c` are in the generated proc table (see `analysis/e2e_result.md`).
+  Production ports and DB were never touched.
 
 ## Safety
 

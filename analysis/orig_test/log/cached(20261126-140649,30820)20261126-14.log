@@ -1,0 +1,24 @@
+2026/11/26-14:08:04.595,Port.cpp,648,(debug),[session], created, port-id:1, session-id:100000001, session:00000000014B0000
+2026/11/26-14:08:04.595,Session.cpp,471,(debug),[session], accepted from, port id: 1, session id:100000001, this:00000000014B0000, ip:127.0.0.1, port:53681, socket:00000000000006CC
+2026/11/26-14:08:04.595,CachePacketHandler.cpp,51,(debug),[cache packet handler], HandleCacheGame_HelloReq; <BEGIN PACKET HANDLER>
+2026/11/26-14:08:04.595,CachePacketHandler.cpp,73,(debug),[cache packet handler], HandleCacheGame_HelloReq; decomposed packet, cache-game-packet-version:109, economy-common-packet-version:10, ipAddress:1.0.0.127, portNo:10100, publisher:garena
+2026/11/26-14:08:04.596,CachePacketHandler.cpp,128,(notice),[cache packet handler], HandleCacheGame_HelloReq; sent hello success ack
+2026/11/26-14:08:04.596,CachePacketHandler.cpp,131,(debug),[cache packet handler], HandleCacheGame_HelloReq; <END PACKET HANDLER>
+2026/11/26-14:08:04.596,Port.cpp,648,(debug),[session], created, port-id:2, session-id:200000002, session:00000000031E0000
+2026/11/26-14:08:04.596,EconomyChannel.cpp,213,(notice),[economy channel], EconomySessionHandler::OnAccept; accepted economy session, sessionId:0x200000002, portId:2, sessionIndex:2
+2026/11/26-14:08:04.596,Session.cpp,471,(debug),[session], accepted from, port id: 2, session id:200000002, this:00000000031E0000, ip:127.0.0.1, port:53682, socket:00000000000008F0
+2026/11/26-14:08:04.596,Session.cpp,760,(error),[session], recv zero; socket has closed, id:100000001, this:00000000014B0000
+2026/11/26-14:08:04.596,IoWorkerThread.cpp,109,(debug),[worker], event object handle failed, id: 1
+2026/11/26-14:08:04.596,GamedChannel.cpp,192,(error),[gamed channel], GamedChannel::onCloseAll; all gamed session closed
+2026/11/26-14:08:04.596,Session.cpp,689,(debug),[session], close called; remove session, id:100000001, this:00000000014B0000, state:0
+2026/11/26-14:08:04.596,Port.cpp,476,(debug),[session], removed, port-id:1, session-id:100000001, session:00000000014B0000
+2026/11/26-14:08:04.596,EconomySessionHandler.cpp,36,(debug),[economy packet handler], HandleCacheGateHello; <BEGIN PACKET HANDLER>
+2026/11/26-14:08:04.596,EconomySessionHandler.cpp,55,(debug),[economy packet handler], HandleCacheGateHello; decomposed packet, cache-gate-packet-version:4, economy-common-packet-version:10, wid:7801
+2026/11/26-14:08:04.596,EconomySessionHandler.cpp,108,(notice),[economy packet handler], HandleCacheGateHello; sent hello success ack, wid:7801
+2026/11/26-14:08:04.596,EconomySessionHandler.cpp,110,(debug),[economy packet handler], HandleCacheGateHello; <END PACKET HANDLER>
+2026/11/26-14:08:04.598,Session.cpp,760,(error),[session], recv zero; socket has closed, id:200000002, this:00000000031E0000
+2026/11/26-14:08:04.598,IoWorkerThread.cpp,109,(debug),[worker], event object handle failed, id: 1
+2026/11/26-14:08:04.598,EconomyChannel.cpp,233,(notice),[economy channel], EconomySessionHandler::OnClose; closed connection with economy session, wid:7801, sessionId:0x200000002, portId:2, sessionIndex:2
+2026/11/26-14:08:04.598,Session.cpp,689,(debug),[session], close called; remove session, id:200000002, this:00000000031E0000, state:0
+2026/11/26-14:08:04.598,Port.cpp,476,(debug),[session], removed, port-id:2, session-id:200000002, session:00000000031E0000
+2026/11/26-14:08:08.812,GamedChannel.cpp,51,(debug),[cached], flush completed, timeover:false

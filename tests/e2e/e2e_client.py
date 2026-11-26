@@ -42,21 +42,30 @@ def check(name, cond, detail=''):
 
 # --- game port hello --------------------------------------------------------------------------
 s = socket.create_connection(GAME, 5)
-hello = u16(109) + u32(10) + u16(10100) + wstr('garena')
+# original wire format "hhhihs": cmd, game ver, economy-common ver, ip(u32), port, publisher
+hello = u16(109) + u16(10) + u32(0x7f000001) + u16(10100) + wstr('garena')
 s.sendall(frame(1, hello))
 r = recv_frame(s)
 check('game hello reply', r is not None and r[0] in (2, 3), str(r))
 if r and r[0] == 2:
-    check('game hello success fields', len(r[1]) >= 4, str(r[1][:16]))
+    check('game hello success fields', len(r[1]) >= 6, str(r[1][:16]))
+    check('game hello world list', r[1][:2] == struct.pack('<H', 7801), str(r[1][:8]))
 else:
     check('game hello success', False, str(r))
 
 # version mismatch -> failure ack cmd 3
 s2 = socket.create_connection(GAME, 5)
-s2.sendall(frame(1, u16(1) + u32(10) + u16(10100) + wstr('garena')))
+s2.sendall(frame(1, u16(1) + u16(10) + u32(0x7f000001) + u16(10100) + wstr('garena')))
 r2 = recv_frame(s2)
-check('game hello version mismatch ack', r2 is not None and r2[0] == 3, str(r2))
+check('game hello version mismatch ack', r2 is not None and r2[0] == 3 and r2[1] == b'\x06\x00', str(r2))
 s2.close()
+
+# a previously-unimplemented but valid command (cmd 7) is now processed by the generated handler
+s4 = socket.create_connection(GAME, 5)
+s4.sendall(frame(59, u16(1) + u64(0xA1) + u64(0) + b'\x00'*24))
+r_gen = recv_frame(s4)
+check('valid command 59 processed (not invalid)', r_gen is not None and r_gen[0] == 60, str(r_gen))
+s4.close()
 
 # invalid command on unbound session
 s3 = socket.create_connection(GAME, 5)

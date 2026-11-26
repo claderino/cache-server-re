@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <vector>
 #include <wchar.h>
+#include <vector>
 
 namespace cached {
 
@@ -25,6 +26,11 @@ int CacheDB_CallProc(const char* sql, const wchar_t** params, int paramCount,
                      RowCallback row, void* user);
 // Variant with a single 32-bit input parameter (the original binds most proc arguments as int).
 int CacheDB_CallProcInt(const char* sql, int param, RowCallback row, void* user);
+
+// Generic parameter used by the data-driven handlers generated from the decompiled
+// packet formats. kind 0 = 32/64-bit integer, kind 1 = wide string (length in num).
+struct DbParam { int kind; long long num; const wchar_t* text; };
+int CacheDB_CallProcGeneric(const char* sql, const std::vector<DbParam>& params);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

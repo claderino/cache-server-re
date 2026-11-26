@@ -1,0 +1,3851 @@
+[
+ {
+  "cmd": 1,
+  "rva": 312624,
+  "name": "HandleCacheGame_HelloReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x33"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x8a"
+   ]
+  ],
+  "formats": [
+   "hhhihs"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x33",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x44",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x49",
+    "L\"[%s], %s; decomposed packet, cache-game-packet-version:%d, economy-common-packet-version:%d, ipAddress:%s, portNo:%u, publisher:%s\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x74",
+    "L\"[%s], %s; failed to compose hello success packet\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x80",
+    "L\"[%s], %s; sent hello success ack\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x83",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7a",
+    "L\"[%s], %s; failed to compose hello success packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x65",
+    "L\"[%s], %s; invalid publisher, publisher:%s\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5e",
+    "L\"[%s], %s; economy common packet version is not same, request version:%d, my version:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x59",
+    "L\"[%s], %s; cache game packet version is not same, request version:%d, my version:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x52",
+    "L\"[%s], %s; invalid parameter, cache-game-packet-version:%d, economy-common-packet-version:%d, ipAddress:%s, portNo:%u, publisher:%s\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x88",
+    "L\"[%s], %s; sent hello failure ack, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x8a",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 4,
+  "rva": 314016,
+  "name": "HandleCacheGame_InitializeSeasonContentsScheduleReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x90"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x9e"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x90",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x9e",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 10,
+  "rva": 315616,
+  "name": "HandleCacheGame_UpdateCacheNotify",
+  "begin": [],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xe2",
+    "L\"== CRASH == [%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf1",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xec",
+    "L\"== CRASH == [%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf8",
+    "L\"== CRASH == ASSERT CRASH\""
+   ]
+  ]
+ },
+ {
+  "cmd": 11,
+  "rva": 316624,
+  "name": "HandleCacheGame_DeleteCacheNotify",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hCqqc;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf1",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf8",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x11f",
+    "L\"== CRASH == [%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x123",
+    "L\"[%s], %s; decomposed packet, pcId:0x%I64X, type:%d, key:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 12,
+  "rva": 317472,
+  "name": "HandleCacheGame_InsertCacheReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqqqcb"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x15a",
+    "L\"== CRASH == [%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x15e",
+    "L\"[%s], %s; decomposed packet, pcId:0x%I64X, pcObjectId:0x%I64X, gameTID:0x%I64X, type:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x179",
+    "L\"[%s], %s; sent insert cache failure ack, pcId:0x%I64X, pcObjectId:0x%I64X, gameTID:0x%I64X, type:%d, failReason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 15,
+  "rva": 318384,
+  "name": "HandleCacheGame_UnloadCacheNotify",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hCqqc;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf1",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf8",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x18c",
+    "L\"== CRASH == [%s], %s; failed to decompose packet\""
+   ]
+  ]
+ },
+ {
+  "cmd": 16,
+  "rva": 319232,
+  "name": "HandleCacheGame_CreateCharacterReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1a8"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hiqqobCcCqb;;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1a8",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x1b4",
+    "L\"[%s], %s; invalid packet from peer\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x1cb",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1cf",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, gameAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x1d3",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, gameAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x1f6",
+    "L\"[%s], %s; invalid publisher, gameTid:0x%I64X, pcId:0x%I64X, gameAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, publisher:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x201",
+    "L\"[%s], %s; sent create character success ack, gameTid:0x%I64X, pcId:0x%I64X, gameAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, characterName:%s\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x1da",
+    "L\"[%s], %s; character already loaded, gameTid:0x%I64X, pcId:0x%I64X, gameAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x208",
+    "L\"[%s], %s; sent create character failure ack, gameTid:0x%I64X, pcId:0x%I64X, gameAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, characterName:%s, failReason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 19,
+  "rva": 321280,
+  "name": "HandleCacheGame_DeleteCharacterReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x213"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x231"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x213",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x21e",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x222",
+    "L\"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x228",
+    "L\"[%s], %s; sent delete character success ack, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x22a",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x22f",
+    "L\"[%s], %s; sent delete character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x231",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 22,
+  "rva": 322080,
+  "name": "HandleCacheGame_RestoreCharacterReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x237"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x254"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x237",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x241",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x245",
+    "L\"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x24b",
+    "L\"[%s], %s; sent restore character success ack, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x24d",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x252",
+    "L\"[%s], %s; sent restore character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x254",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 25,
+  "rva": 327632,
+  "name": "HandleCacheGame_LoadCharacterReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x373"
+   ]
+  ],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x373",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x382",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x386",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x38a",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x397",
+    "L\"[%s], %s; failed to load character, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x39f",
+    "L\"[%s], %s; failed to retrieve guild member, dbRetValue:%d, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3aa",
+    "L\"[%s], %s; failed to compose character data packet, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3b1",
+    "L\"[%s], %s; no such pc; unloaded before load success response, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3b7",
+    "L\"[%s], %s; failed to compose character data packet, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3c7",
+    "L\"[%s], %s; failed to compose load season contents combat record\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3d7",
+    "L\"[%s], %s; failed to compose load season time attack combat record\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3f7",
+    "L\"[%s], %s; failed to compose completed achievement reward job, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x407",
+    "L\"[%s], %s; failed to load craft union, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x41f",
+    "L\"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x417",
+    "L\"[%s], %s; failed to load craft list, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x411",
+    "L\"[%s], %s; failed to load craft list, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x401",
+    "L\"[%s], %s; failed to load craft union, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3f1",
+    "L\"[%s], %s; failed to load completed achievement reward job, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3e1",
+    "L\"[%s], %s; failed to load duel bot training room score, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x3d1",
+    "L\"[%s], %s; failed to load season contents time attack record, gameTid:0x%I64X, pcId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 28,
+  "rva": 331056,
+  "name": "HandleCacheGame_UnloadCharacterReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x437"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x454"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x437",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x441",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x445",
+    "L\"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x44d",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x452",
+    "L\"[%s], %s; sent unload character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x454",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 31,
+  "rva": 331696,
+  "name": "HandleCacheGame_RetrieveCharacterInfoReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x45a"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x474"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x45a",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x465",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x468",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, characterName:%s, searchPurpose:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x46c",
+    "L\"[%s], %s; sent character info retrieve success ack, gameTid:0x%I64X, characterName:%s, searchPurpose:%d, pcId:0x%I64X, worldId:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x470",
+    "L\"[%s], %s; sent character info retrieve failure ack, gameTid:0x%I64X, characterName:%s, searchPurpose:%d, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x474",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 34,
+  "rva": 332448,
+  "name": "HandleCacheGame_RetrieveBuilderRightReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x47a"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x497"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x47a",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x484",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x488",
+    "L\"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x48e",
+    "L\"[%s], %s; sent builder right retrieve success ack, tid:0x%I64X, pcId:0x%I64X, characterName:%s, builderRight:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x490",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x495",
+    "L\"[%s], %s; sent builder right retrieve failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x497",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 40,
+  "rva": 335712,
+  "name": "HandleCacheGame_CancelPawnReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x514"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hqqqqcq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x514",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x523",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x527",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x52e",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x53e",
+    "L\"[%s], %s; sent pawn cancellation success ack, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x535",
+    "L\"[%s], %s; failed to cancel pawn, dbRetValue:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x546",
+    "L\"[%s], %s; sent pawn cancellation failure ack, gameTid:0x%I64X, failReason:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 43,
+  "rva": 336608,
+  "name": "HandleCacheGame_AddPawnMoneyReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x54e"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hqqcqQq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x54e",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x55c",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x560",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x568",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x577",
+    "L\"[%s], %s; sent pawn money addition success ack, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x56f",
+    "L\"[%s], %s; failed to add pawn money, dbRetValue:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x57e",
+    "L\"[%s], %s; sent pawn money addition failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 46,
+  "rva": 337536,
+  "name": "HandleCacheGame_SubtractPawnMoneyReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x586"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hqqcqQq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x586",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x594",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x598",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5a0",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x5af",
+    "L\"[%s], %s; sent pawn money subtraction success ack, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5a7",
+    "L\"[%s], %s; failed to subtract pawn money, dbRetValue:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x5b6",
+    "L\"[%s], %s; sent pawn money subtraction failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 49,
+  "rva": 338464,
+  "name": "HandleCacheGame_RestorePawnReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x5be"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hqqCcqQ;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x5be",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x5cc",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5d0",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf1",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x5e6",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5f0",
+    "L\"[%s], %s; failed to restore pawn, dbRetValue:%d, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x5f3",
+    "L\"[%s], %s; succeeded to restore pawn, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5eb",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d\""
+   ],
+   [
+    "0",
+    "source\\\\PacketUtil.cpp",
+    "0xf8",
+    "L\"== CRASH == ASSERT CRASH\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x5fc",
+    "L\"[%s], %s; sent pawn restoration success ack, gameTid:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x5d7",
+    "L\"[%s], %s; invalid restoration count, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x603",
+    "L\"[%s], %s; sent pawn restoration failure ack, gameTid:0x%I64X, failReason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 52,
+  "rva": 339872,
+  "name": "HandleCacheGame_CheckPostCapacityReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x60b"
+   ]
+  ],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x60b",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x615",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x619",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x61d",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x636",
+    "L\"[%s], %s; sent post capacity check success ack, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x626",
+    "L\"[%s], %s; failed to check post capacity, dbRetValue:%d, gameTid:0x%I64X, pcId:0x%I64X, maxPostCount:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x63d",
+    "L\"[%s], %s; sent post capacity check failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 55,
+  "rva": 340608,
+  "name": "HandleCacheGame_DeliverPostReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x645"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hiqcchqosshqsssCQQqihqs;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x645",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x651",
+    "L\"[%s], %s; invalid packet from peer.\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x683",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x687",
+    "L\"[%s], %s; decomposed post data packet, gameTid:0x%I64X, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x699",
+    "L\"[%s], %s; invalid recipient wid, gameTid:0x%I64X, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x6cf",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x6d3",
+    "L\"[%s], %s; decomposed item data packet, gameTid:0x%I64X, itemNo:%d, itemType:%d, itemCategory:%d, itemInstanceId:0x%I64X, itemDataId:%u, itemLevel:%d, itemAmount:%I64d, itemXmlData:%s, itemStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x6d9",
+    "L\"[%s], %s; invalid item data, gameTid:0x%I64X, itemNo:%d, itemType:%d, itemCategory:%d, itemInstanceId:0x%I64X, itemDataId:%u, itemLevel:%d, itemAmount:%I64d, itemXmlData:%s, itemStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x6e8",
+    "L\"[%s], %s; invalid money item data, gameTid:0x%I64X, itemNo:%d, itemType:%d, itemCategory:%d, itemInstanceId:0x%I64X, itemDataId:%u, itemLevel:%d, itemAmount:%I64d, itemXmlData:%s, itemStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x6f3",
+    "L\"[%s], %s; invalid default item data, gameTid:0x%I64X, itemNo:%d, itemType:%d, itemCategory:%d, itemInstanceId:0x%I64X, itemDataId:%u, itemLevel:%d, itemAmount:%I64d, itemXmlData:%s, itemStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x704",
+    "L\"[%s], %s; unknown item type, gameTid:0x%I64X, itemType:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x6fe",
+    "L\"[%s], %s; invalid custom item data, gameTid:0x%I64X, itemNo:%d, itemType:%d, itemCategory:%d, itemInstanceId:0x%I64X, itemDataId:%u, itemLevel:%d, itemAmount:%I64d, itemXmlData:%s, itemStatus:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x720",
+    "L\"[%s], %s; sent post delivery success ack, gameTid:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x736",
+    "L\"== CRASH == [%s], %s; failed to get post box; recipient has no post-box, postKind:%d, postId:0x%I64X, recipientPcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x731",
+    "L\"== CRASH == [%s], %s; failed to initialize post object, postKind:%d, postId:0x%I64X, recipientPcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x72b",
+    "L\"[%s], %s; sent receipt post notify, postKind:%d, postId:0x%I64X, recipientPcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x72e",
+    "L\"[%s], %s; failed to add post object, postKind:%d, postId:0x%I64X, recipientPcId:0x%I64X, errorCode:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x710",
+    "L\"[%s], %s; failed to register post, dbRetValue:%d, gameTid:0x%I64X, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x6a1",
+    "L\"[%s], %s; invalid attached item count, maxItemCount:%d, attachedItemCount:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x692",
+    "L\"[%s], %s; invalid post data, gameTid:0x%I64X, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 59,
+  "rva": 345920,
+  "name": "HandleCacheGame_RetrievePostCountReq",
+  "begin": [],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x756",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x764",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x76b",
+    "L\"[%s], %s; no post box, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x779",
+    "L\"[%s], %s; sent retrive post count success ack, system-post-total:%d, system-post-unread:%d, system-post-attached:%d, user-post-total:%d, user-post-unread:%d, user-post-attached:%d, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x75d",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 62,
+  "rva": 347008,
+  "name": "HandleCacheGame_RetrievePostBriefListReq",
+  "begin": [],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x787",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x79c",
+    "L\"[%s], %s; no post box, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7a8",
+    "L\"[%s], %s; packet compose fail, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x7b1",
+    "L\"[%s], %s; sent retrieve post brief list success ack, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x795",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x78e",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 65,
+  "rva": 347968,
+  "name": "HandleCacheGame_RetrievePostReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqQqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7c2",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7d9",
+    "L\"[%s], %s; no post box, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7e1",
+    "L\"[%s], %s; no such post, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7ed",
+    "L\"[%s], %s; packet compose fail, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x7f7",
+    "L\"[%s], %s; sent retrieve post success ack, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7d2",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x7cb",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 68,
+  "rva": 349488,
+  "name": "HandleCacheGame_DetachPostAttachmentReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqQqqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x80a",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x81b",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x822",
+    "L\"[%s], %s; no post box, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x82a",
+    "L\"[%s], %s; no such post, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x831",
+    "L\"[%s], %s; invalid instance id, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x855",
+    "L\"[%s], %s; sent detach post attachment success ack, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x83c",
+    "L\"[%s], %s; invalid status, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x840",
+    "L\"[%s], %s; no such attachment, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x844",
+    "L\"[%s], %s; already detached, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x848",
+    "L\"[%s], %s; detach failed, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x814",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 74,
+  "rva": 353536,
+  "name": "HandleCacheGame_DetachPostItemForInsertReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqqQqqcb"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x8eb",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x8ef",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x8f6",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x8fd",
+    "L\"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x904",
+    "L\"[%s], %s; no such post box, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x90b",
+    "L\"[%s], %s; no such post, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x911",
+    "L\"[%s], %s; invalid attachment instance id, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x91c",
+    "L\"[%s], %s; succeeded to try detach post item, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x921",
+    "L\"[%s], %s; failed to add insert cache operation, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x92a",
+    "L\"[%s], %s; succeeded to rollback post item status, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x927",
+    "L\"[%s], %s; failed to rollback post item status, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, errorCode:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x918",
+    "L\"[%s], %s; failed to try detach post item, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, errorCode:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x939",
+    "L\"[%s], %s; sent detach post item for insert failure ack, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, failReason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 77,
+  "rva": 355392,
+  "name": "HandleCacheGame_DetachPostItemForUpdateReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqqQqqcqhb"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x95f",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x964",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d, updateTargetKey:0x%I64X, fieldCount:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x96c",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d, updateTargetKey:0x%I64X, fieldCount:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x973",
+    "L\"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x97a",
+    "L\"[%s], %s; no such post box, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x981",
+    "L\"[%s], %s; no such post, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x987",
+    "L\"[%s], %s; invalid attachment instance id, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x992",
+    "L\"[%s], %s; succeeded to try detach post item, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x998",
+    "L\"[%s], %s; failed to add update cache operation, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d, updateTargetKey:0x%I64X, fieldCount:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x98e",
+    "L\"[%s], %s; failed to try detach post item, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, errorCode:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0x9a9",
+    "L\"[%s], %s; sent detach post item for update failure ack, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, failReason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 86,
+  "rva": 357184,
+  "name": "HandleCacheGame_MarkPostTypeToExpressReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqQqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9bf",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9cf",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9d6",
+    "L\"[%s], %s; no post box, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9de",
+    "L\"[%s], %s; no such post, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x9fd",
+    "L\"[%s], %s; sent mark post type to express success ack, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9e8",
+    "L\"[%s], %s; invalid status, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9ec",
+    "L\"[%s], %s; no such attachment, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9f0",
+    "L\"[%s], %s; change type failed, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x9c8",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 80,
+  "rva": 358624,
+  "name": "HandleCacheGame_ReadPostReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqQqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa0f",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa1f",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa26",
+    "L\"[%s], %s; no post box, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa2e",
+    "L\"[%s], %s; no such post, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xa4c",
+    "L\"[%s], %s; sent read post success ack, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa38",
+    "L\"[%s], %s; already read, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa3c",
+    "L\"[%s], %s; no such post, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa40",
+    "L\"[%s], %s; read post fail; db error, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa18",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 83,
+  "rva": 360064,
+  "name": "HandleCacheGame_ArchivePostReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hqQqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa5e",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa6e",
+    "L\"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa75",
+    "L\"[%s], %s; no post box, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa7d",
+    "L\"[%s], %s; no such post, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xa9d",
+    "L\"[%s], %s; sent archive post success ack, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa8b",
+    "L\"[%s], %s; invalid status, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa87",
+    "L\"[%s], %s; already archived, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa8f",
+    "L\"[%s], %s; archive post fail; db error, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xa67",
+    "L\"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 89,
+  "rva": 361536,
+  "name": "HandleCacheGame_LoadGuildListReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xaa6"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xace"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xaa6",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xaaf",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xab3",
+    "L\"[%s], %s; decomposed packet, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xabd",
+    "L\"[%s], %s; failed to compose load guild list ok packet, searchKey:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xac3",
+    "L\"[%s], %s; sent load guild list success ack, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xac6",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xacb",
+    "L\"[%s], %s; sent load guild list failure ack, failReason:%d, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xace",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 92,
+  "rva": 362672,
+  "name": "HandleCacheGame_LoadGuildMemberListReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xad4"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb09"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xad4",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xadd",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xae1",
+    "L\"[%s], %s; decomposed packet, guildId:0x%I64X, loadedGuildMemberCount:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xae5",
+    "L\"== CRASH == [%s], %s; invalid publisher, currentPublisher:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xaf2",
+    "L\"[%s], %s; failed to compose guild member list packet, guildId:0x%I64X, loadedGuildMemberCount:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xaff",
+    "L\"[%s], %s; sent load guild member list success ack, guildId:0x%I64X, loadedGuildMemberCount:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb02",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xaf8",
+    "L\"[%s], %s; failed to compose guild member list packet, guildId:0x%I64X, loadedGuildMemberCount:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xb07",
+    "L\"[%s], %s; sent load guild member list failure ack, failReason:%d, guildId:0x%I64X, loadedGuildMemberCount:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb09",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 95,
+  "rva": 363776,
+  "name": "HandleCacheGame_LoadGuildContentsListReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb0f"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb3b"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb0f",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xb18",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xb24",
+    "L\"[%s], %s; failed to compose load guild contents list ok packet, gameTid:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xb31",
+    "L\"[%s], %s; sent load guild contents list success ack, gameTid:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xb2a",
+    "L\"[%s], %s; failed to compose load guild contents list ok packet, gameTid:0x%I64X, guildId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xb38",
+    "L\"[%s], %s; sent load guild contents list failure ack, gameTid:0x%I64X, guildId:0x%I64X, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb3b",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 98,
+  "rva": 364784,
+  "name": "HandleCacheGame_LoadSeasonContentsGuildRankingRewardListReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb41"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb4f"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb41",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb4f",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 101,
+  "rva": 365088,
+  "name": "HandleCacheGame_LoadSeasonContentsGuildRankingLogListReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb55"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb63"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb55",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb63",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 104,
+  "rva": 365392,
+  "name": "HandleCacheGame_UpdateSeasonContentsGuildCombatRecordReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb69"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb77"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb69",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb77",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 107,
+  "rva": 365776,
+  "name": "HandleCacheGame_TakeRankingRewardForGuildReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb7d"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb8b"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb7d",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb8b",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 110,
+  "rva": 366128,
+  "name": "HandleCacheGame_UpdateGuildFlagBearerReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb91"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xb9f"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb91",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xb9f",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 113,
+  "rva": 366416,
+  "name": "HandleCacheGame_CreateGuildReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xba5"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xbd2"
+   ]
+  ],
+  "formats": [
+   "hqqccsqsiiii"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xba5",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbbc",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, guildType:%d, faction:%d, guildName:%s, guildLeaderPcId:0x%I64X, guildLeaderName:%s, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xbc0",
+    "L\"== CRASH == [%s], %s; invalid publisher, currentPublisher:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xbc9",
+    "L\"[%s], %s; sent create guild success ack, gameTid:0x%I64X, guildId:0x%I64X, guildType:%d, faction:%d, guildName:%s, guildLeaderPcId:0x%I64X, guildLeaderName:%s, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbcb",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xbd0",
+    "L\"[%s], %s; sent create guild failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, guildType:%d, faction:%d, guildName:%s, guildLeaderPcId:0x%I64X, guildLeaderName:%s, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbd2",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 116,
+  "rva": 367792,
+  "name": "HandleCacheGame_DeleteGuildReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xbd8"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xbf6"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbd8",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xbe3",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbe7",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xbed",
+    "L\"[%s], %s; sent delete guild success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbef",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xbf4",
+    "L\"[%s], %s; sent delete guild failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbf6",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 119,
+  "rva": 368496,
+  "name": "HandleCacheGame_JoinGuildReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xbfc"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xc23"
+   ]
+  ],
+  "formats": [
+   "hqqqcQ"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xbfc",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xc09",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc0d",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xc11",
+    "L\"== CRASH == [%s], %s; invalid publisher, currentPublisher:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xc1a",
+    "L\"[%s], %s; sent join guild success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc1c",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xc21",
+    "L\"[%s], %s; sent join guild failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc23",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 125,
+  "rva": 370400,
+  "name": "HandleCacheGame_DelegateGuildLeaderReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xc50"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xc6f"
+   ]
+  ],
+  "formats": [
+   "hqqqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc50",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xc5c",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc60",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xc66",
+    "L\"[%s], %s; sent delegate guild leader success ack, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc68",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xc6d",
+    "L\"[%s], %s; sent delegate guild leader failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xc6f",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 131,
+  "rva": 373136,
+  "name": "HandleCacheGame_UpdateGuildNotificationMessageReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xcbf"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xcdd"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xcbf",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xcca",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xcce",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xcd4",
+    "L\"[%s], %s; sent update guild notification message success ack, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xcd6",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xcdb",
+    "L\"[%s], %s; sent update guild notification message failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xcdd",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 134,
+  "rva": 373904,
+  "name": "HandleCacheGame_UpdateGuildGradeAuthorityReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xce3"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xd04"
+   ]
+  ],
+  "formats": [
+   "hqqiiii"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xce3",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xcf1",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xcf5",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xcfb",
+    "L\"[%s], %s; sent update guild grade authority success ack, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xcfd",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xd02",
+    "L\"[%s], %s; sent update guild grade authority failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd04",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 137,
+  "rva": 374736,
+  "name": "HandleCacheGame_UpdateGuildMemberGradeReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xd0a"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xd29"
+   ]
+  ],
+  "formats": [
+   "hqqqQ"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd0a",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xd16",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd1a",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xd20",
+    "L\"[%s], %s; sent update guild member grade success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd22",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xd27",
+    "L\"[%s], %s; sent update guild member grade failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd29",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 140,
+  "rva": 375488,
+  "name": "HandleCacheGame_DepositInGuildBankReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xd2f"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xd7b"
+   ]
+  ],
+  "formats": [
+   "hiqqqsqCQqqcbhbhss;Cihi;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd2f",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xd3b",
+    "L\"[%s], %s; invalid packet from peer\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd3d",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd43",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xd4e",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xd54",
+    "L\"[%s], %s; failed to decompose sync params in packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, pcName:%s, depositQuota:%I64d\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xd5c",
+    "L\"[%s], %s; failed to decompose deposit items in packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, pcName:%s, depositQuota:%I64d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xd7b",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 146,
+  "rva": 378144,
+  "name": "HandleCacheGame_WithdrawFromGuildBankByManagerReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xda4"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xdc0"
+   ]
+  ],
+  "formats": [
+   "hqqihq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xda4",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xdb1",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xdb4",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xdb8",
+    "L\"[%s], %s; sent withdraw from guild bank by manager success ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d\""
+   ],
+   [
+    "3",
+    "CachePacketHandler.cpp",
+    "0xdbc",
+    "L\"[%s], %s; sent withdraw from guild bank by manager failure ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, failReason:%d\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xdc0",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 152,
+  "rva": 381184,
+  "name": "HandleCacheGame_AssentGuildCraftReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xe2e"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xe50"
+   ]
+  ],
+  "formats": [
+   "hqqqsqcc"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xe2e",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xe3c",
+    "L\"[%s], %s; failed to decompose assent guild craft\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xe41",
+    "L\"[%s], %s; failed to decompose assent guild craft\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xe50",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 161,
+  "rva": 386128,
+  "name": "HandleCacheGame_MakeGuildCraftReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xf02"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xf28"
+   ]
+  ],
+  "formats": [
+   "hqsqqiihi"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xf02",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xf0f",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xf19",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xf28",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 164,
+  "rva": 386816,
+  "name": "HandleCacheGame_FinishGuildCraftReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xf2e"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xf48"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xf2e",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xf3a",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xf48",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 170,
+  "rva": 388960,
+  "name": "HandleCacheGame_AbandonGuildCraftReq",
+  "begin": [],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xfbc"
+   ]
+  ],
+  "formats": [
+   "hqqqqQQ"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xfae",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xfbc",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 173,
+  "rva": 389488,
+  "name": "HandleCacheGame_ContractGuildUniformReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xfc2"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xfd0"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xfc2",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xfd0",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 176,
+  "rva": 389984,
+  "name": "HandleCacheGame_DonateGuildUniformMaterialReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0xfd6"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0xffc"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xfd6",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0xfe2",
+    "L\"[%s], %s; invalid packet from peer\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xfe5",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xfeb",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0xffc",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 179,
+  "rva": 390864,
+  "name": "HandleCacheGame_AbandonGuildUniformReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1002"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1010"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1002",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1010",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 182,
+  "rva": 391168,
+  "name": "HandleCacheGame_MakeGuildUniformReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1016"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1024"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1016",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1024",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 185,
+  "rva": 391472,
+  "name": "HandleCacheGame_FinishGuildUniformReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x102a"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1038"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x102a",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1038",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 188,
+  "rva": 391760,
+  "name": "HandleCacheGame_RegisterGuildUniformReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x103e"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x104c"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x103e",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x104c",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 191,
+  "rva": 392064,
+  "name": "HandleCacheGame_PutOnGuildUniformReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1052"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1060"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1052",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1060",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 194,
+  "rva": 392368,
+  "name": "HandleCacheGame_RegisterGuildUniformWithDeletionReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1066"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x1074"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1066",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1074",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 197,
+  "rva": 392672,
+  "name": "HandleCacheGame_IncreaseGuildUniformRegistrationQuotaReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x107a"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x10a0"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x107a",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x1086",
+    "L\"[%s], %s; invalid packet from peer\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x1089",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x108f",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x10a0",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 200,
+  "rva": 393536,
+  "name": "HandleCacheGame_TryWarehouseItemAcquisitionReq",
+  "begin": [
+   [
+    "CachePacketHandler.cpp",
+    "0x10a6"
+   ]
+  ],
+  "end": [
+   [
+    "CachePacketHandler.cpp",
+    "0x10d8"
+   ]
+  ],
+  "formats": [
+   "hiqqqQqqcbhbhss"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x10a6",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x10b2",
+    "L\"[%s], %s; invalid packet from peer\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x10b4",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x10ba",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x10c4",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "CachePacketHandler.cpp",
+    "0x10c9",
+    "L\"[%s], %s; failed to decompose sync param, gameTid:0x%I64X\""
+   ],
+   [
+    "1",
+    "CachePacketHandler.cpp",
+    "0x10d8",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 1,
+  "rva": 443744,
+  "name": "HandleCacheGateHello",
+  "begin": [
+   [
+    "EconomySessionHandler.cpp",
+    "0x24"
+   ]
+  ],
+  "end": [
+   [
+    "EconomySessionHandler.cpp",
+    "0x78"
+   ]
+  ],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x24",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x33",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x37",
+    "L\"[%s], %s; decomposed packet, cache-gate-packet-version:%d, economy-common-packet-version:%d, wid:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x3d",
+    "L\"[%s], %s; invalid parameter, cache-gate-packet-version:%d, economy-common-packet-version:%d, wid:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x50",
+    "L\"[%s], %s; no such world id, wid:%d\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x6c",
+    "L\"[%s], %s; sent hello success ack, wid:%d\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x6e",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x62",
+    "L\"[%s], %s; failed to add economy channel, wid:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x5b",
+    "L\"[%s], %s; economy channel duplication; kick old economy channel, wid:%d\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x73",
+    "L\"[%s], %s; sent hello failure ack, wid:%d, failReason:%d\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x78",
+    "L\"[%s], %s; <END PACKET HANDLER>\""
+   ]
+  ]
+ },
+ {
+  "cmd": 2,
+  "rva": 444976,
+  "name": "HandleCacheGateHelloOk",
+  "begin": [],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x7e",
+    "L\"[%s], %s; invalid rely command, command:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 3,
+  "rva": 445056,
+  "name": "HandleCacheGateHelloFail",
+  "begin": [],
+  "end": [],
+  "formats": [],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x84",
+    "L\"[%s], %s; invalid rely command, command:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 9,
+  "rva": 445840,
+  "name": "HandleCacheGateFragmentRelay",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hhhqhqhhhq",
+   "hihhqhqh"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0xce",
+    "L\"[%s], %s; recv relay, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, command:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0xd1",
+    "L\"[%s], %s; invalid command, command:%d\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0xdd",
+    "L\"[%s], %s; send fail, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, fail-command:%d, reason:%d\""
+   ]
+  ]
+ },
+ {
+  "cmd": 1,
+  "rva": 447200,
+  "name": "HandleCacheEconomyPingReq",
+  "begin": [
+   [
+    "EconomySessionHandler.cpp",
+    "0x11a"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hhhqhqhhhqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x11a",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x124",
+    "L\"[%s], %s; wrong economy channel; invalid world id, sessionId:0x%I64X, portId:%u, sessionIndex:%u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x12a",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x12e",
+    "L\"[%s], %s; decomposed economy header packet, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x13d",
+    "L\"[%s], %s; decomposed packet, pingSeq:%I64u\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x141",
+    "L\"[%s], %s; sent ping success ack, pingSeq:%I64u, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x139",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x133",
+    "L\"[%s], %s; invalid destination world, sessionWid:%d, requestWid:%d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x148",
+    "L\"[%s], %s; sent ping failure ack, pingSeq:%I64u, failReason:%d, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ]
+  ]
+ },
+ {
+  "cmd": 4,
+  "rva": 448416,
+  "name": "HandleCacheEconomyRemovePawnReq",
+  "begin": [
+   [
+    "EconomySessionHandler.cpp",
+    "0x150"
+   ]
+  ],
+  "end": [],
+  "formats": [
+   "hhhqhqhhhqhqqcq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x150",
+    "L\"[%s], %s; <BEGIN PACKET HANDLER>\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x15a",
+    "L\"[%s], %s; wrong economy channel; invalid world id, sessionId:0x%I64X, portId:%u, sessionIndex:%u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x160",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x164",
+    "L\"[%s], %s; decomposed economy header packet, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x173",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x177",
+    "L\"[%s], %s; decomposed packet, pawnId:0x%I64X, pawnOwnerWid:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x183",
+    "L\"[%s], %s; invalid parameter, pawnId:0x%I64X, pawnOwnerWid:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x19a",
+    "L\"[%s], %s; sent pawn removal success ack, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, pawnId:0x%I64X, pawnOwnerWid:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x18a",
+    "L\"[%s], %s; failed to remove pawn, dbRetValue:%d, pawnId:0x%I64X, pawnOwnerWid:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x17b",
+    "L\"[%s], %s; invalid world id, sessionWid:%d, pawnOwnerWid:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x169",
+    "L\"[%s], %s; invalid destination world, sessionWid:%d, requestWid:%d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x1a1",
+    "L\"[%s], %s; sent pawn removal failure ack, failReason:%d, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, pawnId:0x%I64X, pawnOwnerWid:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X\""
+   ]
+  ]
+ },
+ {
+  "cmd": 10,
+  "rva": 451760,
+  "name": "HandleCacheEconomyCheckPostCapacityReq",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hhhqhqhhhqqq"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x1ff",
+    "L\"[%s], %s; wrong economy channel; invalid world id, sessionId:0x%I64X, portId:%u, sessionIndex:%u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x205",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x209",
+    "L\"[%s], %s; decomposed economy header packet, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x214",
+    "L\"[%s], %s; failed to decompose packet\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x218",
+    "L\"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x21c",
+    "L\"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x236",
+    "L\"[%s], %s; sent post capacity check success ack, gameTid:0x%I64X, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x225",
+    "L\"[%s], %s; failed to check post capacity, dbRetValue:%d, gameTid:0x%I64X, pcId:0x%I64X, maxPostCount:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x20e",
+    "L\"[%s], %s; invalid destination world, sessionWid:%d, requestWid:%d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x23d",
+    "L\"[%s], %s; sent post capacity check failure ack, gameTid:0x%I64X, failReason:%d, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ]
+  ]
+ },
+ {
+  "cmd": 13,
+  "rva": 453216,
+  "name": "?",
+  "begin": [],
+  "end": [],
+  "formats": [
+   "hihhqhqhhhqqccqqochqosshqsssCQQqihqs;"
+  ],
+  "procs": [],
+  "logs": [
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x24d",
+    "L\"[%s], %s; wrong economy channel; invalid world id, sessionId:0x%I64X, portId:%u, sessionIndex:%u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x251",
+    "L\"== CRASH == [%s], %s; invalid parameter\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x260",
+    "L\"[%s], %s; invalid packet destination, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x266",
+    "L\"[%s], %s; send relay; DeliverPostFail, failReason:%d, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x26e",
+    "L\"[%s], %s; decompose fail\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x275",
+    "L\"[%s], %s; decomposed post data packet, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x278",
+    "L\"[%s], %s; invalid recipient world, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x27d",
+    "L\"[%s], %s; send relay; DeliverPostFail, failReason:%d, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x28f",
+    "L\"[%s], %s; decompose attachment list failed, attachment-index:%d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x299",
+    "L\"[%s], %s; decomposed item data packet, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, itemNo:%d, itemType:%d, itemCategory:%d, itemInstanceId:0x%I64X, itemDataId:%u, itemLevel:%d, itemAmount:%I64d, itemXmlData:%s, itemStatus:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x2a1",
+    "L\"[%s], %s; failed to register post, dbRetValue:%d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "1",
+    "EconomySessionHandler.cpp",
+    "0x2b8",
+    "L\"[%s], %s; send relay; DeliverPostOk, relay-from:%d, relay-to:%d, relay-tid:%I64u, relay-hint:%u, relay-reserved:%I64d, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ],
+   [
+    "0",
+    "EconomySessionHandler.cpp",
+    "0x2cb",
+    "L\"== CRASH == [%s], %s; get post box fail; recipient has no post-box, postId:0x%I64X, recipientPcId:0x%I64X\""
+   ],
+   [
+    "3",
+    "EconomySessionHandler.cpp",
+    "0x2d0",
+    "L\"[%s], %s; handle DeliverPostReq success, economy-header-from:%d, economy-header-to:%d, economy-header-tid:%I64u, postKind:%d, postId:0x%I64X, invoiceId:0x%I64X, serviceId:0x%I64X, postType:%d, deliveryReason:%d, postHint:%I64d, senderServiceType:%d, senderWid:%d, senderPcId:0x%I64X, senderAccountId:%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X, senderWorldName:%s, senderName:%s, recipientPcId:0x%I64X, recipientName:%s, postStatus:%d\""
+   ]
+  ]
+ }
+]

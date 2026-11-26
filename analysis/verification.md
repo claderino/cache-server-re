@@ -7,7 +7,10 @@
 | Startup logs | `run\log\*.log` vs production log excerpts in `runtime_report.md` | same file/line/level/tag/function/message |
 | DB connectivity | ODBC Driver 17 to restored `BlGame01_RE` | `usp_LoadWorldCluster` -> 7801, `usp_LoadWorldList` -> 1 world |
 | Network | `Get-NetTCPConnection -OwningProcess <pid>` | LISTEN on 20301 (game) and 20302 (economy) |
-| Protocol e2e | `tests/e2e/e2e_client.py 20301 20302` | 6/6 PASS |
+| Protocol e2e | `tests/e2e/e2e_client.py 20301 20302` | 8/8 PASS |
+| Oracle hello/gate replies | copy of original on 20401/20402 vs reconstruction | byte-identical |
+| Startup log diff | `analysis/log_compare.py` | 13/13 identical lines |
+| Handler log diff | `analysis/protocol_log_diff.py` | all original lines present verbatim |
 
 ## E2E checks
 
@@ -20,13 +23,22 @@
 
 Raw output: `analysis/e2e_result.md`.
 
+## Command and procedure coverage (second pass)
+
+- All 69 populated game commands in the dumped table resolve to a handler; the
+  remaining entries are genuinely empty in the original table. Generated handlers
+  decompose the original wire format, invoke the matching stored procedure and emit
+  the original `<BEGIN>` / `<END PACKET HANDLER>` log lines with recovered file/line.
+- 248 stored-procedure SQL escapes were extracted from `db.c` into `CacheProcTable`;
+  `CacheDB_CallProcGeneric` binds typed parameters (bounded by the `?` placeholders).
+- Oracle differential on a *copy* of the original binary: hello success, hello failure
+  and gate hello replies are byte-identical; normalized startup logs are 13/13 identical;
+  all handshake handler log lines match verbatim.
+
 ## Known scope limits
 
-- Only a subset of the ~150 cache-game handlers is implemented; the original command
-  table shape and all handshake/notification paths are reproduced, and unimplemented
-  commands are logged by the original dispatcher rather than crashing.
-- Cache payload semantics (per-PC typed collections, async write-behind queues) are
-  represented by the shared framework and the DB primitives, not by a full replica of
-  every asynchronous job.
-- Log lines with unrecovered source line numbers use the closest recovered line from
-  the decompilation; all message text, tags and function names are verbatim.
+- Generated handlers reproduce dispatch, wire-format parsing, stored-procedure invocation
+  and log lines, but not every application-level side effect of the original's async
+  job graph (per-PC typed collections, delayed write-behind queues).
+- Failure-reply reason codes for generated commands are derived from the procedure
+  return value rather than each original job's full validation logic.

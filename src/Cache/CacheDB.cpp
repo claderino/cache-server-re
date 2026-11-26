@@ -207,6 +207,49 @@ int CacheDB_CallProc(const char* sql, const wchar_t** params, int paramCount,
     return ret;
 }
 
+int CacheDB_CallProcGeneric(const char* sql, const std::vector<DbParam>& params) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0;
+    std::vector<SQLLEN> inds(params.size() + 1, 0);
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        // params[0] is the wire command, not a stored-procedure argument. Bind at most as
+        // many values as the procedure declares (the first '?' is its OUTPUT return value).
+        int placeholders = 0;
+        for (const char* c = sql; *c; ++c) if (*c == '?') ++placeholders;
+        size_t limit = params.size();
+        if (placeholders > 0 && (size_t)(placeholders - 1) < limit)
+            limit = (size_t)(placeholders - 1) + 1;
+        for (size_t i = 1; i < limit; ++i) {
+            const DbParam& p = params[i];
+            if (p.kind == 1) {
+                SQLLEN len = (SQLLEN)p.num * (SQLLEN)sizeof(wchar_t);
+                rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(i + 1), SQL_PARAM_INPUT,
+                                      SQL_C_WCHAR, SQL_WVARCHAR, 0, 0,
+                                      (SQLPOINTER)p.text, len, &inds[i]);
+            } else {
+                long long value = p.num;
+                rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(i + 1), SQL_PARAM_INPUT,
+                                      SQL_C_SBIGINT, SQL_BIGINT, sizeof(value), 0,
+                                      &value, sizeof(value), &inds[i]);
+            }
+            if (!RcOk(rc)) break;
+        }
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_CallProcInt(const char* sql, int param, RowCallback row, void* user) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return -1;

@@ -1,0 +1,395 @@
+{
+ "HandleCacheGame_HelloReq": [
+  "hh",
+  "hhCh;",
+  "hhhihs"
+ ],
+ "HandleCacheGame_InitializeSeasonContentsScheduleReq": [],
+ "HandleCacheGame_UpdateCacheNotify": [
+  "hQCqqchb;"
+ ],
+ "HandleCacheGame_DeleteCacheNotify": [
+  "hCqqc;"
+ ],
+ "HandleCacheGame_InsertCacheReq": [
+  "hqqqcE",
+  "hqqqcb"
+ ],
+ "HandleCacheGame_UnloadCacheNotify": [
+  "hCqqc;"
+ ],
+ "HandleCacheGame_CreateCharacterReq": [
+  "hiqqobCcCqb;;",
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_DeleteCharacterReq": [
+  "hqq",
+  "hqqE",
+  "hqqocccscc"
+ ],
+ "HandleCacheGame_RestoreCharacterReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_PreLoadSeasonContentsCombatRecordReq": [],
+ "HandleCacheGame_InitializeCharacterReq": [
+  "hqq",
+  "hqqCchi;Cch;QiiiiiiiiiiQqCc;Qh",
+  "hqqE"
+ ],
+ "HandleCacheGame_RetrieveClosetItemInfoForTakingReq": [
+  "hqhhE",
+  "hqhhqiQQqcq",
+  "hqqhh"
+ ],
+ "HandleCacheGame_PutCostumeIntoClosetReq": [],
+ "HandleCacheGame_TakeCostumeFromClosetReq": [],
+ "HandleCacheGame_LoadCharacterReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_UnloadCharacterReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_RetrieveCharacterInfoReq": [
+  "hqsQ",
+  "hqsQE",
+  "hqsQqh"
+ ],
+ "HandleCacheGame_RetrieveBuilderRightReq": [
+  "hqq",
+  "hqqE",
+  "hqqsh"
+ ],
+ "HandleCacheGame_CancelPawnReq": [
+  "hqq",
+  "hqqE",
+  "hqqqqcq"
+ ],
+ "HandleCacheGame_AddPawnMoneyReq": [
+  "hq",
+  "hqE",
+  "hqqcqQq"
+ ],
+ "HandleCacheGame_SubtractPawnMoneyReq": [
+  "hq",
+  "hqE",
+  "hqqcqQq"
+ ],
+ "HandleCacheGame_RestorePawnReq": [
+  "hq",
+  "hqE",
+  "hqqCcqQ;"
+ ],
+ "HandleCacheGame_CheckPostCapacityReq": [
+  "hq",
+  "hqE",
+  "hqq"
+ ],
+ "HandleCacheGame_DeliverPostReq": [
+  "hiqcchqosshqsssCQQqihqs;",
+  "hqE",
+  "hqq"
+ ],
+ "HandleCacheGame_RetrievePostCountReq": [
+  "hqq",
+  "hqqE",
+  "hqqiiiiii"
+ ],
+ "HandleCacheGame_RetrievePostBriefListReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_RetrievePostReq": [
+  "hiqQqqqQQcqqqccQhqssssCQqihqsQ;",
+  "hqQqq",
+  "hqQqqE"
+ ],
+ "HandleCacheGame_DetachPostAttachmentReq": [
+  "hqQqqq",
+  "hqQqqqE"
+ ],
+ "HandleCacheGame_DetachPostItemForInsertReq": [
+  "hqqE",
+  "hqqQqqcb"
+ ],
+ "HandleCacheGame_DetachPostItemForUpdateReq": [
+  "hqqE",
+  "hqqQqqcqhb"
+ ],
+ "HandleCacheGame_MarkPostTypeToExpressReq": [
+  "hqQqq",
+  "hqQqqE"
+ ],
+ "HandleCacheGame_ReadPostReq": [
+  "hqQqq",
+  "hqQqqE"
+ ],
+ "HandleCacheGame_ArchivePostReq": [
+  "hqQqq",
+  "hqQqqE"
+ ],
+ "HandleCacheGame_LoadGuildListReq": [
+  "hE",
+  "hiCqccsqqqcqcqcqsiiiiqhCihq;Cchiiiiii;;",
+  "hq"
+ ],
+ "HandleCacheGame_LoadGuildMemberListReq": [
+  "hiqCqchhhshch;",
+  "hq",
+  "hqE"
+ ],
+ "HandleCacheGame_LoadGuildContentsListReq": [
+  "hq",
+  "hqE"
+ ],
+ "HandleCacheGame_LoadSeasonContentsGuildRankingRewardListReq": [],
+ "HandleCacheGame_LoadSeasonContentsGuildRankingLogListReq": [],
+ "HandleCacheGame_UpdateSeasonContentsGuildCombatRecordReq": [],
+ "HandleCacheGame_TakeRankingRewardForGuildReq": [],
+ "HandleCacheGame_UpdateGuildFlagBearerReq": [],
+ "HandleCacheGame_CreateGuildReq": [
+  "hqqccsqs",
+  "hqqccsqsE",
+  "hqqccsqsiiii"
+ ],
+ "HandleCacheGame_DeleteGuildReq": [
+  "hqqq",
+  "hqqqE"
+ ],
+ "HandleCacheGame_JoinGuildReq": [
+  "hqqqcQ",
+  "hqqqcQE"
+ ],
+ "HandleCacheGame_DelegateGuildLeaderReq": [
+  "hqqqq",
+  "hqqqqE"
+ ],
+ "HandleCacheGame_UpdateGuildNotificationMessageReq": [
+  "hqq",
+  "hqqE",
+  "hqqs"
+ ],
+ "HandleCacheGame_UpdateGuildGradeAuthorityReq": [
+  "hqqiiii",
+  "hqqiiiiE"
+ ],
+ "HandleCacheGame_UpdateGuildMemberGradeReq": [
+  "hqqqQ",
+  "hqqqQE"
+ ],
+ "HandleCacheGame_DepositInGuildBankReq": [
+  "hiqqqsECQqqcbQ;",
+  "hiqqqsqCQqqcbhbhss;Cihi;"
+ ],
+ "HandleCacheGame_WithdrawFromGuildBankByManagerReq": [
+  "hqq",
+  "hqqE",
+  "hqqihq"
+ ],
+ "HandleCacheGame_AssentGuildCraftReq": [
+  "hqqqsq",
+  "hqqqsqE",
+  "hqqqsqcc"
+ ],
+ "HandleCacheGame_MakeGuildCraftReq": [
+  "hqsqE",
+  "hqsqqiihi",
+  "hqsqqq"
+ ],
+ "HandleCacheGame_FinishGuildCraftReq": [
+  "hqq",
+  "hqqE",
+  "hqqq"
+ ],
+ "HandleCacheGame_AbandonGuildCraftReq": [
+  "hqqqq",
+  "hqqqqE",
+  "hqqqqQQ"
+ ],
+ "HandleCacheGame_ContractGuildUniformReq": [],
+ "HandleCacheGame_DonateGuildUniformMaterialReq": [],
+ "HandleCacheGame_AbandonGuildUniformReq": [],
+ "HandleCacheGame_MakeGuildUniformReq": [],
+ "HandleCacheGame_FinishGuildUniformReq": [],
+ "HandleCacheGame_RegisterGuildUniformReq": [],
+ "HandleCacheGame_PutOnGuildUniformReq": [],
+ "HandleCacheGame_RegisterGuildUniformWithDeletionReq": [],
+ "HandleCacheGame_IncreaseGuildUniformRegistrationQuotaReq": [],
+ "HandleCacheGame_TryWarehouseItemAcquisitionReq": [
+  "hiqqqQqqcbhbhss",
+  "hqqE"
+ ],
+ "HandleCacheGame_FinishWarehouseItemAcquisitionNotify": [
+  "hiqqCqQ;"
+ ],
+ "HandleCacheGame_LoadUncompletedWarehouseItemAcquisitionReq": [
+  "hiqqCqQ;",
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_MakeMileageDepositReq": [
+  "hiqECQqqcbQ;",
+  "hiqqhohqqqCQqqcbhbhss;"
+ ],
+ "HandleCacheGame_FinishMileageDepositNotify": [],
+ "HandleCacheGame_FailMileageDepositNotify": [],
+ "HandleCacheGame_LoadCharacterMileageDepositRetryListReq": [
+  "hiqCqqhohqqqq;",
+  "hqE",
+  "hqq"
+ ],
+ "HandleCacheGame_LoadMileageDepositRetryListReq": [
+  "hh",
+  "hiCqqhohqqqqs;"
+ ],
+ "HandleCacheGame_RetrievePcDataReq": [
+  "hQqq",
+  "hQqqE"
+ ],
+ "HandleCacheGame_TradeItemReq": [
+  "hqE",
+  "hqqqqCcihq;Ccihq;"
+ ],
+ "HandleCacheGame_ChangeCharacterAppearanceReq": [
+  "hqqqCc;",
+  "hqqqE"
+ ],
+ "HandleCacheGame_ChangeCharacterSexReq": [
+  "hqqqE",
+  "hqqqcCc;"
+ ],
+ "HandleCacheGame_ChangeCharacterRaceReq": [
+  "hqqqE",
+  "hqqqccCc;"
+ ],
+ "HandleCacheGame_LoadRaidDungeonListReq": [
+  "hh",
+  "hiCqiccq;"
+ ],
+ "HandleCacheGame_BindRaidDungeonReq": [
+  "hh",
+  "hqiq",
+  "hqq"
+ ],
+ "HandleCacheGame_UpdateRaidDungeonReq": [
+  "hh",
+  "hqcqq",
+  "hqicq"
+ ],
+ "HandleCacheGame_RecoverUncompletedWeaponAppearanceChangeReq": [
+  "hq",
+  "hqE",
+  "hqq"
+ ],
+ "HandleCacheGame_ChangeWeaponAppearanceReq": [
+  "hiqECQqqcbQ;",
+  "hiqqqCQqqcbhbhss;"
+ ],
+ "HandleCacheGame_TakeRankingRewardReq": [
+  "hiqqchhQiiiiCQqqcbhbhss;",
+  "hiqqchhQiiiiECQqqcbQ;"
+ ],
+ "HandleCacheGame_RetryTakeRankingRewardReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_LoadSeasonContentsRankingLogListReq": [
+  "hiqqCqqchqsqqqhcqss;",
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_DeleteSeasonContentsRankingLogNotify": [
+  "hq"
+ ],
+ "HandleCacheGame_UpdateSeasonContentsCombatRecordReq": [],
+ "HandleCacheGame_UpdateSeasonContentsTimeAttackRecordReq": [],
+ "HandleCacheGame_UpdateDuelBotTrainingRoomScoreReq": [],
+ "HandleCacheGame_TakeDuelBotTrainingRoomRewardReq": [
+  "hiqqhhhciCQqqcbhbhss;",
+  "hiqqhhhciECQqqcbQ;"
+ ],
+ "HandleCacheGame_RetryTakeDuelBotTrainingRoomRewardReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_TakeAchievementRewardReq": [
+  "hiqqhhCQqqcbhbhss;",
+  "hiqqhhECQqqcbQ;"
+ ],
+ "HandleCacheGame_RetryTakeAchievementRewardReq": [
+  "hqq",
+  "hqqE"
+ ],
+ "HandleCacheGame_RegisterCraftReq": [],
+ "HandleCacheGame_TakeCraftReq": [],
+ "HandleCacheGame_AbortCraftReq": [],
+ "HandleCacheGame_JoinCraftUnionReq": [],
+ "HandleCacheGame_LeaveCraftUnionReq": [],
+ "HandleCacheGame_RecoverUncompletedCraftReq": [],
+ "HandleCacheGame_TencentLoadGuildMemberListReq": [
+  "hiqCqchhhshchq;",
+  "hq",
+  "hqE"
+ ],
+ "HandleCacheGame_TencentRetrieveCharacterQQIDReq": [
+  "hqsE",
+  "hqsss",
+  "hqsssq"
+ ],
+ "HandleCacheGame_TencentCreateGuildReq": [
+  "hqqccsqsiiiiq",
+  "hqqccsqsq",
+  "hqqccsqsqE"
+ ],
+ "HandleCacheGame_TencentJoinGuildReq": [
+  "hqqqcQq",
+  "hqqqcQqE"
+ ],
+ "HandleCacheGame_TencentBindingQQGroupReq": [
+  "hqqqqc",
+  "hqqqqcE"
+ ],
+ "HandleCacheGame_TencentUnbindingQQGroupReq": [
+  "hqqqq",
+  "hqqqqE"
+ ],
+ "HandleCacheGame_TencentChangeQQGroupMemberBindingStatusReq": [
+  "hqqqc",
+  "hqqqcE",
+  "hqqqcq"
+ ],
+ "HandleCacheGateHello": [
+  "hE",
+  "hhhh"
+ ],
+ "HandleCacheGateHelloOk": [],
+ "HandleCacheGateHelloFail": [],
+ "HandleCacheGateFragmentRelay": [
+  "hhhqhqhhhq",
+  "hhhqhqhhhqEh",
+  "hihhqhqh"
+ ],
+ "HandleCacheEconomyHelloReq": [],
+ "HandleCacheEconomyPingReq": [
+  "hhhqhqhhhqq",
+  "hhhqhqhhhqqE"
+ ],
+ "HandleCacheEconomyRemovePawnReq": [
+  "hhhqhqhhhq",
+  "hhhqhqhhhqE",
+  "hhhqhqhhhqhqqcq"
+ ],
+ "HandleCacheEconomyCheckPostCapacityReq": [
+  "hhhqhqhhhqq",
+  "hhhqhqhhhqqE",
+  "hhhqhqhhhqqq"
+ ],
+ "HandleCacheEconomyDeliverPostReq": [
+  "hhhqhqhhhq",
+  "hhhqhqhhhqE",
+  "hihhqhqhhhqqccqqochqosshqsssCQQqihqs;"
+ ]
+}

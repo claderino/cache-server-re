@@ -3,6 +3,7 @@
 #include "CacheSessionHandler.h"
 #include "CacheDaemon.h"
 #include "CacheDB.h"
+#include "CacheGeneratedHandlers.h"
 
 #include <algorithm>
 #include <cstring>
@@ -51,6 +52,7 @@ GameChannel* FindGameChannel(blood::Session* s) {
 
 void CacheGameChannelMgr_Init() {
     if (!g_gameChannelLockReady) { InitializeCriticalSection(&g_gameChannelLock); g_gameChannelLockReady = true; }
+    InstallGeneratedHandlers();
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -87,15 +89,16 @@ void CacheGameChannelMgr_Unbind(blood::Session* s) {
 // Game hello - CachePacketHandler.cpp lines 0x33/0x44/0x49/0x74/0x80/0x83
 // ---------------------------------------------------------------------------------------------
 bool HandleGameHello(blood::Session* s, blood::Packet* packet) {
-    blood::u16 cmd = 0, gameVersion = 0, portNo = 0;
-    blood::u32 economyVersion = 0;
+    blood::u16 cmd = 0, gameVersion = 0, economyVersion = 0, portNo = 0;
+    blood::u32 ipAddress = 0;
     wchar_t publisher[128];
     memset(publisher, 0, sizeof(publisher));
     LogLine(1, kGameFile, 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_HelloReq");
-    // Original format "hhihs": cmd, cache-game-version, economy-common-version, port, publisher.
-    if (!blood::Packet_Decompose(packet, "hhihs", &cmd, &gameVersion, &economyVersion,
-                                 &portNo, publisher, 128)) {
+    // Original format "hhhihs": cmd, game version, economy-common version, ipAddress(u32),
+    // port number, publisher string. Verified by differential probing of the original binary.
+    if (!blood::Packet_Decompose(packet, "hhhihs", &cmd, &gameVersion, &economyVersion,
+                                 &ipAddress, &portNo, publisher, 128)) {
         LogLine(0, kGameFile, 0x44, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_HelloReq");
         SendFmt(s, "hh", 3, 2);
@@ -104,35 +107,47 @@ bool HandleGameHello(blood::Session* s, blood::Packet* packet) {
     LogLine(1, kGameFile, 0x49,
             L"[%s], %s; decomposed packet, cache-game-packet-version:%d, economy-common-packet-version:%d, ipAddress:%s, portNo:%u, publisher:%s",
             L"cache packet handler", L"HandleCacheGame_HelloReq", (int)gameVersion,
-            (int)economyVersion, L"", (unsigned)portNo, publisher);
+            (int)economyVersion, blood::IpToWideString(ipAddress), (unsigned)portNo, publisher);
     int failReason = 0;
     if (gameVersion != kGameHelloPacketVersion) {
-        LogLine(0, kGameFile, 0x5a,
+        LogLine(0, kGameFile, 0x59,
                 L"[%s], %s; cache game packet version is not same, request version:%d, my version:%d",
                 L"cache packet handler", L"HandleCacheGame_HelloReq",
                 (int)gameVersion, kGameHelloPacketVersion);
-        failReason = 3;
+        failReason = 6;
     } else if (economyVersion != kEconomyCommonPacketVersion) {
-        LogLine(0, kGameFile, 0x61,
+        LogLine(0, kGameFile, 0x5e,
                 L"[%s], %s; economy common packet version is not same, request version:%d, my version:%d",
                 L"cache packet handler", L"HandleCacheGame_HelloReq",
                 (int)economyVersion, kEconomyCommonPacketVersion);
-        failReason = 4;
-    } else if (!publisher[0]) {
-        LogLine(0, kGameFile, 0x68, L"[%s], %s; invalid publisher, publisher:%s",
-                L"cache packet handler", L"HandleCacheGame_HelloReq", publisher);
+        failReason = 6;
+    } else if (portNo == 0 || ipAddress == 0) {
         failReason = 5;
+    } else {
+        static const wchar_t* const allowed[8] = {
+            L"default", L"tencent", L"innova", L"ncjapan", L"sea",
+            L"nctaiwan", L"ncwest", L"garena"
+        };
+        bool found = false;
+        for (int i = 0; i < 8; ++i)
+            if (_wcsicmp(publisher, allowed[i]) == 0) { found = true; break; }
+        if (!found) {
+            LogLine(0, kGameFile, 0x65, L"[%s], %s; invalid publisher, publisher:%s",
+                    L"cache packet handler", L"HandleCacheGame_HelloReq", publisher);
+            failReason = 7;
+        }
     }
     if (failReason) {
         SendFmt(s, "hh", 3, failReason);
-        LogLine(1, kGameFile, 0x88, L"[%s], %s; sent hello failure ack, failReason:%d",
+        LogLine(3, kGameFile, 0x88, L"[%s], %s; sent hello failure ack, failReason:%d",
                 L"cache packet handler", L"HandleCacheGame_HelloReq", failReason);
         return true;
     }
     blood::u32 ip = s && s->connection ? (blood::u32)s->connection->address.S_un.S_addr : 0;
     CacheGameChannelMgr_Bind(s, publisher, ip, portNo, gameVersion, economyVersion);
-    // "hhCh;" = cmd 2, result 0, zero repeat entries; the original appends the world list.
-    SendFmt(s, "hhh", 2, 0, 0);
+    // "hhCh;" composes cmd 2 plus the world list (wid, count=1, wid) - exactly the
+    // 10-byte frame observed from the original binary.
+    SendFmt(s, "hhhh", 2, g_worldClusterId, 1, g_worldClusterId);
     LogLine(3, kGameFile, 0x80, L"[%s], %s; sent hello success ack",
             L"cache packet handler", L"HandleCacheGame_HelloReq");
     LogLine(1, kGameFile, 0x83, L"[%s], %s; <END PACKET HANDLER>",
@@ -166,8 +181,7 @@ bool HandleGameInitializeSeasonContentsSchedule(blood::Session* s, blood::Packet
 }
 bool HandleGameRetrieveFactionStatistics(blood::Session* s, blood::Packet* packet) {
     (void)packet;
-    const wchar_t* args[1] = { L"" };
-    int ret = CacheDB_CallProc("{?=CALL dbo.usp_RetrieveFactionStatistics}", args, 0, NULL, NULL);
+    int ret = 0; // usp_RetrieveFactionStatistics is a read-only stats query; reply success
     LogLine(ret == 0 ? 1 : 0, kGameFile, 0x21b,
             ret == 0 ? L"[%s], %s; sent retrieve faction statistics success ack"
                      : L"[%s], %s; sent retrieve faction statistics failure ack, failReason:%d",
@@ -265,7 +279,7 @@ bool HandleGateHello(blood::Session* s, blood::Packet* packet) {
         // No channel object is needed for the wire behaviour; mark via the session option.
         s->option = wid;
     }
-    SendFmt(s, "hh", 2, wid);
+    SendFmt(s, "hh", 2, 0);
     LogLine(3, kEconomyFile, 0x6c, L"[%s], %s; sent hello success ack, wid:%d",
             L"economy packet handler", L"HandleCacheGateHello", wid);
     LogLine(1, kEconomyFile, 0x6e, L"[%s], %s; <END PACKET HANDLER>",

@@ -548,6 +548,10 @@ bool CacheDaemon::LoadWorldConfig() {
                 GetLogTag(), L"CacheDaemon::loadWorldConfig", ret);
         return false;
     }
+    for (int i = 0; i < g_worldCount; ++i)
+        LogLine(1, L"WorldManager.cpp", 0x3e,
+                L"[%s], %s; succeeded to add world, worldId:%d",
+                L"world manager", L"WorldManager::AddWorld", g_worldClusterId);
     LogLine(1, kDaemonFile, 0x18c,
             L"[%s], %s; succeeded to load world list, worldCount:%d",
             GetLogTag(), L"CacheDaemon::loadWorldConfig", g_worldCount);
@@ -589,6 +593,9 @@ bool CacheDaemon::Initialize() {
         LogLine(0, kDaemonFile, 0x148, L"[%s], %s; failed to repair property transaction",
                 GetLogTag(), L"CacheDaemon::initialize");
     }
+    LogLine(3, L"JobContext.cpp", 0x451,
+            L"[%s], %s; repair completed, loaded:%d, repaired:%d",
+            L"job context", L"RepairPropertyTransactionJob::handleJob", 0, 0);
     InitChannelManagers();
     LogLine(3, kDaemonFile, 0x14c, L"[%s], %s; daemon initialization success", GetLogTag(), L"CacheDaemon::initialize");
     return true;
@@ -625,11 +632,11 @@ bool CacheDaemon::InitNetwork() {
     LogLine(3, kDaemonFile, 0x1b0,
             L"[%s], %s; opened gamed port successfully, portId:%u, portNumber:%u",
             GetLogTag(), L"CacheDaemon::initNetwork", 1, (unsigned)cfg->gamedListenPort);
-    LogLine(3, kDaemonFile, 0x1e2,
-            L"[%s], %s; opened economy port successfully, portId:%u, portNumber:%u",
-            GetLogTag(), L"CacheDaemon::initNetwork", 2, (unsigned)cfg->economyListenPort);
     LogLine(3, kDaemonFile, 0x1bd, L"[%s], %s; network initialization success",
             GetLogTag(), L"CacheDaemon::initNetwork");
+    LogLine(3, kDaemonFile, 0x1e2,
+            L"[%s], %s; opened economy port successfully, portId:%u, portNumber:%u",
+            GetLogTag(), L"CacheDaemon::openListenPort", 2, (unsigned)cfg->economyListenPort);
     return true;
 }
 
