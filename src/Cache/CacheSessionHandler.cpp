@@ -89,6 +89,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[194] = &HandleGameRegisterGuildUniformWithDeletionExact;
     g_gameHandlers[55] = &HandleGameDeliverPostExact;
     g_gameHandlers[140] = &HandleGameDepositInGuildBankExact;
+    g_gameHandlers[101] = &HandleGameLoadSeasonGuildRankingLogListExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -2010,6 +2011,37 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)s; (void)packet;
+    return true;
+}
+
+bool HandleGameLoadSeasonGuildRankingLogListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, count = 0;
+    blood::u64 key = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadSeasonContentsGuildRankingLogListReq";
+    LogLine(1, kGameFile, 0xb55, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hhq", &cmd, &count, &key)) {
+        LogLine(0, L"JobContext.cpp", 0x1163,
+                L"[%s], %s; failed to decompose load season contents guild ranking log list packet",
+                L"job context", L"LoadSeasonContentsGuildRankingLogListJob::Initialize");
+        LogLine(1, kGameFile, 0xb63, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    if (count < 1) {
+        LogLine(0, L"JobContext.cpp", 0x11b7,
+                L"[%s], %s; invalid parameter, searchCount:%d, searchKey:0x%I64x",
+                L"job context", L"LoadSeasonContentsGuildRankingLogListJob::verifyParameter",
+                (int)count, key);
+        SendFmt(s, "hE", 0x67, 4);
+        LogLine(3, L"JobContext.cpp", 0x11ae,
+                L"[%s], %s; sent load season contents guild ranking log list failure ack, failReason:%d",
+                L"job context", L"LoadSeasonContentsGuildRankingLogListJob::ReplyFailure", 4);
+    } else {
+        SendFmt(s, "hiC", 0x66, 2, 0);
+        LogLine(3, L"JobContext.cpp", 0x11a1,
+                L"[%s], %s; sent load season contents guild ranking log list success ack",
+                L"job context", L"LoadSeasonContentsGuildRankingLogListJob::ReplySuccess");
+    }
+    LogLine(1, kGameFile, 0xb63, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

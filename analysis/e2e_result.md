@@ -717,6 +717,19 @@ exact handler: `orig/ours: <no reply>` with identical log lines
 
 **Limitation:** the full fragmented property-transaction deposit is not reproduced.
 
+## LoadSeasonContentsGuildRankingLogList (cmd 101) — new port
+
+Format `hhq`. Added verification (`searchCount < 1` → reason `4`) and the
+empty-list success ack.
+
+```
+invalid orig/ours = 060067000400
+success orig/ours = 0a006600020000000000
+LOGS: JobContext.cpp 4535 / 4526 / 4513 identical
+```
+
+**Limitation:** a populated ranking-log list is not reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
