@@ -778,6 +778,21 @@ LOGS unchanged (EconomySessionHandler.cpp 36/55/108/110)
 E2E regression: 8/8 PASS
 ```
 
+## Strengthened e2e runner (byte-exact frames)
+
+`tests/e2e/e2e_client.py` now compares FULL raw frames (including the length
+word) against frames captured from the original binary via
+`capture_oracle_frames.py`, instead of merely checking the command number:
+
+```
+game_hello     = 0a000200791e0100791e
+game_hello_bad = 060003000600
+cmd59          = 16003d000100a1000000000000000000000000003300
+gate_hello     = 04000200   (this check caught the earlier 2-byte regression)
+```
+
+Result against the reconstruction: `E2E RESULT: 6/6 PASS` (4 byte-exact + 2 structural).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
