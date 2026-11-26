@@ -942,6 +942,17 @@ Using the recovered fragment layout `[u16 size][u16 cmd][u32 flag][data]` with
 Added shared `IsCompleteSingleFragment()` and aligned all three handlers;
 byte-identical log behaviour with the original in each case.
 
+## IncreaseGuildUniformRegistrationQuota (cmd 197) no-reply path
+
+cmd 197 is fragment-based like 140/176/200. With a non-fragment payload the
+original logs BEGIN / "invalid packet from peer" / END and sends no reply; the
+fallback was emitting a wrong `...ffff` frame. Added an exact handler with
+`CachePacketHandler.cpp` lines 4218 / 4230 / 4233. cmd 173 was already matched.
+
+```
+orig/ours: <no reply> + identical logs (4218 / 4230 / 4233)
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

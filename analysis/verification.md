@@ -67,6 +67,7 @@
 | SeasonGuildRankingRewardList populated | seeded reward row | byte-identical list reply + logs |
 | DeliverPost single-fragment | fragment probe | byte-identical reply + logs |
 | Fragment paths 140/176/200 | single-fragment probes | byte-identical no-reply + logs |
+| IncreaseGuildUniformQuota no-reply | direct oracle probe (197) | no reply + identical logs |
 | RegisterGuildUniform port | direct oracle probe (188) | byte-identical reply + logs |
 | PutOnGuildUniform port | direct oracle probe (191) | byte-identical reply + logs |
 | RegisterGuildUniformWithDeletion port | direct oracle probe (194) | byte-identical reply + logs |

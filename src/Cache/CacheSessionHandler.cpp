@@ -94,6 +94,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[176] = &HandleGameDonateGuildUniformMaterialExact;
     g_gameHandlers[200] = &HandleGameTryWarehouseItemAcquisitionExact;
+    g_gameHandlers[197] = &HandleGameIncreaseGuildUniformQuotaExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -2293,6 +2294,19 @@ bool HandleGameDonateGuildUniformMaterialExact(blood::Session* s, blood::Packet*
     }
     LogLine(0, kGameFile, 0xfe2, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xfe5, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameIncreaseGuildUniformQuotaExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_IncreaseGuildUniformRegistrationQuotaReq";
+    LogLine(1, kGameFile, 0x107a, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (IsCompleteSingleFragment(packet)) {
+        (void)s;
+        return true;
+    }
+    LogLine(0, kGameFile, 0x1086, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x1089, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)s;
     return true;
 }
