@@ -65,6 +65,7 @@
 | DeliverPost non-fragment | direct oracle probe (55) | no reply + identical logs |
 | DepositInGuildBank non-fragment | direct oracle probe (140) | no reply + identical logs |
 | SeasonGuildRankingLogList port | direct oracle probe (101) | byte-identical reply + logs |
+| LoadGuildList invalid path | direct oracle probe (89) | byte-identical reply + logs |
 
 ## E2E checks
 

@@ -90,6 +90,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[55] = &HandleGameDeliverPostExact;
     g_gameHandlers[140] = &HandleGameDepositInGuildBankExact;
     g_gameHandlers[101] = &HandleGameLoadSeasonGuildRankingLogListExact;
+    g_gameHandlers[89] = &HandleGameLoadGuildListExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -2042,6 +2043,39 @@ bool HandleGameLoadSeasonGuildRankingLogListExact(blood::Session* s, blood::Pack
                 L"job context", L"LoadSeasonContentsGuildRankingLogListJob::ReplySuccess");
     }
     LogLine(1, kGameFile, 0xb63, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameLoadGuildListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 key = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadGuildListReq";
+    LogLine(1, kGameFile, 0xaa6, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hq", &cmd, &key)) {
+        LogLine(0, kGameFile, 0xaaf, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0xab7, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xab3,
+            L"[%s], %s; decomposed packet, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
+            L"cache packet handler", fn, 5000, key, 0);
+    if ((long long)key < 0) {
+        LogLine(0, L"JobContext.cpp", 0x51d,
+                L"[%s], %s; invalid parameter, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
+                L"job context", L"LoadGuildListJob::verifyParameter", 5000, key, 0);
+        SendFmt(s, "hE", 0x5b, 0x61);
+        LogLine(3, L"JobContext.cpp", 0x533,
+                L"[%s], %s; sent load guild list failure ack, failReason:%d, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
+                L"job context", L"LoadGuildListJob::ReplyFailure", 0x61, 5000, key, 0);
+        LogLine(1, kGameFile, 0xace, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hiC", 0x5a, 2, 0);
+        LogLine(3, L"JobContext.cpp", 0x52d,
+                L"[%s], %s; sent load guild list success ack, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
+                L"job context", L"LoadGuildListJob::ReplySuccess", 5000, key, 0);
+        LogLine(1, kGameFile, 0xac6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
     return true;
 }
 

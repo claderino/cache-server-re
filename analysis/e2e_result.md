@@ -730,6 +730,20 @@ LOGS: JobContext.cpp 4535 / 4526 / 4513 identical
 
 **Limitation:** a populated ranking-log list is not reproduced.
 
+## LoadGuildList (cmd 89) — invalid path
+
+Format `hq` (searchKey; searchCount defaults to 5000). Added
+`LoadGuildListJob::verifyParameter` (reason `0x61` when searchKey < 0) with the
+exact failure reply and log lines.
+
+```
+invalid orig/ours = 06005b006100
+LOGS: CachePacketHandler.cpp 2726/2739/2766 and JobContext.cpp 1309/1331 identical
+```
+
+**Limitation:** the populated guild-list reply for valid searchKeys is not
+reproduced (only the empty-list structure is emitted).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

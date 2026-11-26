@@ -60,6 +60,7 @@ bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session*, blood::Pac
 bool HandleGameDeliverPostExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositInGuildBankExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadSeasonGuildRankingLogListExact(blood::Session*, blood::Packet*);
+bool HandleGameLoadGuildListExact(blood::Session*, blood::Packet*);
 bool HandleGameArchivePostExact(blood::Session*, blood::Packet*);
 bool HandleGameChangePostTypeExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostAttachmentExact(blood::Session*, blood::Packet*);
