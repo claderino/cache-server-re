@@ -91,6 +91,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[140] = &HandleGameDepositInGuildBankExact;
     g_gameHandlers[101] = &HandleGameLoadSeasonGuildRankingLogListExact;
     g_gameHandlers[89] = &HandleGameLoadGuildListExact;
+    g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -2076,6 +2077,30 @@ bool HandleGameLoadGuildListExact(blood::Session* s, blood::Packet* packet) {
                 L"job context", L"LoadGuildListJob::ReplySuccess", 5000, key, 0);
         LogLine(1, kGameFile, 0xac6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
+    return true;
+}
+
+bool HandleGameContractGuildUniformExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, count = 0;
+    blood::u64 tid = 0, guildId = 0, pcId = 0;
+    blood::u32 limit = 0;
+    wchar_t name[64];
+    memset(name, 0, sizeof(name));
+    const wchar_t* fn = L"HandleCacheGame_ContractGuildUniformReq";
+    LogLine(1, kGameFile, 0xfc2, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    bool ok = blood::Packet_Decompose(packet, "hqqqsiC", &cmd, &tid, &guildId, &pcId,
+                                      name, 64, &limit, &count);
+    if (!ok || name[0] == 0 || count < 1 || count > 28) {
+        LogLine(0, L"JobContext.cpp", 0xc5e,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, baseParamCount:%d, maxParamCount:%d",
+                L"job context", L"ContractGuildUniformJob::Initialize",
+                tid, guildId, pcId, name, (int)limit, (int)count, 28);
+        LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        (void)s;
+        return true;
+    }
+    LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s;
     return true;
 }
 

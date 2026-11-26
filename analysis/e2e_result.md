@@ -744,6 +744,16 @@ LOGS: CachePacketHandler.cpp 2726/2739/2766 and JobContext.cpp 1309/1331 identic
 **Limitation:** the populated guild-list reply for valid searchKeys is not
 reproduced (only the empty-list structure is emitted).
 
+## ContractGuildUniform (cmd 173) — invalid path
+
+The original's `ContractGuildUniformJob::Initialize` rejects packets with no
+base params, logs the failure and sends no reply. Previously the reconstruction
+sent a wrong `...ffff` frame. Now matched: `orig/ours: <no reply>` with
+identical `CachePacketHandler.cpp 4034/4048` and `JobContext.cpp 3166` logs.
+
+**Limitation:** the full valid contract transaction (with base params) is not
+reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

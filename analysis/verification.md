@@ -66,6 +66,7 @@
 | DepositInGuildBank non-fragment | direct oracle probe (140) | no reply + identical logs |
 | SeasonGuildRankingLogList port | direct oracle probe (101) | byte-identical reply + logs |
 | LoadGuildList invalid path | direct oracle probe (89) | byte-identical reply + logs |
+| ContractGuildUniform invalid | direct oracle probe (173) | no reply + identical logs |
 
 ## E2E checks
 
