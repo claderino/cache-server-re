@@ -667,6 +667,20 @@ LOGS: JobContext.cpp 3611 / 3623 / 3603 identical
 **Limitation:** the successful registration transaction is not reproduced; only
 the invalid and DB-failure paths are oracle-matched.
 
+## PutOnGuildUniform (cmd 191) — new port
+
+Format `hqqqi`. Added `PutOnGuildUniformJob::verifyParameter` (reason `0x8d`)
+and DB-failure path (reason `3`). Reply `hqqqE` cmd `0xc1`.
+
+```
+invalid orig/ours = 1e00c1000200000000000000000000000000000000000000000000008d00
+db-fail  orig/ours = 1e00c1000200000000000000060000000000000001000000000000000300
+LOGS: JobContext.cpp 3702 / 3714 / 3694 identical
+```
+
+**Limitation:** the successful uniform-equip transaction is not reproduced;
+only the invalid and DB-failure paths are oracle-matched.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

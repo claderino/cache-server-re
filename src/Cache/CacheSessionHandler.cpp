@@ -85,6 +85,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[107] = &HandleGameTakeRankingRewardForGuildExact;
     g_gameHandlers[161] = &HandleGameMakeGuildCraftExact;
     g_gameHandlers[188] = &HandleGameRegisterGuildUniformExact;
+    g_gameHandlers[191] = &HandleGamePutOnGuildUniformExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1911,6 +1912,42 @@ bool HandleGameRegisterGuildUniformExact(blood::Session* s, blood::Packet* packe
             L"job context", L"RegisterGuildUniformJob::ReplyFailure",
             tid, guildId, uniformId, (int)quota, ret);
     LogLine(1, kGameFile, 0x104c, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGamePutOnGuildUniformExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, uniformId = 0;
+    blood::u32 duration = 0;
+    const wchar_t* fn = L"HandleCacheGame_PutOnGuildUniformReq";
+    LogLine(1, kGameFile, 0x1052, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqi", &cmd, &tid, &guildId, &uniformId, &duration)) {
+        LogLine(0, L"JobContext.cpp", 0xe64,
+                L"[%s], %s; failed to decompose put on guild uniform packet",
+                L"job context", L"PutOnGuildUniformJob::Initialize");
+        LogLine(1, kGameFile, 0x1060, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = 0;
+    if (guildId < 1 || uniformId < 1) {
+        LogLine(0, L"JobContext.cpp", 0xe76,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d",
+                L"job context", L"PutOnGuildUniformJob::verifyParameter",
+                tid, guildId, uniformId, (int)duration);
+        ret = 0x8d;
+    } else {
+        LogLine(0, L"JobContext.cpp", 0xe82,
+                L"[%s], %s; failed to put on guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d",
+                L"job context", L"PutOnGuildUniformJob::handleJob", 1,
+                tid, guildId, uniformId, (int)duration);
+        ret = 3;
+    }
+    SendFmt(s, "hqqqE", 0xc1, tid, guildId, uniformId, ret);
+    LogLine(3, L"JobContext.cpp", 0xe6e,
+            L"[%s], %s; sent put on guild uniform failure ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d, failReason:%d",
+            L"job context", L"PutOnGuildUniformJob::ReplyFailure",
+            tid, guildId, uniformId, (int)duration, ret);
+    LogLine(1, kGameFile, 0x1060, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
