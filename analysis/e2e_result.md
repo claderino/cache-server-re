@@ -653,6 +653,20 @@ LOGS: JobContext.cpp 3052 (verify) / 3064 (handleJob) identical
 **Limitation:** the successful craft-completion transaction is not reproduced;
 only the invalid and DB-failure paths are oracle-matched.
 
+## RegisterGuildUniform (cmd 188) — new port
+
+Format `hqqqh`. Added `RegisterGuildUniformJob::verifyParameter` (reason
+`0x8b`) and the DB-failure path (reason `3`). Reply `hqqqE` cmd `0xbe`.
+
+```
+invalid orig/ours = 1e00be000200000000000000000000000000000000000000000000008b00
+db-fail  orig/ours = 1e00be000200000000000000060000000000000001000000000000000300
+LOGS: JobContext.cpp 3611 / 3623 / 3603 identical
+```
+
+**Limitation:** the successful registration transaction is not reproduced; only
+the invalid and DB-failure paths are oracle-matched.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
