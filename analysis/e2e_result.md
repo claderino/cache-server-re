@@ -404,6 +404,21 @@ DB (guild 990124): IDENTICAL across all 3 tables (excluding server timestamps)
 LOGS: identical 2981/3004/3017/3019 lines
 ```
 
+## DeleteGuild / JoinGuild verification paths (cmd 116 / 119)
+
+The existing handlers called their stored procedures even for structurally invalid
+requests; the original's `DeleteGuildJob::verifyParameter` /
+`JoinGuildJob::verifyParameter` reject them first. Added verification returning
+reason `0x65` (101) / `0x66` (102) with the matching `JobContext.cpp` log lines:
+
+```
+DEL-invalid orig = 1e00760002000000000000000000000000000000a1000000000000006500
+DEL-invalid ours = 1e00760002000000000000000000000000000000a1000000000000006500
+JOIN-invalid orig = 200079000200000000000000ac1b0f0000000000a10000000000000000016600
+JOIN-invalid ours = 200079000200000000000000ac1b0f0000000000a10000000000000000016600
+LOGS: 1673/1716 verifyParameter + 3060/3105 failure ack (identical)
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
