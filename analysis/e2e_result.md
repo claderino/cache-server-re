@@ -913,6 +913,21 @@ orig/ours = 230063001b000000010203000400000000000000000100bb1b0f00000000002a0000
 LOGS: JobContext.cpp 4383 identical; empty-list path still oracle-matched
 ```
 
+## DeliverPost (cmd 55) single-fragment path — now ported
+
+Recovered the fragment wire layout `[u16 size][u16 cmd][u32 flag][data]` where
+a single complete fragment has `flag == dataLength`. A fragment with a 2-byte
+zero inner payload is accepted, decomposes with default post fields, fails
+validation, and returns cmd `0x39` reason `0x2c`.
+
+```
+orig/ours = 0e00390000000000000000002c00
+LOGS: CachePacketHandler.cpp 1671 / 1682 / 1859 / 1866 identical
+```
+
+**Limitation:** multi-fragment reassembly and valid post-delivery transactions
+are not reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

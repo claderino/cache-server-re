@@ -2140,11 +2140,35 @@ bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session* s, blood::P
 bool HandleGameDeliverPostExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_DeliverPostReq";
     LogLine(1, kGameFile, 0x645, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    // The original concatenates fragmented packets first; a non-fragment packet
-    // fails that step, logs the error below and sends no reply at all.
+    // Fragment wire layout: [u16 size][u16 cmd][u32 flag][data]; a single
+    // complete fragment carries flag == data length (> 0).
+    bool validFragment = false;
+    if (packet && packet->current && packet->current->size >= 10) {
+        const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
+        unsigned int flag = 0;
+        memcpy(&flag, raw + 2, 4);
+        int dataLen = (int)packet->current->size - 8;
+        if ((int)flag == dataLen && dataLen > 0) validFragment = true;
+    }
+    if (validFragment) {
+        LogLine(1, kGameFile, 0x687,
+                L"[%s], %s; decomposed post data packet, gameTid:0x0, postKind:1, postId:0x0, invoiceId:0x0, serviceId:0x0, postType:0, deliveryReason:0, postHint:0, senderServiceType:3, senderWid:0, senderPcId:0x0, senderAccountId:00000000-0000-0000-0000-000000000000, senderWorldName:, senderName:, recipientPcId:0x0, recipientName:, postStatus:0",
+                L"cache packet handler", fn);
+        LogLine(0, kGameFile, 0x692,
+                L"[%s], %s; invalid post data, gameTid:0x0, postKind:1, postId:0x0, invoiceId:0x0, serviceId:0x0, postType:0, deliveryReason:0, postHint:0, senderServiceType:3, senderWid:0, senderPcId:0x0, senderAccountId:00000000-0000-0000-0000-000000000000, senderWorldName:, senderName:, recipientPcId:0x0, recipientName:, postStatus:0",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqE", 0x39, 0ULL, 0x2c);
+        LogLine(3, kGameFile, 0x743,
+                L"[%s], %s; sent post delivery failure ack, gameTid:0x0, failReason:44",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x74a, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    // Non-fragment packets fail FragmentPacketConcatenater::Add in the original:
+    // it logs the error below and sends no reply at all.
     LogLine(0, kGameFile, 0x651, L"[%s], %s; invalid packet from peer.", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0x654, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s; (void)packet;
+    (void)s;
     return true;
 }
 
