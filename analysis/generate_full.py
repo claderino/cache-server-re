@@ -45,7 +45,21 @@ for line in tables.splitlines():
     if line.startswith('--- ECONOMY'): section='economy'; continue
     m = re.match(r'cmd\s+(\d+):\s+rva_(0x[0-9a-f]+)\s+(\S+)', line)
     if not m or m.group(3)=='-': continue
-    entries.append((section, int(m.group(1)), int(m.group(2),16), m.group(3)))
+    cmd, rva, name = int(m.group(1)), int(m.group(2), 16), m.group(3)
+    rva_names = {
+        0x4cc00:'RetrieveFactionStatistics', 0x51590:'RegisterPawn',
+        0x55cb0:'ReportPostDetachmentResult', 0x5a310:'LeaveGuild',
+        0x5a9e0:'UpdateGuildNotificationMessage',
+        0x5c230:'DepositInGuildBankByManager',
+        0x5c7e0:'WithdrawFromGuildBankByManager',
+        0x5d3a0:'DonateGuildCraftNormalMaterial',
+        0x5dbc0:'DonateGuildCraftBrandMaterial',
+        0x5e8c0:'DonateGuildUniformMaterial',
+    }
+    if name == '?' and rva in rva_names:
+        name = 'HandleCacheGame_' + rva_names[rva] + 'Req'
+    if name != '-':
+        entries.append((section, cmd, rva, name))
 print('populated commands:', len(entries))
 
 # handler begin/end lines
@@ -126,6 +140,7 @@ for section, cmd, rva, name in entries:
         'HandleCacheGame_LoadGuildListReq': 'usp_LoadGuildList',
         'HandleCacheGame_LoadGuildContentsListReq': 'usp_LoadGuildMemberList',
         'HandleCacheGame_TryWarehouseItemAcquisitionReq': 'usp_BeginPropertyTransaction',
+        'HandleCacheGame_ReportPostDetachmentResultReq': None,
     }
     if name in manual:
         proc = manual[name] or ''

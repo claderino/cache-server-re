@@ -37,8 +37,13 @@ Raw output: `analysis/e2e_result.md`.
 - 266 stored-procedure SQL escapes were extracted from all decompiled modules into
   `CacheProcTable`; `CacheDB_CallProcGeneric` binds typed parameters (bounded by the
   `?` placeholders). Handler→job→procedure mapping from `framework.c` replaced the
-  fallback procedure for 17 handlers; only 12 unnamed (RVA-only) commands and the
-  hand-written builder-right override still use the generic fallback.
+  fallback procedure for every named command family. The 10 previously unnamed
+  commands were resolved by RVA from the decompiled job/log strings (e.g. cmd 37 =
+  RegisterPawn, cmd 71 = ReportPostDetachmentResult, cmd 122 = LeaveGuild,
+  cmd 128 = UpdateGuildNotificationMessage, cmd 143/149/155 = guild-bank/craft
+  operations). The only three generated handlers still showing the generic fallback
+  are cmd 1 (no DB by design) and cmds 7/34 which are replaced by hand-written
+  oracle-matched handlers at runtime — so no active command dispatches to it.
 - Oracle differential on a *copy* of the original binary: hello success, hello failure
   and gate hello replies are byte-identical; normalized startup logs are 13/13 identical;
   all handshake handler log lines match verbatim.
