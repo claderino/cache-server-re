@@ -84,6 +84,19 @@ PASS cancel_pawn orig=1400290002000000000000000000000000000000/state=2
 The test pawn row (`pcId=999998`, `serviceId=777776`) transitions from `PawnState=1`
 to `2` on both daemons through `usp_CancelPawn`; the row is deleted afterwards.
 
+## RestorePawn differential (C...; repeat block)
+
+Runner: `tests/e2e/restore_pawn_diff.ps1`; output `analysis/restore_pawn_diff.txt`.
+Wire layout decoded from `handler.c`: `[cmd][gameTid q][ownerPcId q][count u16]`
+then per element `[serviceType u8][serviceId q][reason u8]`.
+
+```
+PASS restore_pawn orig=0c0032000200000000000000/state=2
+                ours=0c0032000200000000000000/state=2
+```
+
+Real `usp_RestorePawn` side effect verified: pawn `PawnState 1 → 2` on both daemons.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

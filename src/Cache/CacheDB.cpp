@@ -310,6 +310,40 @@ int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, in
     return ret;
 }
 
+int CacheDB_RestorePawn(long long ownerPcId, unsigned char serviceType,
+                        long long serviceId, unsigned char reason) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[5] = {0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_RestorePawn(?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(ownerPcId), 0, &ownerPcId, sizeof(ownerPcId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(serviceType), 0, &serviceType, sizeof(serviceType), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(serviceId), 0, &serviceId, sizeof(serviceId), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(reason), 0, &reason, sizeof(reason), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_CancelPawn(long long pawnId, long long ownerPcId,
                        unsigned char serviceType, long long serviceId) {
     DbTransaction* tx = GetTransaction(1);

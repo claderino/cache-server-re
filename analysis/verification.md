@@ -14,6 +14,7 @@
 | DB-backed command diff | `tests/e2e/db_diff.ps1` (34/52/59) | 5/5 replies byte-identical |
 | Pawn-money family diff | `tests/e2e/pawn_diff.ps1` (43/46) | 4/4 replies + DB state identical |
 | CancelPawn diff | `tests/e2e/cancel_pawn_diff.ps1` (40) | reply + DB state identical |
+| RestorePawn diff | `tests/e2e/restore_pawn_diff.ps1` (49) | reply + DB state identical |
 
 ## E2E checks
 
