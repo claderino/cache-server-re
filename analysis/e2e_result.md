@@ -230,6 +230,16 @@ orig = 1e0076000200000000000000e70300000000000056000000000000000300
 ours = 1e0076000200000000000000e70300000000000056000000000000000300
 ```
 
+## JoinGuild (cmd 119) differential
+
+Format `hqqqcQ` = `[gameTid q][guildId q][pcId q][grade u8][joinType u8]`;
+success `0x78`, failure `0x79`. With a non-existent guild both daemons reply identically:
+
+```
+orig = 200079000200000000000000e703000000000000c80000000000000001010300
+ours = 200079000200000000000000e703000000000000c80000000000000001010300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

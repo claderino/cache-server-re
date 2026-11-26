@@ -73,6 +73,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[134] = &HandleGameUpdateGuildGradeAuthorityExact;
     g_gameHandlers[137] = &HandleGameUpdateGuildMemberGradeExact;
     g_gameHandlers[116] = &HandleGameDeleteGuildExact;
+    g_gameHandlers[119] = &HandleGameJoinGuildExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -804,6 +805,37 @@ bool HandleGameDeleteGuildExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, 3, tid, guildId, pcId);
         LogLine(1, kGameFile, 0xbf6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
+    return true;
+}
+
+bool HandleGameJoinGuildExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, pcId = 0;
+    unsigned char grade = 0, joinType = 0;
+    const wchar_t* fn = L"HandleCacheGame_JoinGuildReq";
+    LogLine(1, kGameFile, 0xbfc, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqcQ", &cmd, &tid, &guildId, &pcId, &grade, &joinType)) {
+        LogLine(0, kGameFile, 0xc09, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqqcQE", 0x79, tid, guildId, pcId, grade, joinType, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xc0d,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d",
+            L"cache packet handler", fn, tid, guildId, pcId, (int)grade, (int)joinType);
+    int ret = CacheDB_JoinGuild((long long)guildId, (long long)pcId, grade);
+    if (ret == 0) {
+        SendFmt(s, "hqqqcQ", 0x78, tid, guildId, pcId, grade, joinType);
+        LogLine(3, kGameFile, 0xc15,
+                L"[%s], %s; sent join guild success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d",
+                L"cache packet handler", fn, tid, guildId, pcId, (int)grade, (int)joinType);
+    } else {
+        SendFmt(s, "hqqqcQE", 0x79, tid, guildId, pcId, grade, joinType, 3);
+        LogLine(3, kGameFile, 0xc1d,
+                L"[%s], %s; sent join guild failure ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d, failReason:%d",
+                L"cache packet handler", fn, tid, guildId, pcId, (int)grade, (int)joinType, 3);
+    }
+    LogLine(1, kGameFile, 0xc23, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
