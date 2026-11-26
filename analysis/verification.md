@@ -30,6 +30,7 @@
 | JoinGuild diff | direct oracle probe (119) | byte-identical failure frame |
 | ArchivePost diff | direct oracle probe (83) | byte-identical failure frame |
 | ChangePostType diff | direct oracle probe (86) | byte-identical failure frame |
+| DetachPostAttachment diff | direct oracle probe (68) | byte-identical failure frame |
 
 ## E2E checks
 

@@ -76,6 +76,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[119] = &HandleGameJoinGuildExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
+    g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -875,6 +876,24 @@ bool HandleGameChangePostTypeExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
             L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
     SendFmt(s, "hqQqqE", 0x58, tid, postKind, pcId, postId, 0x4f);
+    return true;
+}
+
+bool HandleGameDetachPostAttachmentExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0, postId = 0, itemId = 0;
+    unsigned char postKind = 0;
+    const wchar_t* fn = L"HandleCacheGame_DetachPostAttachmentReq";
+    if (!blood::Packet_Decompose(packet, "hqQqqq", &cmd, &tid, &postKind, &pcId, &postId, &itemId)) {
+        LogLine(0, kGameFile, 0x80a, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 2);
+        return true;
+    }
+    LogLine(0, kGameFile, 0x80e,
+            L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
+            L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
+    SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 0x3f);
     return true;
 }
 
