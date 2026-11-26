@@ -147,6 +147,17 @@ orig = 2600ac00 0200... a500... 0600... 0100... 0300
 ours = 2600ac00 0200... a500... 0600... 0100... 0300
 ```
 
+## FinishGuildCraft (cmd 164) differential
+
+Runner: `tests/e2e/finish_craft_diff.ps1`; output `analysis/finish_craft_diff.txt`.
+Format `hqqq` = `[gameTid q][craftId q][guildId q]`. Both daemons reply identically
+and drive `dbo.GuildCraft.CraftState` from 3 to 4 through `usp_FinishGuildCraft`:
+
+```
+PASS finish_craft orig=1400a50002000000000000000100000000000000/state=4
+                ours=1400a50002000000000000000100000000000000/state=4
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

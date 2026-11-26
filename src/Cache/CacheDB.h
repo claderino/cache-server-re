@@ -49,6 +49,7 @@ int CacheDB_AssentGuildCraft(long long pcId, long long craftId, const wchar_t* n
 bool CacheDB_GuildExists(long long guildId);
 int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guildId,
                               unsigned char craftScale, unsigned char contractType);
+int CacheDB_FinishGuildCraft(long long craftId, long long guildId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

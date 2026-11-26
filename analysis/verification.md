@@ -19,6 +19,7 @@
 | Guild-bank deposit diff | `tests/e2e/guild_deposit_diff.ps1` (143) | reply + `GuildBank.ItemAmount` identical |
 | AssentGuildCraft diff | direct oracle probe (152) | byte-identical failure frame |
 | AbandonGuildCraft diff | direct oracle probe (170) | byte-identical failure frame |
+| FinishGuildCraft diff | `tests/e2e/finish_craft_diff.ps1` (164) | reply + `GuildCraft.CraftState` identical |
 
 ## E2E checks
 
