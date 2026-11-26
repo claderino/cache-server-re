@@ -85,6 +85,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[25] = &HandleGameLoadCharacterExact;
     g_gameHandlers[31] = &HandleGameRetrieveCharacterInfoExact;
     g_gameHandlers[4] = &HandleGameInitializeSeasonScheduleExact;
+    g_gameHandlers[113] = &HandleGameCreateGuildExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1211,6 +1212,67 @@ bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* p
             L"[%s], %s; sent initialize season contents schedule success ack",
             L"job context", L"InitializeSeasonContentsScheduleJob::ReplySuccess");
     LogLine(1, kGameFile, 0x9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+#define L_SUFFIX L", gameTid:0x%I64X, guildId:0x%I64X, guildType:%d, faction:%d, guildName:%s, guildLeaderPcId:0x%I64X, guildLeaderName:%s, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d"
+bool HandleGameCreateGuildExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, pcId = 0;
+    unsigned char type = 0, faction = 0;
+    wchar_t name[64], master[64];
+    memset(name, 0, sizeof(name)); memset(master, 0, sizeof(master));
+    unsigned int a1 = 0, a2 = 0, a3 = 0, a4 = 0;
+    const wchar_t* fn = L"HandleCacheGame_CreateGuildReq";
+    LogLine(1, kGameFile, 0xba5, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqccsqsiiii", &cmd, &tid, &guildId,
+                                 &type, &faction, name, 64, &pcId, master, 64,
+                                 &a1, &a2, &a3, &a4)) {
+        LogLine(0, kGameFile, 0xbb8, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqccsqsE", 0x73, tid, guildId, type, faction, name, pcId, master, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xbbc,
+            L"[%s], %s; decomposed packet" L_SUFFIX,
+            L"cache packet handler", fn, tid, guildId, (int)type, (int)faction,
+            name, pcId, master, a1, a2, a3, a4);
+
+    int ret = 0;
+    bool valid = guildId > 0 && type > 0 && faction > 0 && name[0] != 0 &&
+                 pcId > 0 && master[0] != 0;
+    if (!valid) {
+        LogLine(0, L"JobContext.cpp", 0x662,
+                L"[%s], %s; invalid parameter" L_SUFFIX,
+                L"job context", L"CreateGuildJob::verifyParameter", tid, guildId,
+                (int)type, (int)faction, name, pcId, master, a1, a2, a3, a4);
+        ret = 100;
+    } else {
+        ret = CacheDB_CreateGuild((long long)guildId, type, faction, name,
+                                  (long long)pcId, a1, a2, a3, a4);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x66e,
+                    L"[%s], %s; failed to create guild, dbRetValue:%d" L_SUFFIX,
+                    L"job context", L"CreateGuildJob::handleJob", ret, tid, guildId,
+                    (int)type, (int)faction, name, pcId, master, a1, a2, a3, a4);
+            ret = 3;
+        }
+    }
+    if (ret == 0) {
+        SendFmt(s, "hqqccsqs", 0x72, tid, guildId, type, faction, name, pcId, master);
+        LogLine(3, kGameFile, 0xbc9,
+                L"[%s], %s; sent create guild success ack" L_SUFFIX,
+                L"cache packet handler", fn, tid, guildId, (int)type, (int)faction,
+                name, pcId, master, a1, a2, a3, a4);
+        LogLine(1, kGameFile, 0xbcb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hqqccsqsE", 0x73, tid, guildId, type, faction, name, pcId, master, ret);
+        LogLine(3, kGameFile, 0xbd0,
+                L"[%s], %s; sent create guild failure ack, failReason:%d" L_SUFFIX,
+                L"cache packet handler", fn, ret, tid, guildId, (int)type, (int)faction,
+                name, pcId, master, a1, a2, a3, a4);
+        LogLine(1, kGameFile, 0xbd2, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
     return true;
 }
 

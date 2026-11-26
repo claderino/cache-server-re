@@ -746,6 +746,57 @@ int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guild
     return ret;
 }
 
+int CacheDB_CreateGuild(long long guildId, unsigned char type, unsigned char faction,
+                        const wchar_t* name, long long pcId,
+                        unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLWCHAR wname[64];
+    size_t n = wcslen(name); if (n > 63) n = 63;
+    for (size_t i = 0; i < n; ++i) wname[i] = (SQLWCHAR)name[i];
+    wname[n] = 0;
+    SQLLEN ind[10] = {0,0,0,0,0,0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_CreateGuild(?,?,?,?,?,?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(type), 0, &type, sizeof(type), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(faction), 0, &faction, sizeof(faction), &ind[3]);
+        if (!RcOk(rc)) break;
+        ind[4] = SQL_NTS;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_WCHAR, SQL_WVARCHAR,
+                              (SQLULEN)(n + 1), 0, wname, (SQLLEN)((n + 1) * sizeof(SQLWCHAR)), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 6, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[5]);
+        if (!RcOk(rc)) break;
+        unsigned int auth[4] = {a1,a2,a3,a4};
+        for (int i = 0; i < 4; ++i) {
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(7 + i), SQL_PARAM_INPUT,
+                                  SQL_C_SLONG, SQL_INTEGER, sizeof(auth[i]), 0,
+                                  &auth[i], sizeof(auth[i]), &ind[6 + i]);
+            if (!RcOk(rc)) break;
+        }
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

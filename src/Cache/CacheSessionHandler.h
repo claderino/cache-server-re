@@ -58,6 +58,7 @@ bool HandleGameUnloadCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameRetrieveCharacterInfoExact(blood::Session*, blood::Packet*);
 bool HandleGameInitializeSeasonScheduleExact(blood::Session*, blood::Packet*);
+bool HandleGameCreateGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostItemForInsertExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostItemForUpdateExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);

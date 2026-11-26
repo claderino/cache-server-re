@@ -43,6 +43,7 @@
 | RetrieveCharacterInfo diff | direct oracle probe (31) | byte-identical DB-derived reply |
 | InitializeSeasonSchedule diff | direct oracle probe (4) | same no-reply + identical logs |
 | GateHello failure diff | direct oracle probe (gate cmd 1) | byte-identical frame + logs |
+| CreateGuild diff | direct oracle probe (113) | byte-identical reply + logs + DB state |
 
 ## E2E checks
 

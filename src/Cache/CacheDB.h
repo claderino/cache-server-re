@@ -47,6 +47,9 @@ int CacheDB_DepositGuildBank(long long guildId, unsigned char transactionType,
 int CacheDB_AssentGuildCraft(long long pcId, long long craftId, const wchar_t* name,
                              short unionType, short countLimit);
 bool CacheDB_GuildExists(long long guildId);
+int CacheDB_CreateGuild(long long guildId, unsigned char type, unsigned char faction,
+                        const wchar_t* name, long long pcId,
+                        unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4);
 int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guildId,
                               unsigned char craftScale, unsigned char contractType);
 int CacheDB_FinishGuildCraft(long long craftId, long long guildId);
