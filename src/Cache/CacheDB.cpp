@@ -1202,6 +1202,39 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
     return ret;
 }
 
+int CacheDB_LoadGuildRankingRewards(short type, short schedule, short ranking,
+                                    long long startGuild, std::vector<RankingRewardRow>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[5] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT TOP 1000 GuildID,RewardDataID FROM dbo.SeasonContentsGuildRankingReward "
+                      "WHERE SeasonContentsType=? AND SeasonContentsScheduleNumber=? "
+                      "AND RankingResultScheduleNumber=? AND GuildID>=? ORDER BY GuildID", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT, sizeof(type), 0, &type, sizeof(type), &ind[0]);
+        SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT, sizeof(schedule), 0, &schedule, sizeof(schedule), &ind[1]);
+        SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT, sizeof(ranking), 0, &ranking, sizeof(ranking), &ind[2]);
+        SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT, sizeof(startGuild), 0, &startGuild, sizeof(startGuild), &ind[3]);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        long long gid = 0; int dataId = 0; SQLLEN aInd = 0, bInd = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &gid, sizeof(gid), &aInd);
+        SQLBindCol(tx->stmt, 2, SQL_C_SLONG, &dataId, sizeof(dataId), &bInd);
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            RankingRewardRow row; row.guildId = gid; row.rewardDataId = dataId;
+            out.push_back(row);
+        }
+        tx->colsBound = true;
+        ret = 0;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

@@ -64,6 +64,7 @@
 | PutOnGuildUniform success | seeded registered uniform | reply + DB state match (epoch differs by run time) |
 | RegisterGuildUniformWithDeletion success | seeded two uniforms | reply + DB state + logs match |
 | TakeRankingRewardForGuild success | seeded guild, identity reset | byte-identical reply + DB state + logs |
+| SeasonGuildRankingRewardList populated | seeded reward row | byte-identical list reply + logs |
 | RegisterGuildUniform port | direct oracle probe (188) | byte-identical reply + logs |
 | PutOnGuildUniform port | direct oracle probe (191) | byte-identical reply + logs |
 | RegisterGuildUniformWithDeletion port | direct oracle probe (194) | byte-identical reply + logs |

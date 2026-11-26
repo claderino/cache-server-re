@@ -902,6 +902,17 @@ LOGS: JobContext.cpp 5892 (success), 5922/5965 (failure) identical
 **Note:** the earlier "counted-field" conclusion was wrong — the format string
 works with ordinary `Packet_Decompose`; the bad probe had an extra `u64`.
 
+## LoadSeasonContentsGuildRankingRewardList (cmd 98) populated list — now ported
+
+Seeded a `SeasonContentsGuildRankingReward` row and exercised the populated
+list. Added `CacheDB_LoadGuildRankingRewards` querying the reward table by
+type/schedule/ranking/startGuild, with entries `(q guildId, i rewardDataId)`.
+
+```
+orig/ours = 230063001b000000010203000400000000000000000100bb1b0f00000000002a000000
+LOGS: JobContext.cpp 4383 identical; empty-list path still oracle-matched
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

@@ -67,6 +67,9 @@ int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message);
 int CacheDB_UpdateGuildFlagBearer(long long guildId, long long oldPcid, long long newPcid,
                                   unsigned int duration, DbTimestamp* limitTime);
+struct RankingRewardRow { long long guildId; int rewardDataId; };
+int CacheDB_LoadGuildRankingRewards(short type, short schedule, short ranking,
+                                    long long startGuild, std::vector<RankingRewardRow>& out);
 struct RewardItem {
     int itemDataId;
     short itemLevel;

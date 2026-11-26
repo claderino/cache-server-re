@@ -1797,7 +1797,33 @@ bool HandleGameLoadSeasonGuildRankingRewardListExact(blood::Session* s, blood::P
                 L"job context", L"LoadSeasonContentsGuildRankingRewardListJob::ReplyFailure",
                 (int)type, (int)schedule, (int)ranking, 1000, startGuild, ret);
     } else {
-        SendFmt(s, "hichhqC", 99, 15, type, schedule, ranking, 0ULL, 0);
+        std::vector<RankingRewardRow> rows;
+        CacheDB_LoadGuildRankingRewards((short)type, (short)schedule,
+                                        (short)ranking, startGuild, rows);
+        std::vector<unsigned char> body;
+        body.push_back(type);
+        AppendU16(body, schedule);
+        AppendU16(body, ranking);
+        AppendU64(body, 0ULL);
+        AppendU16(body, (unsigned short)rows.size());
+        for (size_t i = 0; i < rows.size(); ++i) {
+            AppendU64(body, (unsigned long long)rows[i].guildId);
+            AppendU32(body, (unsigned int)rows[i].rewardDataId);
+        }
+        std::vector<unsigned char> wire;
+        AppendU16(wire, (unsigned short)(body.size() + 4));
+        AppendU16(wire, 99);
+        AppendU32(wire, (unsigned int)body.size());
+        wire.insert(wire.end(), body.begin(), body.end());
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = (blood::u16)wire.size();
+            memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
         LogLine(3, L"JobContext.cpp", 0x111f,
                 L"[%s], %s; sent load season contents guild ranking reward list success ack, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, searchCount:%d, startGuildId:0x%I64x, nextStartGuildId:0x%I64x",
                 L"job context", L"LoadSeasonContentsGuildRankingRewardListJob::ReplySuccess",
