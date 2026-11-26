@@ -18,6 +18,7 @@ analysis/db/*.bak
 analysis/db/*.mdf
 analysis/db/*.ldf
 run/log/
+analysis/orig_test/log/
 run/stdout.txt
 run/stderr.txt
 
