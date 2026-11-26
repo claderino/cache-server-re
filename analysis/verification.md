@@ -75,6 +75,7 @@
 | GateHello success reply | direct oracle probe (gate cmd 1) | byte-identical 4-byte frame |
 | E2E runner | capture_oracle_frames.py | 4 checks now byte-exact, 6/6 PASS |
 | Oracle batch | oracle_batch.py | 27 deterministic handlers, 27/27 byte-exact |
+| Empty-payload sweep | command_sweep.py | all 62 named commands agree |
 
 ## E2E checks
 

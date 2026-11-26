@@ -862,6 +862,19 @@ ORACLE BATCH: 27/27 PASS   (fresh reconstruction daemon on 20301)
 Note: the test daemon's gamed listener stops accepting after a batch run, so each
 batch/e2e invocation should start a fresh daemon (same as the original's behaviour).
 
+## Global empty-payload sweep
+
+`tests/e2e/command_sweep.py` compares the original and reconstruction on all 62
+named game commands using an empty payload (which exercises each handler's
+decompose-failure / no-reply path). A fresh daemon is started per probe because
+the original closes its listener after one connection.
+
+```
+SWEEP: 62/62 same, 0 differ
+```
+
+All 62 named game commands agree byte-for-byte on degenerate input.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
