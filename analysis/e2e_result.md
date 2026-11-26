@@ -499,6 +499,28 @@ detach   orig/ours = 27004600020000000000000002000000000000000000000000000000000
 DBDIFF regression: 5/5 PASS
 ```
 
+## Additional post validation + crash fix (cmd 74 / 77 / 83)
+
+Oracle probing found wrong validation reasons plus a daemon crash: the `b`
+format token needs two varargs (buffer + capacity) but the handlers passed one,
+so malformed packets crashed the reconstruction. Fixed with a 64-byte blob and
+capacity, and recovered the exact reason/log constants from `handler.c`:
+
+```
+command                        orig  before    after   log
+ArchivePost        (83)        0x57  0x58      0x57    2663
+DetachPostItemInsert (74)      0x44  crash     0x44    2294
+DetachPostItemInsert no-pc(74) 0x45  0x38      0x45    2301
+DetachPostItemUpdate (77)      0x49  crash     0x49    2412
+```
+
+```
+archive orig/ours = 1f005500020000000000000002000000000000000000000000000000005700
+det74   orig/ours = 16004c00020000000000000000000000000000004400
+det77   orig/ours = 16004f00020000000000000000000000000000004900
+E2E regression: 8/8 PASS
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

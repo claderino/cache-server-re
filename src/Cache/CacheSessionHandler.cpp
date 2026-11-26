@@ -996,6 +996,13 @@ bool HandleGameArchivePostExact(blood::Session* s, blood::Packet* packet) {
         SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 2);
         return true;
     }
+    if (postKind > 1 || pcId < 1 || postId < 1) {
+        LogLine(0, kGameFile, 0xa67,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+        SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 0x57);
+        return true;
+    }
     // No PcCache is loaded in this instance: reproduce the original's no-such-pc path.
     LogLine(0, kGameFile, 0xa62,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
@@ -1152,39 +1159,56 @@ bool HandleGameRetrievePostExact(blood::Session* s, blood::Packet* packet) {
 bool HandleGameDetachPostItemForInsertExact(blood::Session* s, blood::Packet* packet) {
     blood::u16 cmd = 0;
     blood::u64 tid = 0, pcId = 0, postId = 0, attachmentId = 0;
-    unsigned char postKind = 0, type = 0, b = 0;
+    unsigned char postKind = 0, type = 0;
+    unsigned char blob[64]; short blobCap = 64;
     const wchar_t* fn = L"HandleCacheGame_DetachPostItemForInsertReq";
     if (!blood::Packet_Decompose(packet, "hqqQqqcb", &cmd, &tid, &pcId, &postKind,
-                                 &postId, &attachmentId, &type, &b)) {
+                                 &postId, &attachmentId, &type, blob, &blobCap)) {
         LogLine(0, kGameFile, 0x8eb, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         SendFmt(s, "hqqE", 0x4c, tid, pcId, 2);
         return true;
     }
-    LogLine(0, kGameFile, 0x8f3,
+    if (pcId < 1 || postKind > 1 || postId < 1 || attachmentId < 1) {
+        LogLine(0, kGameFile, 0x8f6,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d",
+                L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, (int)type);
+        SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x44);
+        return true;
+    }
+    LogLine(0, kGameFile, 0x8f5,
             L"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X",
             L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId);
-    SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x38);
+    SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x45);
     return true;
 }
 
 bool HandleGameDetachPostItemForUpdateExact(blood::Session* s, blood::Packet* packet) {
     blood::u16 cmd = 0, fieldCount = 0;
     blood::u64 tid = 0, pcId = 0, postId = 0, attachmentId = 0, targetKey = 0;
-    unsigned char postKind = 0, type = 0, b = 0;
+    unsigned char postKind = 0, type = 0;
+    unsigned char blob[64]; short blobCap = 64;
     const wchar_t* fn = L"HandleCacheGame_DetachPostItemForUpdateReq";
     if (!blood::Packet_Decompose(packet, "hqqQqqcqhb", &cmd, &tid, &pcId, &postKind,
                                  &postId, &attachmentId, &type, &targetKey,
-                                 &fieldCount, &b)) {
+                                 &fieldCount, blob, &blobCap)) {
         LogLine(0, kGameFile, 0x95f, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         SendFmt(s, "hqqE", 0x4f, tid, pcId, 2);
         return true;
     }
-    LogLine(0, kGameFile, 0x967,
+    if (pcId < 1 || postKind > 1 || postId < 1 || attachmentId < 1) {
+        LogLine(0, kGameFile, 0x96c,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d, updateTargetKey:0x%I64X, fieldCount:%d",
+                L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId,
+                (int)type, targetKey, (int)fieldCount);
+        SendFmt(s, "hqqE", 0x4f, tid, pcId, 0x49);
+        return true;
+    }
+    LogLine(0, kGameFile, 0x96b,
             L"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X",
             L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId);
-    SendFmt(s, "hqqE", 0x4f, tid, pcId, 0x38);
+    SendFmt(s, "hqqE", 0x4f, tid, pcId, 0x4a);
     return true;
 }
 
