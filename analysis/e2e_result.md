@@ -348,6 +348,16 @@ orig = 16001e0002000000000000003f420f00000000001b00
 ours = 16001e0002000000000000003f420f00000000001b00
 ```
 
+## LoadCharacter (cmd 25) differential
+
+Format `hqq`; with a character absent from `dbo.CreatureProperty` both daemons
+reply with cmd `0x1b` and reason `0x18` (24), with matching log lines:
+
+```
+orig = 16001b0002000000000000003f420f00000000001800
+ours = 16001b0002000000000000003f420f00000000001800
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

@@ -82,6 +82,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[7] = &HandleGameRetrieveFactionStatisticsExact;
     g_gameHandlers[62] = &HandleGameRetrievePostBriefListExact;
     g_gameHandlers[28] = &HandleGameUnloadCharacterExact;
+    g_gameHandlers[25] = &HandleGameLoadCharacterExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1126,6 +1127,36 @@ bool HandleGameUnloadCharacterExact(blood::Session* s, blood::Packet* packet) {
     LogLine(3, kGameFile, 0x449, L"[%s], %s; sent unload character success ack, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
     LogLine(1, kGameFile, 0x44d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameLoadCharacterExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadCharacterReq";
+    LogLine(1, kGameFile, 0x373, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x382, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x1b, tid, pcId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x386, L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    if (!CacheDB_CharacterExists((long long)pcId)) {
+        LogLine(0, kGameFile, 0x397, L"[%s], %s; failed to load character, gameTid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, pcId);
+        SendFmt(s, "hqqE", 0x1b, tid, pcId, 0x18);
+        LogLine(3, kGameFile, 0x42f,
+                L"[%s], %s; sent load character failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, pcId, 0x18);
+    } else {
+        SendFmt(s, "hqq", 0x1a, tid, pcId);
+        LogLine(3, kGameFile, 0x41f,
+                L"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, pcId);
+    }
+    LogLine(1, kGameFile, 0x431, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
