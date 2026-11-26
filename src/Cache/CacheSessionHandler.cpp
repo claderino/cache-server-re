@@ -77,6 +77,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
+    g_gameHandlers[19] = &HandleGameDeleteCharacterExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -894,6 +895,35 @@ bool HandleGameDetachPostAttachmentExact(blood::Session* s, blood::Packet* packe
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
             L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
     SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 0x3f);
+    return true;
+}
+
+bool HandleGameDeleteCharacterExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_DeleteCharacterReq";
+    LogLine(1, kGameFile, 0x213, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x21e, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x15, tid, pcId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x222, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    int ret = CacheDB_DeleteCharacterSimple((long long)pcId);
+    if (ret == 0) {
+        SendFmt(s, "hqqocccscc", 0x14, tid, pcId, 0,0,0,0,0,0,0,0);
+        LogLine(3, kGameFile, 0x228,
+                L"[%s], %s; sent delete character success ack, tid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, pcId);
+    } else {
+        SendFmt(s, "hqqE", 0x15, tid, pcId, 3);
+        LogLine(3, kGameFile, 0x22d,
+                L"[%s], %s; sent delete character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, pcId, 3);
+    }
+    LogLine(1, kGameFile, 0x22a, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

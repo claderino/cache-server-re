@@ -268,6 +268,17 @@ orig = 2700460002000000000000000074000000000000001100000000000000070000000000000
 ours = 270046000200000000000000007400000000000000110000000000000007000000000000003f00
 ```
 
+## DeleteCharacter (cmd 19) differential
+
+Format `hqq` = `[tid q][pcId q]`; success `0x14`, failure `0x15`. With a
+non-existent character both daemons emit the identical failure frame after calling
+`usp_DeleteCharacter`:
+
+```
+orig = 1600150002000000000000003f420f00000000000300
+ours = 1600150002000000000000003f420f00000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

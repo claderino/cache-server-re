@@ -31,6 +31,7 @@
 | ArchivePost diff | direct oracle probe (83) | byte-identical failure frame |
 | ChangePostType diff | direct oracle probe (86) | byte-identical failure frame |
 | DetachPostAttachment diff | direct oracle probe (68) | byte-identical failure frame |
+| DeleteCharacter diff | direct oracle probe (19) | byte-identical failure frame |
 
 ## E2E checks
 
