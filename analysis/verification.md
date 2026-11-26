@@ -58,6 +58,7 @@
 | LoadGuildContentsList port | direct oracle probe (95) | byte-identical invalid + no-contents ack |
 | SeasonGuildRankingRewardList port | direct oracle probe (98) | byte-identical reply + logs |
 | TakeRankingRewardForGuild port | direct oracle probe (107) | byte-identical reply + logs |
+| MakeGuildCraft port | direct oracle probe (161) | byte-identical reply + logs |
 
 ## E2E checks
 

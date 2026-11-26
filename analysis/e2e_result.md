@@ -638,6 +638,21 @@ LOGS: JobContext.cpp 5922 / 5936 / 5965 identical
 with `usp_TryToTakeSeasonContentsRankingReward`) is not reproduced; only the
 invalid and DB-failure paths are oracle-matched.
 
+## MakeGuildCraft (cmd 161) — new port
+
+Format `hqsqqiihi`. Added `MakeGuildCraftJob::verifyParameter` (reason `0x7d`)
+and the DB-failure path (`dbRetValue:1`, reason `3`). Failure reply `hqsqE`
+cmd `0xa3` (tid, pcName, craftId, reason).
+
+```
+invalid orig/ours = 1800a3000200000000000000000000000000000000007d00
+db-fail  orig/ours = 2600a3000200000000000000070041006e0061006e0061006e00610001000000000000000300
+LOGS: JobContext.cpp 3052 (verify) / 3064 (handleJob) identical
+```
+
+**Limitation:** the successful craft-completion transaction is not reproduced;
+only the invalid and DB-failure paths are oracle-matched.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

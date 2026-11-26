@@ -83,6 +83,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[95] = &HandleGameLoadGuildContentsListExact;
     g_gameHandlers[98] = &HandleGameLoadSeasonGuildRankingRewardListExact;
     g_gameHandlers[107] = &HandleGameTakeRankingRewardForGuildExact;
+    g_gameHandlers[161] = &HandleGameMakeGuildCraftExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1837,6 +1838,43 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
             guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
             (int)count, rewardId, ret);
     LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameMakeGuildCraftExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, productLevel = 0;
+    blood::u64 tid = 0, craftId = 0, guildId = 0;
+    blood::u32 makeTime = 0, productDataId = 0, productAmount = 0;
+    wchar_t pcName[64];
+    memset(pcName, 0, sizeof(pcName));
+    const wchar_t* fn = L"HandleCacheGame_MakeGuildCraftReq";
+    LogLine(1, kGameFile, 0xf02, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqsqqiihi", &cmd, &tid, pcName, 64, &craftId,
+                                 &guildId, &makeTime, &productDataId, &productLevel,
+                                 &productAmount)) {
+        LogLine(0, kGameFile, 0xf0f, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0xf28, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = 0;
+    if (craftId == 0 || guildId == 0 || makeTime < 1 || productDataId == 0 ||
+        productLevel < 1 || productAmount < 1) {
+        LogLine(0, L"JobContext.cpp", 0xbec,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcName:%s, craftId:0x%I64X, guildId:0x%I64X, makeTimeInSeconds:%d, productDataId:%u, productLevel:%d, productAmount:%d",
+                L"job context", L"MakeGuildCraftJob::verifyParameter",
+                tid, pcName, craftId, guildId, (int)makeTime, productDataId,
+                (int)productLevel, (int)productAmount);
+        ret = 0x7d;
+    } else {
+        LogLine(0, L"JobContext.cpp", 0xbf8,
+                L"[%s], %s; failed to make guild craft, dbRetValue:%d, gameTid:0x%I64X, pcName:%s, craftId:0x%I64X, guildId:0x%I64X, makeTimeInSeconds:%d, productDataId:%u, productLevel:%d, productAmount:%d",
+                L"job context", L"MakeGuildCraftJob::handleJob", 1, tid, pcName, craftId,
+                guildId, (int)makeTime, productDataId, (int)productLevel, (int)productAmount);
+        ret = 3;
+    }
+    SendFmt(s, "hqsqE", 0xa3, tid, pcName, craftId, ret);
+    LogLine(1, kGameFile, 0xf28, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
