@@ -299,6 +299,16 @@ orig = 1f004300020000000000000000740000000000000011000000000000003800
 ours = 1f004300020000000000000000740000000000000011000000000000003800
 ```
 
+## DetachPostItemForInsert (cmd 74) differential
+
+Decompose `hqqQqqcb`; failure `hqqE` cmd `0x4c` with reason 2 for the
+malformed probe used:
+
+```
+orig = 16004c00020000000000000074000000000000000200
+ours = 16004c00020000000000000074000000000000000200
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

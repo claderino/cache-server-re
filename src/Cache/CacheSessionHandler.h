@@ -52,6 +52,7 @@ bool HandleGameDetachPostAttachmentExact(blood::Session*, blood::Packet*);
 bool HandleGameDeleteCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameRestoreCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameRetrievePostExact(blood::Session*, blood::Packet*);
+bool HandleGameDetachPostItemForInsertExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);
 bool HandleGameAddPawnMoney(blood::Session*, blood::Packet*);
 bool HandleGameSubtractPawnMoney(blood::Session*, blood::Packet*);
