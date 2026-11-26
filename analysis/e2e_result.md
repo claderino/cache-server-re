@@ -54,6 +54,22 @@ three result columns of `usp_RetrieveBuilderRight` (pcid, name, builder_right),
 `RetrievePostCount` reproduces the cache-resident failure paths. All procedures used
 by these cases are read-only, so DB state is unchanged.
 
+## Pawn-money family differential (4/4 byte-identical, DB state verified)
+
+Runner: `tests/e2e/pawn_diff.ps1`; output in `analysis/pawn_diff.txt`.
+A test pawn row was inserted into `BlGame01_RE` (`pcId=999999`, serviceType 2,
+serviceId 777777, reason 4, state 1, money 1000) and reset before each run.
+
+| Case | Original | Reconstruction | DB money after |
+|---|---|---|---|
+| add_nopawn (cmd 43, no matching pawn) | `0e002d00...0300` | identical | unchanged |
+| sub_nopawn (cmd 46, no matching pawn) | `0e003000...0300` | identical | unchanged |
+| add_ok (amount 50) | `0c002c000200000000000000` | identical | **1050 = 1050** |
+| sub_ok (amount 50) | `0c002f000200000000000000` | identical | **950 = 950** |
+
+This verifies both the wire replies and the real SQL side effect
+(`usp_AddPawnMoney` / `usp_SubtractPawnMoney` UPDATE on `dbo.Pawn`).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

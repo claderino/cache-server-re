@@ -35,6 +35,8 @@ int CacheDB_CallProcGeneric(const char* sql, const std::vector<DbParam>& params)
 // Oracle-matched application queries used by the exact handlers.
 int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, int* right);
 int CacheDB_CheckPostCapacity(int postKind, int pcId, int maxCount);
+int CacheDB_PawnMoney(bool add, long long pcId, unsigned char serviceType,
+                      long long serviceId, unsigned char reason, long long amount);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

@@ -57,6 +57,8 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[34] = &HandleGameRetrieveBuilderRight;
     g_gameHandlers[52] = &HandleGameCheckPostCapacityExact;
     g_gameHandlers[59] = &HandleGameRetrievePostCountExact;
+    g_gameHandlers[43] = &HandleGameAddPawnMoneyExact;
+    g_gameHandlers[46] = &HandleGameSubtractPawnMoneyExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -300,6 +302,66 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
     SendFmt(s, "hqqE", 0x3d, tid, pcId, 0x34);
     return true;
 }
+
+#define PAWN_MONEY_HANDLER(name, fnName, add, okCmd, badCmd, beginLine, decLine, decompLine, \
+                           invalidLine, dbFailLine, okLine, badAckLine, okEndLine, badEndLine, verb) \
+    bool name(blood::Session* s, blood::Packet* packet) {                                   \
+        blood::u16 cmd = 0;                                                                  \
+        blood::u64 tid = 0, pcId = 0, serviceId = 0, amount = 0;                             \
+        unsigned char serviceType = 0, reason = 0;                                           \
+        LogLine(1, kGameFile, beginLine, L"[%s], %s; <BEGIN PACKET HANDLER>",                \
+                L"cache packet handler", L##fnName);                                         \
+        if (!blood::Packet_Decompose(packet, "hqqcqQq", &cmd, &tid, &pcId, &serviceType,      \
+                                     &serviceId, &reason, &amount)) {                        \
+            LogLine(0, kGameFile, decLine, L"[%s], %s; failed to decompose packet",          \
+                    L"cache packet handler", L##fnName);                                     \
+            SendFmt(s, "hqE", badCmd, tid, 2);                                               \
+            return true;                                                                     \
+        }                                                                                    \
+        LogLine(1, kGameFile, decompLine,                                                    \
+                L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                L"cache packet handler", L##fnName, tid, pcId, (int)serviceType, serviceId,  \
+                (int)reason, (long long)amount);                                             \
+        if (pcId < 1 || serviceType != 2 || serviceId < 1 || reason != 4 || amount < 1) {    \
+            LogLine(0, kGameFile, invalidLine,                                               \
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                    L"cache packet handler", L##fnName, tid, pcId, (int)serviceType,         \
+                    serviceId, (int)reason, (long long)amount);                              \
+            SendFmt(s, "hqE", badCmd, tid, 0x24);                                            \
+            LogLine(1, kGameFile, badEndLine, L"[%s], %s; <END PACKET HANDLER>",              \
+                    L"cache packet handler", L##fnName);                                     \
+            return true;                                                                     \
+        }                                                                                    \
+        int ret = CacheDB_PawnMoney(add, (long long)pcId, serviceType,                       \
+                                    (long long)serviceId, reason, (long long)amount);        \
+        if (ret == 0) {                                                                      \
+            SendFmt(s, "hq", okCmd, tid);                                                    \
+            LogLine(3, kGameFile, okLine,                                                    \
+                    L"[%s], %s; sent pawn money " verb L" success ack, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                    L"cache packet handler", L##fnName, tid, pcId, (int)serviceType,         \
+                    serviceId, (int)reason, (long long)amount);                              \
+            LogLine(1, kGameFile, okEndLine, L"[%s], %s; <END PACKET HANDLER>",               \
+                    L"cache packet handler", L##fnName);                                     \
+        } else {                                                                             \
+            LogLine(0, kGameFile, dbFailLine,                                                \
+                    L"[%s], %s; failed to " verb L" pawn money, dbRetValue:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                    L"cache packet handler", L##fnName, ret, pcId, (int)serviceType,         \
+                    serviceId, (int)reason, (long long)amount);                              \
+            SendFmt(s, "hqE", badCmd, tid, 3);                                               \
+            LogLine(3, kGameFile, badAckLine,                                                \
+                    L"[%s], %s; sent pawn money " verb L" failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                    L"cache packet handler", L##fnName, tid, 3, pcId, (int)serviceType,      \
+                    serviceId, (int)reason, (long long)amount);                              \
+            LogLine(1, kGameFile, badEndLine, L"[%s], %s; <END PACKET HANDLER>",              \
+                    L"cache packet handler", L##fnName);                                     \
+        }                                                                                    \
+        return true;                                                                         \
+    }
+
+PAWN_MONEY_HANDLER(HandleGameAddPawnMoneyExact, "HandleCacheGame_AddPawnMoneyReq", true,
+                   0x2c, 0x2d, 0x54e, 0x55c, 0x560, 0x568, 0x56f, 0x577, 0x57e, 0x579, 0x580, L"addition")
+PAWN_MONEY_HANDLER(HandleGameSubtractPawnMoneyExact, "HandleCacheGame_SubtractPawnMoneyReq", false,
+                   0x2f, 0x30, 0x586, 0x594, 0x598, 0x5a0, 0x5a7, 0x5af, 0x5b6, 0x5b1, 0x5b8, L"subtraction")
 
 bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) {
     blood::u16 cmd = 0;
