@@ -1977,9 +1977,26 @@ bool HandleGamePutOnGuildUniformExact(blood::Session* s, blood::Packet* packet) 
                 tid, guildId, uniformId, (int)duration);
         ret = 0x8d;
     } else {
+        DbTimestamp limit;
+        int dbRet = CacheDB_PutOnGuildUniform((long long)guildId, (long long)uniformId,
+                                              duration, &limit);
+        if (dbRet == 0) {
+            long long limitEpoch = DbTimestampToEpoch(limit);
+            SendFmt(s, "hqqqq", 0xc0, tid, guildId, uniformId, limitEpoch);
+            LogLine(3, L"JobContext.cpp", 0xe63,
+                    L"[%s], %s; sent put on guild uniform success ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d, newUniformUpdateLimitTime:%I64d",
+                    L"job context", L"PutOnGuildUniformJob::ReplySuccess",
+                    tid, guildId, uniformId, (int)duration, limitEpoch);
+            LogLine(1, L"JobContext.cpp", 0xe8e,
+                    L"[%s], %s; succeeded to put on guild uniform, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d, newUniformUpdateLimitTime:%I64d",
+                    L"job context", L"PutOnGuildUniformJob::handleJob",
+                    tid, guildId, uniformId, (int)duration, limitEpoch);
+            LogLine(1, kGameFile, 0x1060, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(0, L"JobContext.cpp", 0xe82,
                 L"[%s], %s; failed to put on guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d",
-                L"job context", L"PutOnGuildUniformJob::handleJob", 1,
+                L"job context", L"PutOnGuildUniformJob::handleJob", dbRet,
                 tid, guildId, uniformId, (int)duration);
         ret = 3;
     }

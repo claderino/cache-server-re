@@ -821,6 +821,19 @@ DB: GuildUniformState 3 -> 4, GuildUniformCount.RegistrationCount 0 -> 1 for bot
 LOGS: JobContext.cpp 3579 / 3592 / 3635 identical
 ```
 
+## PutOnGuildUniform (cmd 191) success transaction — now ported
+
+Seeded a registered GuildUniform (state 4) and exercised the full success path.
+Added `CacheDB_PutOnGuildUniform` calling `usp_PutOnGuildUniform` with its
+DATETIME output; success reply `hqqqq` cmd `0xc0` carries the UTC epoch limit time.
+
+```
+orig = 2400c0000200...0700...<limitEpoch>
+ours = 2400c0000200...0700...<limitEpoch>   (epoch differs only by run time)
+DB: Guild.UniformID = 7 for both
+LOGS: JobContext.cpp 3683 / 3726 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

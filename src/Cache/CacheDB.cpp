@@ -1052,6 +1052,42 @@ int CacheDB_RegisterGuildUniform(long long guildId, long long uniformId, short q
     return ret;
 }
 
+int CacheDB_PutOnGuildUniform(long long guildId, long long uniformId, unsigned int duration,
+                              DbTimestamp* limitTime) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    memset(limitTime, 0, sizeof(*limitTime));
+    SQLLEN ind[5] = {0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_PutOnGuildUniform(?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(uniformId), 0, &uniformId, sizeof(uniformId), &ind[2]);
+        if (!RcOk(rc)) break;
+        unsigned int d = duration;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(d), 0, &d, sizeof(d), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_OUTPUT, SQL_C_TIMESTAMP, SQL_TIMESTAMP,
+                              sizeof(*limitTime), 0, limitTime, sizeof(*limitTime), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

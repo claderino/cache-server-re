@@ -75,6 +75,8 @@ struct GuildMemberRow {
 };
 int CacheDB_LoadGuildMembers(long long guildId, std::vector<GuildMemberRow>& out);
 int CacheDB_RegisterGuildUniform(long long guildId, long long uniformId, short quota);
+int CacheDB_PutOnGuildUniform(long long guildId, long long uniformId, unsigned int duration,
+                              DbTimestamp* limitTime);
 int CacheDB_MakeGuildCraft(long long craftId, long long guildId, unsigned int duration,
                            int itemDataId, short itemLevel, int itemAmount,
                            DbTimestamp* start, DbTimestamp* end);
