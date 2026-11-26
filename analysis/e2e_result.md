@@ -178,6 +178,16 @@ orig = 1e00bb0002000000000000000600000000000000e7030000000000000300
 ours = 1e00bb0002000000000000000600000000000000e7030000000000000300
 ```
 
+## MakeGuildUniform (cmd 182) differential
+
+Job format `hqqqi` = `[gameTid q][guildId q][uniformId q][craftDuration u32]`;
+failure `0xb8`. With no matching uniform both daemons reply identically:
+
+```
+orig = 1e00b80002000000000000000600000000000000e7030000000000000300
+ours = 1e00b80002000000000000000600000000000000e7030000000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

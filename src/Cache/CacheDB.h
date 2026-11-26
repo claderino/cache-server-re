@@ -52,6 +52,9 @@ int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guild
 int CacheDB_FinishGuildCraft(long long craftId, long long guildId);
 int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long long pcId);
 int CacheDB_FinishGuildUniform(long long uniformId, long long guildId);
+struct DbTimestamp { short year; unsigned short month, day, hour, minute, second; unsigned int fraction; };
+int CacheDB_MakeGuildUniform(long long uniformId, long long guildId, unsigned int duration,
+                             DbTimestamp* start, DbTimestamp* end);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

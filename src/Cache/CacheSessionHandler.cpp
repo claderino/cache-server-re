@@ -68,6 +68,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[164] = &HandleGameFinishGuildCraftExact;
     g_gameHandlers[179] = &HandleGameAbandonGuildUniformExact;
     g_gameHandlers[185] = &HandleGameFinishGuildUniformExact;
+    g_gameHandlers[182] = &HandleGameMakeGuildUniformExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -650,6 +651,30 @@ bool HandleGameFinishGuildUniformExact(blood::Session* s, blood::Packet* packet)
     else
         SendFmt(s, "hqqqE", 0xbb, tid, guildId, uniformId, 3);
     LogLine(1, kGameFile, 0x1038, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, uniformId = 0;
+    blood::u32 duration = 0;
+    const wchar_t* fn = L"HandleCacheGame_MakeGuildUniformReq";
+    LogLine(1, kGameFile, 0x1016, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqi", &cmd, &tid, &guildId, &uniformId, &duration)) {
+        LogLine(0, kGameFile, 0xd55, L"[%s], %s; failed to decompose packet",
+                L"job context", L"MakeGuildUniformJob::Initialize");
+        SendFmt(s, "hqqqE", 0xb8, tid, guildId, uniformId, 2);
+        return true;
+    }
+    DbTimestamp start, end;
+    memset(&start, 0, sizeof(start)); memset(&end, 0, sizeof(end));
+    int ret = CacheDB_MakeGuildUniform((long long)uniformId, (long long)guildId,
+                                       duration, &start, &end);
+    if (ret == 0)
+        SendFmt(s, "hqqqqq", 0xb7, tid, guildId, uniformId, duration, 0LL, 0LL);
+    else
+        SendFmt(s, "hqqqE", 0xb8, tid, guildId, uniformId, 3);
+    LogLine(1, kGameFile, 0x1024, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
