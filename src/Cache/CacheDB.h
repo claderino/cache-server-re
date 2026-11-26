@@ -65,6 +65,7 @@ int CacheDB_DeleteCharacterSimple(long long pcId);
 int CacheDB_RestoreCharacterSimple(long long pcId);
 int CacheDB_RetrieveFactionStatistics(std::vector<std::pair<int, long long>>& out);
 bool CacheDB_CharacterExists(long long pcId);
+int CacheDB_RetrieveCharacterInfo(const wchar_t* name, long long* pcId, int* worldId);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

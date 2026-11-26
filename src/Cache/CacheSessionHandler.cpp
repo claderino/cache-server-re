@@ -83,6 +83,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[62] = &HandleGameRetrievePostBriefListExact;
     g_gameHandlers[28] = &HandleGameUnloadCharacterExact;
     g_gameHandlers[25] = &HandleGameLoadCharacterExact;
+    g_gameHandlers[31] = &HandleGameRetrieveCharacterInfoExact;
     g_gameHandlers[22] = &HandleGameRestoreCharacterExact;
     g_gameHandlers[65] = &HandleGameRetrievePostExact;
     g_gameHandlers[74] = &HandleGameDetachPostItemForInsertExact;
@@ -1157,6 +1158,39 @@ bool HandleGameLoadCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, pcId);
     }
     LogLine(1, kGameFile, 0x431, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameRetrieveCharacterInfoExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, purpose = 0;
+    wchar_t name[128];
+    memset(name, 0, sizeof(name));
+    const wchar_t* fn = L"HandleCacheGame_RetrieveCharacterInfoReq";
+    LogLine(1, kGameFile, 0x45a, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqsQ", &cmd, &tid, name, 128, &purpose)) {
+        LogLine(0, kGameFile, 0x465, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x474, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x468,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, characterName:%s, searchPurpose:%d",
+            L"cache packet handler", fn, tid, name, (int)purpose);
+    long long pcId = 0; int worldId = 0;
+    int ret = CacheDB_RetrieveCharacterInfo(name, &pcId, &worldId);
+    if (ret == 0) {
+        SendFmt(s, "hqsQqh", 0x20, tid, name, purpose, pcId, (blood::u16)worldId);
+        LogLine(3, kGameFile, 0x46c,
+                L"[%s], %s; sent character info retrieve success ack, gameTid:0x%I64X, characterName:%s, searchPurpose:%d, pcId:0x%I64X, worldId:%d",
+                L"cache packet handler", fn, tid, name, (int)purpose, pcId, worldId);
+    } else {
+        SendFmt(s, "hqsQE", 0x21, tid, name, purpose, ret);
+        LogLine(0, kGameFile, 0x470,
+                L"[%s], %s; sent character info retrieve failure ack, gameTid:0x%I64X, characterName:%s, searchPurpose:%d, failReason:%d",
+                L"cache packet handler", fn, tid, name, (int)purpose, ret);
+    }
+    LogLine(1, kGameFile, 0x474, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

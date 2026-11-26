@@ -310,6 +310,38 @@ int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, in
     return ret;
 }
 
+int CacheDB_RetrieveCharacterInfo(const wchar_t* name, long long* pcId, int* worldId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLWCHAR wname[64];
+    size_t n = wcslen(name); if (n > 63) n = 63;
+    for (size_t i = 0; i < n; ++i) wname[i] = (SQLWCHAR)name[i];
+    wname[n] = 0;
+    SQLLEN ind[4] = {0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_RetrieveCharacterInfo(?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        ind[1] = SQL_NTS;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_WCHAR, SQL_WVARCHAR,
+                              (SQLULEN)(n + 1), 0, wname, (SQLLEN)((n + 1) * sizeof(SQLWCHAR)), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, pcId, sizeof(*pcId), &ind[2]);
+        SQLBindCol(tx->stmt, 2, SQL_C_SLONG, worldId, sizeof(*worldId), &ind[3]);
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) ret = 1;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_CharacterExists(long long pcId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

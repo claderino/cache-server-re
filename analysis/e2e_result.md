@@ -358,6 +358,17 @@ orig = 16001b0002000000000000003f420f00000000001800
 ours = 16001b0002000000000000003f420f00000000001800
 ```
 
+## RetrieveCharacterInfo (cmd 31) differential
+
+Format `hqsQ` = `[tid q][name s][purpose q]`; success reply `hqsQqh` `0x20`
+with pcId and worldId from `usp_RetrieveCharacterInfo`. Both daemons return the
+identical DB-derived frame:
+
+```
+orig = 270020000200000000000000070041006e0061006e0061006e00610001a100000000000000791e
+ours = 270020000200000000000000070041006e0061006e0061006e00610001a100000000000000791e
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

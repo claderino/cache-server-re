@@ -40,6 +40,7 @@
 | RetrievePostBriefList diff | direct oracle probe (62) | byte-identical failure frame |
 | UnloadCharacter diff | direct oracle probe (28) | byte-identical failure frame |
 | LoadCharacter diff | direct oracle probe (25) | byte-identical failure frame |
+| RetrieveCharacterInfo diff | direct oracle probe (31) | byte-identical DB-derived reply |
 
 ## E2E checks
 
