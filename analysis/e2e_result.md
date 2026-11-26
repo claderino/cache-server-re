@@ -608,6 +608,19 @@ success orig/ours = 140060000c000000b21b0f000000000000000000
 LOGS: 2831/2865/2875 identical
 ```
 
+## LoadSeasonContentsGuildRankingRewardList (cmd 98) — new port
+
+Format `hchhq` (`[type c][schedule h][ranking h][startGuildId q]`). Added
+`LoadSeasonContentsGuildRankingRewardListJob` verification (reason `4`) and
+empty-list replies. Success reply `hichhqC` cmd `0x63` with body size 15,
+`nextStartGuildId:0` and count `0`; failure `hchhE` cmd `0x64`.
+
+```
+invalid orig/ours = 0b00640000000000000400
+success orig/ours = 170063000f000000010203000400000000000000000000
+LOGS: JobContext.cpp 4409 (verify), 4383 (success), 4397 (failure) identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

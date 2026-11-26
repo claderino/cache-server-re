@@ -81,6 +81,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[92] = &HandleGameLoadGuildMemberListExact;
     g_gameHandlers[146] = &HandleGameWithdrawGuildBankExact;
     g_gameHandlers[95] = &HandleGameLoadGuildContentsListExact;
+    g_gameHandlers[98] = &HandleGameLoadSeasonGuildRankingRewardListExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1753,6 +1754,44 @@ bool HandleGameLoadGuildContentsListExact(blood::Session* s, blood::Packet* pack
             L"[%s], %s; sent load guild contents list success ack, gameTid:0x0, guildId:0x%I64X",
             L"cache packet handler", fn, guildId);
     LogLine(1, kGameFile, 0xb3b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameLoadSeasonGuildRankingRewardListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, schedule = 0, ranking = 0;
+    unsigned char type = 0;
+    blood::u64 startGuild = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadSeasonContentsGuildRankingRewardListReq";
+    LogLine(1, kGameFile, 0xb41, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hchhq", &cmd, &type, &schedule, &ranking, &startGuild)) {
+        LogLine(0, L"JobContext.cpp", 0x10f2,
+                L"[%s], %s; failed to decompose load season contents guild ranking reward list packet",
+                L"job context", L"LoadSeasonContentsGuildRankingRewardListJob::Initialize");
+        LogLine(1, kGameFile, 0xb4f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    int ret = 0;
+    if (type < 1 || schedule < 1 || ranking < 1) {
+        LogLine(0, L"JobContext.cpp", 0x1139,
+                L"[%s], %s; invalid parameter, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, searchCount:%d, startGuildId:0x%I64x",
+                L"job context", L"LoadSeasonContentsGuildRankingRewardListJob::verifyParameter",
+                (int)type, (int)schedule, (int)ranking, 1000, startGuild);
+        ret = 4;
+    }
+    if (ret) {
+        SendFmt(s, "hchhE", 100, type, schedule, ranking, ret);
+        LogLine(3, L"JobContext.cpp", 0x112d,
+                L"[%s], %s; sent load season contents guild ranking reward list failure ack, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, searchCount:%d, startGuildId:0x%I64x, failReason:%d",
+                L"job context", L"LoadSeasonContentsGuildRankingRewardListJob::ReplyFailure",
+                (int)type, (int)schedule, (int)ranking, 1000, startGuild, ret);
+    } else {
+        SendFmt(s, "hichhqC", 99, 15, type, schedule, ranking, 0ULL, 0);
+        LogLine(3, L"JobContext.cpp", 0x111f,
+                L"[%s], %s; sent load season contents guild ranking reward list success ack, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, searchCount:%d, startGuildId:0x%I64x, nextStartGuildId:0x%I64x",
+                L"job context", L"LoadSeasonContentsGuildRankingRewardListJob::ReplySuccess",
+                (int)type, (int)schedule, (int)ranking, 1000, startGuild, 0ULL);
+    }
+    LogLine(1, kGameFile, 0xb4f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
