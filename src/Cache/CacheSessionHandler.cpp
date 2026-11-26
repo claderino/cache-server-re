@@ -63,6 +63,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[49] = &HandleGameRestorePawnExact;
     g_gameHandlers[80] = &HandleGameReadPostExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankExact;
+    g_gameHandlers[152] = &HandleGameAssentGuildCraftExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -535,6 +536,33 @@ bool HandleGameDepositGuildBankExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount, limit, ret);
     }
     LogLine(1, kGameFile, 0xd9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameAssentGuildCraftExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, pcId = 0, craftId = 0, unionType = 0;
+    wchar_t name[128];
+    memset(name, 0, sizeof(name));
+    unsigned char c1 = 0, c2 = 0;
+    const wchar_t* fn = L"HandleCacheGame_AssentGuildCraftReq";
+    LogLine(1, kGameFile, 0xe2e, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqsqcc", &cmd, &tid, &guildId, &pcId,
+                                 name, 128, &craftId, &c1, &c2)) {
+        LogLine(0, kGameFile, 0xe3c, L"[%s], %s; failed to decompose assent guild craft",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqqsqE", 0x9a, tid, guildId, pcId, name, craftId, 2);
+        return true;
+    }
+    int ret = 0x78;
+    if (guildId > 0 && CacheDB_GuildExists((long long)guildId))
+        ret = CacheDB_AssentGuildCraft((long long)pcId, (long long)craftId, name,
+                                       (short)c1, (short)c2);
+    if (ret == 0)
+        SendFmt(s, "hqqqsq", 0x99, tid, guildId, pcId, name, craftId);
+    else
+        SendFmt(s, "hqqqsqE", 0x9a, tid, guildId, pcId, name, craftId, ret);
+    LogLine(1, kGameFile, 0xe50, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

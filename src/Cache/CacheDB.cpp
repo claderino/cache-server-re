@@ -310,6 +310,69 @@ int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, in
     return ret;
 }
 
+bool CacheDB_GuildExists(long long guildId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    bool found = false;
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT GuildID FROM dbo.Guild WHERE GuildID=?", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(guildId), 0, &guildId, sizeof(guildId), &ind);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        long long id = 0; SQLLEN outInd = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &id, sizeof(id), &outInd);
+        found = SQLFetch(tx->stmt) == SQL_SUCCESS;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return found;
+}
+
+int CacheDB_AssentGuildCraft(long long pcId, long long craftId, const wchar_t* name,
+                             short unionType, short countLimit) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLWCHAR wname[64];
+    size_t n = wcslen(name); if (n > 63) n = 63;
+    for (size_t i = 0; i < n; ++i) wname[i] = (SQLWCHAR)name[i];
+    wname[n] = 0;
+    SQLLEN ind[6] = {0,0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_AssentGuildCraft(?,?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(craftId), 0, &craftId, sizeof(craftId), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_WCHAR, SQL_WVARCHAR,
+                              0, 0, wname, (SQLLEN)(n * sizeof(SQLWCHAR)), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(unionType), 0, &unionType, sizeof(unionType), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 6, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(countLimit), 0, &countLimit, sizeof(countLimit), &ind[5]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_DepositGuildBank(long long guildId, unsigned char transactionType,
                              unsigned int itemDataId, short itemLevel,
                              long long amount, long long amountLimit) {

@@ -17,6 +17,7 @@
 | RestorePawn diff | `tests/e2e/restore_pawn_diff.ps1` (49) | reply + DB state identical |
 | ReadPost diff | direct oracle probe (80) | byte-identical failure frame |
 | Guild-bank deposit diff | `tests/e2e/guild_deposit_diff.ps1` (143) | reply + `GuildBank.ItemAmount` identical |
+| AssentGuildCraft diff | direct oracle probe (152) | byte-identical failure frame |
 
 ## E2E checks
 

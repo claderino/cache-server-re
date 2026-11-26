@@ -125,6 +125,17 @@ PASS guild_deposit orig=1400900002000000000000000500000000000000/bank=1010
 Real `usp_DepositInGuildBankByManager` side effect verified on `dbo.GuildBank`
 (`ItemAmount 1000 → 1010`) identically on both daemons.
 
+## AssentGuildCraft (cmd 152) differential
+
+Decoded `hqqqsqcc` field order by oracle: `[gameTid q][guildId q][pcId q][name s][craftId q][unionType u8][quota u8]`.
+The original validates the guild before the stored procedure; the reconstruction now
+does the same (`CacheDB_GuildExists`) and emits the identical failure frame:
+
+```
+orig = 34009a00 0200... e703... 0100... 0600 Tester 0100... 7800
+ours = 34009a00 0200... e703... 0100... 0600 Tester 0100... 7800
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
