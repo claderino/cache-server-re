@@ -29,6 +29,7 @@
 | DeleteGuild diff | direct oracle probe (116) | byte-identical failure frame |
 | JoinGuild diff | direct oracle probe (119) | byte-identical failure frame |
 | ArchivePost diff | direct oracle probe (83) | byte-identical failure frame |
+| ChangePostType diff | direct oracle probe (86) | byte-identical failure frame |
 
 ## E2E checks
 

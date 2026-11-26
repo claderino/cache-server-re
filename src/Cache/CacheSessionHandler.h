@@ -47,6 +47,7 @@ bool HandleGameUpdateGuildMemberGradeExact(blood::Session*, blood::Packet*);
 bool HandleGameDeleteGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameJoinGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameArchivePostExact(blood::Session*, blood::Packet*);
+bool HandleGameChangePostTypeExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);
 bool HandleGameAddPawnMoney(blood::Session*, blood::Packet*);
 bool HandleGameSubtractPawnMoney(blood::Session*, blood::Packet*);
