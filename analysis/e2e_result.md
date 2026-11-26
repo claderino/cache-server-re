@@ -564,6 +564,22 @@ success  ours = 2d006f00af1b0f...a2000000000000009397086b00000000
 LOGS: JobContext.cpp 1586/1600/1572 identical
 ```
 
+## LoadGuildMemberList (cmd 92) — new port
+
+Format `hq`. Added `CacheDB_LoadGuildMembers` joining `GuildMember` with
+`CreatureProperty` and `LoadGuildMemberListJob::verifyParameter` (reason `0x62`
+for guildId < 1). Success frame: `hq` cmd `0x5d` + u32 body size + guildId +
+u16 member count + entries of
+`[pcId q][grade c][worldId h][race h][job h][name s][level h][c h][index h]`.
+
+```
+invalid orig/ours = 0e005e0000000000000000006200
+success orig/ours = 5e005d0056000000b01b0f00000000000200a10000000000000001791e0400
+                    0100070041006e0061006e0061006e0061000200000000a200000000000000
+                    01791e04000700090041006e0061007300740061007300690061003200000100
+LOGS: 2772/2785/2815/2818 and 2823/2825 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

@@ -78,6 +78,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[119] = &HandleGameJoinGuildExact;
     g_gameHandlers[131] = &HandleGameUpdateGuildNotificationExact;
     g_gameHandlers[110] = &HandleGameUpdateGuildFlagBearerExact;
+    g_gameHandlers[92] = &HandleGameLoadGuildMemberListExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1579,6 +1580,84 @@ bool HandleGameUpdateGuildFlagBearerExact(blood::Session* s, blood::Packet* pack
                 guildId, pcId, (int)type, current, next, (int)duration, ret);
     }
     LogLine(1, kGameFile, 0xb9f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+static void AppendU16(std::vector<unsigned char>& v, unsigned short x) {
+    v.push_back((unsigned char)(x & 0xff)); v.push_back((unsigned char)(x >> 8));
+}
+static void AppendU32(std::vector<unsigned char>& v, unsigned int x) {
+    for (int i = 0; i < 4; ++i) v.push_back((unsigned char)(x >> (8 * i)));
+}
+static void AppendU64(std::vector<unsigned char>& v, unsigned long long x) {
+    for (int i = 0; i < 8; ++i) v.push_back((unsigned char)(x >> (8 * i)));
+}
+static void AppendWString(std::vector<unsigned char>& v, const wchar_t* text) {
+    size_t n = wcslen(text);
+    AppendU16(v, (unsigned short)n);
+    for (size_t i = 0; i < n; ++i) AppendU16(v, (unsigned short)text[i]);
+}
+
+bool HandleGameLoadGuildMemberListExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 guildId = 0;
+    const wchar_t* fn = L"HandleCacheGame_LoadGuildMemberListReq";
+    LogLine(1, kGameFile, 0xad4, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hq", &cmd, &guildId)) {
+        LogLine(0, kGameFile, 0xadd, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqE", 0x5e, guildId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xae1,
+            L"[%s], %s; decomposed packet, guildId:0x%I64X, loadedGuildMemberCount:%d",
+            L"cache packet handler", fn, guildId, 0);
+    if (guildId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x5d1,
+                L"[%s], %s; invalid parameter, guildId:0x%I64X, loadedGuildMemberCount:%d",
+                L"job context", L"LoadGuildMemberListJob::verifyParameter", guildId, 0);
+        SendFmt(s, "hqE", 0x5e, guildId, 0x62);
+        LogLine(3, kGameFile, 0xb07,
+                L"[%s], %s; sent load guild member list failure ack, failReason:%d, guildId:0x%I64X, loadedGuildMemberCount:%d",
+                L"cache packet handler", fn, 0x62, guildId, 0);
+        LogLine(1, kGameFile, 0xb09, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    std::vector<GuildMemberRow> rows;
+    CacheDB_LoadGuildMembers((long long)guildId, rows);
+    std::vector<unsigned char> body;
+    AppendU64(body, guildId);
+    AppendU16(body, (unsigned short)rows.size());
+    for (size_t i = 0; i < rows.size(); ++i) {
+        const GuildMemberRow& r = rows[i];
+        AppendU64(body, (unsigned long long)r.pcId);
+        body.push_back(r.grade);
+        AppendU16(body, (unsigned short)r.worldId);
+        AppendU16(body, (unsigned short)r.race);
+        AppendU16(body, (unsigned short)r.job);
+        AppendWString(body, r.name);
+        AppendU16(body, (unsigned short)r.level);
+        body.push_back(0);
+        AppendU16(body, (unsigned short)i);
+    }
+    std::vector<unsigned char> wire;
+    AppendU16(wire, (unsigned short)(8 + body.size()));
+    AppendU16(wire, 0x5d);
+    AppendU32(wire, (unsigned int)body.size());
+    wire.insert(wire.end(), body.begin(), body.end());
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = (blood::u16)wire.size();
+        memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0xaff,
+            L"[%s], %s; sent load guild member list success ack, guildId:0x%I64X, loadedGuildMemberCount:%d",
+            L"cache packet handler", fn, guildId, (int)rows.size());
+    LogLine(1, kGameFile, 0xb02, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

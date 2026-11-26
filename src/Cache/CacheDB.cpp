@@ -868,6 +868,50 @@ int CacheDB_UpdateGuildFlagBearer(long long guildId, long long oldPcid, long lon
     return ret;
 }
 
+int CacheDB_LoadGuildMembers(long long guildId, std::vector<GuildMemberRow>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[7] = {0,0,0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT m.PCID,m.Grade,c.world_id,c.race,c.job,c.level,c.name "
+                      "FROM dbo.GuildMember m JOIN dbo.CreatureProperty c ON c.pcid=m.PCID "
+                      "WHERE m.GuildID=? ORDER BY m.PCID", SQL_NTS);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        long long pcId = 0; unsigned char grade = 0;
+        int worldId = 0, race = 0, job = 0, level = 0;
+        SQLWCHAR wname[64];
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &pcId, sizeof(pcId), &ind[1]);
+        SQLBindCol(tx->stmt, 2, SQL_C_UTINYINT, &grade, sizeof(grade), &ind[2]);
+        SQLBindCol(tx->stmt, 3, SQL_C_SLONG, &worldId, sizeof(worldId), &ind[3]);
+        SQLBindCol(tx->stmt, 4, SQL_C_SLONG, &race, sizeof(race), &ind[4]);
+        SQLBindCol(tx->stmt, 5, SQL_C_SLONG, &job, sizeof(job), &ind[5]);
+        SQLBindCol(tx->stmt, 6, SQL_C_SLONG, &level, sizeof(level), &ind[6]);
+        SQLBindCol(tx->stmt, 7, SQL_C_WCHAR, wname, sizeof(wname), &ind[0]);
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            GuildMemberRow row;
+            memset(&row, 0, sizeof(row));
+            row.pcId = pcId; row.grade = grade;
+            row.worldId = worldId; row.race = race; row.job = job; row.level = level;
+            size_t n = 0;
+            while (n < 63 && wname[n]) { row.name[n] = (wchar_t)wname[n]; ++n; }
+            row.name[n] = 0;
+            out.push_back(row);
+        }
+        tx->colsBound = true;
+        ret = 0;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;
