@@ -69,6 +69,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[179] = &HandleGameAbandonGuildUniformExact;
     g_gameHandlers[185] = &HandleGameFinishGuildUniformExact;
     g_gameHandlers[182] = &HandleGameMakeGuildUniformExact;
+    g_gameHandlers[125] = &HandleGameDelegateGuildLeaderExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -675,6 +676,38 @@ bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
     else
         SendFmt(s, "hqqqE", 0xb8, tid, guildId, uniformId, 3);
     LogLine(1, kGameFile, 0x1024, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, oldLeader = 0, newLeader = 0;
+    const wchar_t* fn = L"HandleCacheGame_DelegateGuildLeaderReq";
+    LogLine(1, kGameFile, 0xc50, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqq", &cmd, &tid, &guildId, &oldLeader, &newLeader)) {
+        LogLine(0, kGameFile, 0xc5c, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqqqE", 0x7f, tid, guildId, oldLeader, newLeader, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xc60,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
+            L"cache packet handler", fn, tid, guildId, oldLeader, newLeader);
+    int ret = CacheDB_DelegateGuildLeader((long long)guildId, (long long)oldLeader,
+                                          (long long)newLeader);
+    if (ret == 0) {
+        SendFmt(s, "hqqqq", 0x7e, tid, guildId, oldLeader, newLeader);
+        LogLine(3, kGameFile, 0xc64,
+                L"[%s], %s; sent delegate guild leader success ack, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
+                L"cache packet handler", fn, tid, guildId, oldLeader, newLeader);
+        LogLine(1, kGameFile, 0xc68, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hqqqqE", 0x7f, tid, guildId, oldLeader, newLeader, 3);
+        LogLine(3, kGameFile, 0xc6c,
+                L"[%s], %s; sent delegate guild leader failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
+                L"cache packet handler", fn, 3, tid, guildId, oldLeader, newLeader);
+        LogLine(1, kGameFile, 0xc6f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
     return true;
 }
 

@@ -188,6 +188,16 @@ orig = 1e00b80002000000000000000600000000000000e7030000000000000300
 ours = 1e00b80002000000000000000600000000000000e7030000000000000300
 ```
 
+## DelegateGuildLeader (cmd 125) differential
+
+Format `hqqqq` = `[gameTid q][guildId q][oldLeaderPcId q][newLeaderPcId q]`;
+success `0x7e`, failure `0x7f`. With a non-existent guild both daemons reply identically:
+
+```
+orig = 26007f000200000000000000e7030000000000005600000000000000a5000000000000000300
+ours = 26007f000200000000000000e7030000000000005600000000000000a5000000000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

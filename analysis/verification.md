@@ -23,6 +23,7 @@
 | AbandonGuildUniform diff | direct oracle probe (179) | byte-identical failure frame |
 | FinishGuildUniform diff | direct oracle probe (185) | byte-identical failure frame |
 | MakeGuildUniform diff | direct oracle probe (182) | byte-identical failure frame |
+| DelegateGuildLeader diff | direct oracle probe (125) | byte-identical failure frame |
 
 ## E2E checks
 
