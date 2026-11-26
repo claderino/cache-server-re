@@ -158,6 +158,16 @@ PASS finish_craft orig=1400a50002000000000000000100000000000000/state=4
                 ours=1400a50002000000000000000100000000000000/state=4
 ```
 
+## AbandonGuildUniform (cmd 179) differential
+
+Job format `hqqqq` = `[gameTid q][guildId q][uniformId q][pcId q]`; success `0xb4`,
+failure `0xb5`. With no matching uniform both daemons reply identically:
+
+```
+orig = 2600b50002000000000000000600000000000000e703000000000000a5000000000000000300
+ours = 2600b50002000000000000000600000000000000e703000000000000a5000000000000000300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
