@@ -464,6 +464,22 @@ LOGS: JobContext.cpp 263 / 325 / 994 identical
 DBDIFF regression: 5/5 PASS (builder_ok / builder_bad unchanged)
 ```
 
+## Pawn economy invalid-parameter reasons (cmd 40/43/46/49)
+
+Oracle probing with zeroed parameters found two wrong reason codes and a missing
+failure reply in the existing handlers:
+
+```
+command          orig reason   ours (before)   ours (after)
+cancel  (40)     0x23          0x23            0x23
+add     (43)     0x24          0x24            0x24
+sub     (46)     0x25          0x24            0x25   FIXED
+restore (49)     0x26          0x27            0x26   FIXED
+restore (bad entry) 0x26       success ack     0x26   FIXED
+LOGS: CachePacketHandler.cpp 1440 / 1488 / 1539 identical
+Regressions: pawn 4/4 PASS, restore PASS
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

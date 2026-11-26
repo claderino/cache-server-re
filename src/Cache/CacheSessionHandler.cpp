@@ -343,7 +343,7 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
     return true;
 }
 
-#define PAWN_MONEY_HANDLER(name, fnName, add, okCmd, badCmd, beginLine, decLine, decompLine, \
+#define PAWN_MONEY_HANDLER(name, fnName, add, okCmd, badCmd, invalidReason, beginLine, decLine, decompLine, \
                            invalidLine, dbFailLine, okLine, badAckLine, okEndLine, badEndLine, verb) \
     bool name(blood::Session* s, blood::Packet* packet) {                                   \
         blood::u16 cmd = 0;                                                                  \
@@ -367,7 +367,7 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
                     L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
                     L"cache packet handler", L##fnName, tid, pcId, (int)serviceType,         \
                     serviceId, (int)reason, (long long)amount);                              \
-            SendFmt(s, "hqE", badCmd, tid, 0x24);                                            \
+            SendFmt(s, "hqE", badCmd, tid, invalidReason);                                            \
             LogLine(1, kGameFile, badEndLine, L"[%s], %s; <END PACKET HANDLER>",              \
                     L"cache packet handler", L##fnName);                                     \
             return true;                                                                     \
@@ -399,9 +399,9 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
     }
 
 PAWN_MONEY_HANDLER(HandleGameAddPawnMoneyExact, "HandleCacheGame_AddPawnMoneyReq", true,
-                   0x2c, 0x2d, 0x54e, 0x55c, 0x560, 0x568, 0x56f, 0x577, 0x57e, 0x579, 0x580, L"addition")
+                   0x2c, 0x2d, 0x24, 0x54e, 0x55c, 0x560, 0x568, 0x56f, 0x577, 0x57e, 0x579, 0x580, L"addition")
 PAWN_MONEY_HANDLER(HandleGameSubtractPawnMoneyExact, "HandleCacheGame_SubtractPawnMoneyReq", false,
-                   0x2f, 0x30, 0x586, 0x594, 0x598, 0x5a0, 0x5a7, 0x5af, 0x5b6, 0x5b1, 0x5b8, L"subtraction")
+                   0x2f, 0x30, 0x25, 0x586, 0x594, 0x598, 0x5a0, 0x5a7, 0x5af, 0x5b6, 0x5b1, 0x5b8, L"subtraction")
 
 bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
     blood::u16 cmd = 0;
@@ -468,10 +468,13 @@ bool HandleGameRestorePawnExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
             L"cache packet handler", fn, gameTid, ownerPcId);
     if (count < 1) {
-        LogLine(0, kGameFile, 0x5d7,
-                L"[%s], %s; invalid restoration count, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
+        LogLine(0, kGameFile, 0x5d0,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
                 L"cache packet handler", fn, gameTid, ownerPcId);
-        SendFmt(s, "hqE", 0x33, gameTid, 0x27);
+        SendFmt(s, "hqE", 0x33, gameTid, 0x26);
+        LogLine(3, kGameFile, 0x603,
+                L"[%s], %s; sent pawn restoration failure ack, gameTid:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, gameTid, 0x26);
         LogLine(1, kGameFile, 0x605, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
@@ -501,10 +504,15 @@ bool HandleGameRestorePawnExact(blood::Session* s, blood::Packet* packet) {
                         L"cache packet handler", fn, ret, gameTid, ownerPcId, (int)serviceType,
                         serviceId, (int)reason);
         } else {
-            LogLine(0, kGameFile, 0x5eb,
-                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d",
-                    L"cache packet handler", fn, gameTid, ownerPcId, (int)serviceType,
-                    serviceId, (int)reason);
+            LogLine(0, kGameFile, 0x5d0,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
+                    L"cache packet handler", fn, gameTid, ownerPcId);
+            SendFmt(s, "hqE", 0x33, gameTid, 0x26);
+            LogLine(3, kGameFile, 0x603,
+                    L"[%s], %s; sent pawn restoration failure ack, gameTid:0x%I64X, failReason:%d",
+                    L"cache packet handler", fn, gameTid, 0x26);
+            LogLine(1, kGameFile, 0x605, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
         }
     }
     SendFmt(s, "hq", 0x32, gameTid);

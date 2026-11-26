@@ -47,6 +47,7 @@
 | Delete/JoinGuild verify | direct oracle probe (116/119) | byte-identical reason 101/102 + logs |
 | Guild/craft verify batch | direct oracle probe (8 commands) | byte-identical reasons + verifyParameter logs |
 | Character verify batch | direct oracle probe (19/22/34) | byte-identical reasons + logs, DBDIFF 5/5 |
+| Pawn invalid reasons | direct oracle probe (40/43/46/49) | byte-identical reasons + failure ack |
 
 ## E2E checks
 
