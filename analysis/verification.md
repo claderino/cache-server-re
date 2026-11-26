@@ -35,6 +35,7 @@
 | RestoreCharacter diff | direct oracle probe (22) | byte-identical failure frame |
 | RetrievePost diff | direct oracle probe (65) | byte-identical failure frame |
 | DetachPostItemForInsert diff | direct oracle probe (74) | byte-identical failure frame |
+| DetachPostItemForUpdate diff | direct oracle probe (77) | byte-identical failure frame |
 
 ## E2E checks
 
