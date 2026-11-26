@@ -70,6 +70,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[185] = &HandleGameFinishGuildUniformExact;
     g_gameHandlers[182] = &HandleGameMakeGuildUniformExact;
     g_gameHandlers[125] = &HandleGameDelegateGuildLeaderExact;
+    g_gameHandlers[134] = &HandleGameUpdateGuildGradeAuthorityExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -708,6 +709,37 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
                 L"cache packet handler", fn, 3, tid, guildId, oldLeader, newLeader);
         LogLine(1, kGameFile, 0xc6f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
+    return true;
+}
+
+bool HandleGameUpdateGuildGradeAuthorityExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0;
+    blood::u32 a1 = 0, a2 = 0, a3 = 0, a4 = 0;
+    const wchar_t* fn = L"HandleCacheGame_UpdateGuildGradeAuthorityReq";
+    LogLine(1, kGameFile, 0xce3, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqiiii", &cmd, &tid, &guildId, &a1, &a2, &a3, &a4)) {
+        LogLine(0, kGameFile, 0xcf1, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqiiiiE", 0x88, tid, guildId, a1, a2, a3, a4, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xcf5,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
+            L"cache packet handler", fn, tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
+    int ret = CacheDB_UpdateGuildGradeAuthority((long long)guildId, a1, a2, a3, a4);
+    if (ret == 0) {
+        SendFmt(s, "hqqiiii", 0x87, tid, guildId, a1, a2, a3, a4);
+        LogLine(3, kGameFile, 0xcf9,
+                L"[%s], %s; sent update guild grade authority success ack, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
+                L"cache packet handler", fn, tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
+    } else {
+        SendFmt(s, "hqqiiiiE", 0x88, tid, guildId, a1, a2, a3, a4, ret);
+        LogLine(0, kGameFile, 0xcfd,
+                L"[%s], %s; sent update guild grade authority failure ack, gameTid:0x%I64X, guildId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, guildId, ret);
+    }
+    LogLine(1, kGameFile, 0xd03, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

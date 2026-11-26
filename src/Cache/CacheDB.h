@@ -56,6 +56,8 @@ struct DbTimestamp { short year; unsigned short month, day, hour, minute, second
 int CacheDB_MakeGuildUniform(long long uniformId, long long guildId, unsigned int duration,
                              DbTimestamp* start, DbTimestamp* end);
 int CacheDB_DelegateGuildLeader(long long guildId, long long oldLeader, long long newLeader);
+int CacheDB_UpdateGuildGradeAuthority(long long guildId, unsigned int a1, unsigned int a2,
+                                      unsigned int a3, unsigned int a4);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

@@ -24,6 +24,7 @@
 | FinishGuildUniform diff | direct oracle probe (185) | byte-identical failure frame |
 | MakeGuildUniform diff | direct oracle probe (182) | byte-identical failure frame |
 | DelegateGuildLeader diff | direct oracle probe (125) | byte-identical failure frame |
+| GradeAuthority diff | `tests/e2e/grade_authority_diff.ps1` (134) | reply + `Guild` authority columns identical |
 
 ## E2E checks
 

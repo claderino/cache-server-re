@@ -198,6 +198,17 @@ orig = 26007f000200000000000000e7030000000000005600000000000000a5000000000000000
 ours = 26007f000200000000000000e7030000000000005600000000000000a5000000000000000300
 ```
 
+## UpdateGuildGradeAuthority (cmd 134) differential
+
+Runner: `tests/e2e/grade_authority_diff.ps1`; output `analysis/grade_authority_diff.txt`.
+Format `hqqiiii` = `[gameTid q][guildId q][4 x authority u32]`. Both daemons reply
+identically and persist `1,2,3,4` into `dbo.Guild` via `usp_UpdateGuildGradeAuthority`:
+
+```
+PASS grade_authority orig=24008700...01000000020000000300000004000000/auth=1,2,3,4
+                ours=24008700...01000000020000000300000004000000/auth=1,2,3,4
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
