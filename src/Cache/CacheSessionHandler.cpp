@@ -535,9 +535,9 @@ bool HandleGameReadPostExact(blood::Session* s, blood::Packet* packet) {
         return true;
     }
     if (postKind > 1 || pcId < 1 || postId < 1) {
-        LogLine(0, kGameFile, 0xa1f, L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+        LogLine(0, kGameFile, 0xa18, L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
                 L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
-        SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x23);
+        SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x3a);
         return true;
     }
     // The original resolves the post box through PcCache; no character is loaded in
@@ -1033,6 +1033,13 @@ bool HandleGameDetachPostAttachmentExact(blood::Session* s, blood::Packet* packe
         SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 2);
         return true;
     }
+    if (postKind > 1 || pcId < 1 || postId < 1 || itemId < 1) {
+        LogLine(0, kGameFile, 0x814,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
+                L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
+        SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 0x3e);
+        return true;
+    }
     LogLine(0, kGameFile, 0x80e,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
             L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
@@ -1126,6 +1133,13 @@ bool HandleGameRetrievePostExact(blood::Session* s, blood::Packet* packet) {
         LogLine(0, kGameFile, 0x7c2, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         SendFmt(s, "hqQqqE", 0x43, tid, postKind, pcId, postId, 2);
+        return true;
+    }
+    if (postKind > 1 || pcId < 1 || postId < 1) {
+        LogLine(0, kGameFile, 0x7cb,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+        SendFmt(s, "hqQqqE", 0x43, tid, postKind, pcId, postId, 0x37);
         return true;
     }
     LogLine(0, kGameFile, 0x7ca,

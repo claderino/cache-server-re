@@ -48,6 +48,7 @@
 | Guild/craft verify batch | direct oracle probe (8 commands) | byte-identical reasons + verifyParameter logs |
 | Character verify batch | direct oracle probe (19/22/34) | byte-identical reasons + logs, DBDIFF 5/5 |
 | Pawn invalid reasons | direct oracle probe (40/43/46/49) | byte-identical reasons + failure ack |
+| Post validation reasons | direct oracle probe (65/68/80) | byte-identical reasons + logs, DBDIFF 5/5 |
 
 ## E2E checks
 

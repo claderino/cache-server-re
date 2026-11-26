@@ -480,6 +480,25 @@ LOGS: CachePacketHandler.cpp 1440 / 1488 / 1539 identical
 Regressions: pawn 4/4 PASS, restore PASS
 ```
 
+## Post validation reasons (cmd 65 / 68 / 80)
+
+Oracle probing with invalid post parameters found three wrong/missing validation
+paths in the existing handlers:
+
+```
+command               orig reason   before   after   log line
+ReadPost     (80)     0x3a          0x23     0x3a    2584 (0xa18)
+RetrievePost (65)     0x37          0x38     0x37    1995 (0x7cb)  [check added]
+DetachAttach (68)     0x3e          missing  0x3e    2068 (0x814)  [check added]
+```
+
+```
+read     orig/ours = 1f005200020000000000000002000000000000000000000000000000003a00
+retrieve orig/ours = 1f004300020000000000000002000000000000000000000000000000003700
+detach   orig/ours = 270046000200000000000000020000000000000000000000000000000000000000000000003e00
+DBDIFF regression: 5/5 PASS
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
