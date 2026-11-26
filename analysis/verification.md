@@ -28,6 +28,7 @@
 | MemberGrade diff | `tests/e2e/member_grade_diff.ps1` (137) | byte-identical failure frame |
 | DeleteGuild diff | direct oracle probe (116) | byte-identical failure frame |
 | JoinGuild diff | direct oracle probe (119) | byte-identical failure frame |
+| ArchivePost diff | direct oracle probe (83) | byte-identical failure frame |
 
 ## E2E checks
 

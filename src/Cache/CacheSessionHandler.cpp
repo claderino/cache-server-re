@@ -74,6 +74,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[137] = &HandleGameUpdateGuildMemberGradeExact;
     g_gameHandlers[116] = &HandleGameDeleteGuildExact;
     g_gameHandlers[119] = &HandleGameJoinGuildExact;
+    g_gameHandlers[83] = &HandleGameArchivePostExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -836,6 +837,25 @@ bool HandleGameJoinGuildExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, guildId, pcId, (int)grade, (int)joinType, 3);
     }
     LogLine(1, kGameFile, 0xc23, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameArchivePostExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0, postId = 0;
+    unsigned char postKind = 0;
+    const wchar_t* fn = L"HandleCacheGame_ArchivePostReq";
+    if (!blood::Packet_Decompose(packet, "hqQqq", &cmd, &tid, &postKind, &pcId, &postId)) {
+        LogLine(0, kGameFile, 0xa5e, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 2);
+        return true;
+    }
+    // No PcCache is loaded in this instance: reproduce the original's no-such-pc path.
+    LogLine(0, kGameFile, 0xa62,
+            L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+            L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+    SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 0x58);
     return true;
 }
 
