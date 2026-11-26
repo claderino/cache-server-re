@@ -6,7 +6,7 @@ base = r'C:\serverside_re\cache\analysis'
 src = r'C:\serverside_re\cache\src\Cache'
 
 # ---------- load manifests --------------------------------------------------------------------
-formats = json.load(open(os.path.join(base, 'resolved_formats.json'), encoding='utf-8'))
+formats = json.load(open(os.path.join(base, 'decompose_formats.json'), encoding='utf-8'))
 db_c = open(os.path.join(base, 'decomp', 'db.c'), encoding='utf-8', errors='replace').read()
 handler_c = open(os.path.join(base, 'decomp', 'handler.c'), encoding='utf-8', errors='replace').read()
 tables = open(os.path.join(base, 'command_tables.txt'), encoding='utf-16', errors='replace').read()
@@ -100,7 +100,7 @@ for section, cmd, rva, name in entries:
     if section != 'game':
         continue  # gate/economy handlers are implemented in CacheSessionHandler.cpp
     fmts = formats.get(name, [])
-    dec_fmt = max(fmts, key=len) if fmts else 'h'
+    dec_fmt = fmts[0] if fmts else 'h'
     proc = proc_for(name)
     file, begin = lines_for(name, '<BEGIN PACKET HANDLER>')
     _, end = lines_for(name, '<END PACKET HANDLER>')

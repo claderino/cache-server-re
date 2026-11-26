@@ -27,6 +27,8 @@ bool HandleGameLoadCharacter(blood::Session*, blood::Packet*);
 bool HandleGameUnloadCharacter(blood::Session*, blood::Packet*);
 bool HandleGameRetrieveCharacterInfo(blood::Session*, blood::Packet*);
 bool HandleGameRetrieveBuilderRight(blood::Session*, blood::Packet*);
+bool HandleGameRetrievePostCountExact(blood::Session*, blood::Packet*);
+bool HandleGameCheckPostCapacityExact(blood::Session*, blood::Packet*);
 bool HandleGameCancelPawn(blood::Session*, blood::Packet*);
 bool HandleGameAddPawnMoney(blood::Session*, blood::Packet*);
 bool HandleGameSubtractPawnMoney(blood::Session*, blood::Packet*);

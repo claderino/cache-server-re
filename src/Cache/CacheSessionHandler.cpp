@@ -53,6 +53,10 @@ GameChannel* FindGameChannel(blood::Session* s) {
 void CacheGameChannelMgr_Init() {
     if (!g_gameChannelLockReady) { InitializeCriticalSection(&g_gameChannelLock); g_gameChannelLockReady = true; }
     InstallGeneratedHandlers();
+    // Oracle-matched application handlers take precedence over the generated fallbacks.
+    g_gameHandlers[34] = &HandleGameRetrieveBuilderRight;
+    g_gameHandlers[52] = &HandleGameCheckPostCapacityExact;
+    g_gameHandlers[59] = &HandleGameRetrievePostCountExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -241,10 +245,89 @@ bool HandleGameUnloadCharacter(blood::Session* s, blood::Packet* packet) {
     return true;
 }
 bool HandleGameRetrieveBuilderRight(blood::Session* s, blood::Packet* packet) {
-    (void)packet;
-    int ret = CacheDB_RetrieveBuilderRight();
-    SendFmt(s, "hh", ret == 0 ? 2 : 3, ret);
-    return ret == 0;
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_RetrieveBuilderRightReq";
+    LogLine(1, kGameFile, 0x47a, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x484, L"[%s], %s; failed to decompose packet", L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x24, tid, pcId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x488, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    wchar_t name[64];
+    int right = 0;
+    int ret = CacheDB_RetrieveBuilderRightInfo((int)pcId, name, 64, &right);
+    if (ret == 0 && name[0]) {
+        SendFmt(s, "hqqsh", 0x23, tid, pcId, name, (blood::u16)right);
+        LogLine(3, kGameFile, 0x48e,
+                L"[%s], %s; sent builder right retrieve success ack, tid:0x%I64X, pcId:0x%I64X, characterName:%s, builderRight:%d",
+                L"cache packet handler", fn, tid, pcId, name, right);
+        LogLine(1, kGameFile, 0x497, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    SendFmt(s, "hqqE", 0x24, tid, pcId, 31);
+    LogLine(3, kGameFile, 0x495,
+            L"[%s], %s; sent builder right retrieve failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
+            L"cache packet handler", fn, tid, pcId, 31);
+    LogLine(1, kGameFile, 0x497, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+// RetrievePostCount is cache-resident in the original (no stored procedure). The
+// reconstruction does not materialise a PcCache, so the two observable failure paths
+// are reproduced exactly; the success path is reachable once a character is loaded.
+bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_RetrievePostCountReq";
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x756, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x3d, tid, pcId, 2);
+        return true;
+    }
+    if (pcId == 0) {
+        LogLine(0, kGameFile, 0x75d,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, pcId);
+        SendFmt(s, "hqqE", 0x3d, tid, pcId, 0x33);
+        return true;
+    }
+    LogLine(0, kGameFile, 0x764, L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    SendFmt(s, "hqqE", 0x3d, tid, pcId, 0x34);
+    return true;
+}
+
+bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    const wchar_t* fn = L"HandleCacheGame_CheckPostCapacityReq";
+    LogLine(1, kGameFile, 0x60b, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x615, L"[%s], %s; failed to decompose packet", L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x36, tid, pcId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0x619,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    int ret = CacheDB_CheckPostCapacity(1, (int)pcId, g_maxPostCount);
+    if (ret == 0) {
+        SendFmt(s, "hq", 0x35, tid);
+        LogLine(3, kGameFile, 0x636,
+                L"[%s], %s; sent post capacity check success ack, gameTid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, pcId);
+    } else {
+        SendFmt(s, "hqqE", 0x36, tid, pcId, 31);
+        LogLine(3, kGameFile, 0x63d,
+                L"[%s], %s; sent post capacity check failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, pcId, ret);
+    }
+    LogLine(1, kGameFile, 0x63f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
 }
 
 // ---------------------------------------------------------------------------------------------

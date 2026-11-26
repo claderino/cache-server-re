@@ -1,0 +1,24 @@
+2026/11/26-14:35:39.764,Daemon.cpp,483,(debug),[cached], Starting, daemon: Blade&Soul Cache Daemon, version: 0.0.210.828, desc: Blade&Soul Cache Daemon
+2026/11/26-14:35:39.764,Daemon.cpp,484,(debug),[cached], Network Configuration, daemon: Blade&Soul Cache Daemon, hostname: WIN-TCL813L8OKK, public: 0.0.0.0, internal: 172.17.86.194
+2026/11/26-14:35:39.764,CacheDaemon.cpp,344,(debug),[cached], CacheDaemon::checkPublisher; succeeded to check publisher, publisher:garena, publisherCode:7
+2026/11/26-14:35:39.854,CacheDaemon.cpp,389,(debug),[cached], CacheDaemon::loadWorldConfig; succeeded to load world cluster, worldClusterId:7801
+2026/11/26-14:35:39.854,WorldManager.cpp,62,(debug),[world manager], WorldManager::AddWorld; succeeded to add world, worldId:7801
+2026/11/26-14:35:39.854,CacheDaemon.cpp,396,(debug),[cached], CacheDaemon::loadWorldConfig; succeeded to load world list, worldCount:1
+2026/11/26-14:35:39.868,JobContext.cpp,1105,(notice),[job context], RepairPropertyTransactionJob::handleJob; repair completed, loaded:0, repaired:0
+2026/11/26-14:35:39.868,CacheDaemon.cpp,332,(notice),[cached], CacheDaemon::initialize; daemon initialization success
+2026/11/26-14:35:40.874,CacheDaemon.cpp,432,(notice),[cached], CacheDaemon::initNetwork; opened gamed port successfully, portId:1, portNumber:20401
+2026/11/26-14:35:40.875,CacheDaemon.cpp,445,(notice),[cached], CacheDaemon::initNetwork; network initialization success
+2026/11/26-14:35:40.875,CacheDaemon.cpp,482,(notice),[cached], CacheDaemon::openListenPort; opened economy port successfully, portId:2, portNumber:20402
+2026/11/26-14:35:40.875,CacheDaemon.cpp,472,(notice),[cached], CacheDaemon::onStart; service ready
+2026/11/26-14:35:40.875,Daemon.cpp,530,(debug),[cached], start, daemon: Blade&Soul Cache Daemon, version: 0.0.210.828, loading time: 1125
+2026/11/26-14:35:42.662,Port.cpp,648,(debug),[session], created, port-id:1, session-id:100000001, session:0000000002670000
+2026/11/26-14:35:42.662,Session.cpp,471,(debug),[session], accepted from, port id: 1, session id:100000001, this:0000000002670000, ip:127.0.0.1, port:62382, socket:00000000000006B0
+2026/11/26-14:35:42.662,CachePacketHandler.cpp,1146,(debug),[cache packet handler], HandleCacheGame_RetrieveBuilderRightReq; <BEGIN PACKET HANDLER>
+2026/11/26-14:35:42.662,CachePacketHandler.cpp,1160,(debug),[cache packet handler], HandleCacheGame_RetrieveBuilderRightReq; decomposed packet, tid:0x2, pcId:0xA1
+2026/11/26-14:35:42.675,CachePacketHandler.cpp,1166,(notice),[cache packet handler], HandleCacheGame_RetrieveBuilderRightReq; sent builder right retrieve success ack, tid:0x2, pcId:0xA1, characterName:Ananana, builderRight:0
+2026/11/26-14:35:42.675,CachePacketHandler.cpp,1168,(debug),[cache packet handler], HandleCacheGame_RetrieveBuilderRightReq; <END PACKET HANDLER>
+2026/11/26-14:35:42.677,Session.cpp,760,(error),[session], recv zero; socket has closed, id:100000001, this:0000000002670000
+2026/11/26-14:35:42.677,IoWorkerThread.cpp,109,(debug),[worker], event object handle failed, id: 1
+2026/11/26-14:35:42.677,GamedChannel.cpp,192,(error),[gamed channel], GamedChannel::onCloseAll; all gamed session closed
+2026/11/26-14:35:42.677,Session.cpp,689,(debug),[session], close called; remove session, id:100000001, this:0000000002670000, state:0
+2026/11/26-14:35:42.677,Port.cpp,476,(debug),[session], removed, port-id:1, session-id:100000001, session:0000000002670000

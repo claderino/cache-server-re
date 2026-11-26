@@ -35,6 +35,25 @@ Production `D:\service` was never run or modified.
 - Handshake handlers: all 8 unique handler log lines produced by the original are also
   present verbatim in the reconstruction (`analysis/protocol_log_diff.py`, no `-` lines).
 
+## DB-backed command differential (5/5 byte-identical)
+
+Runner: `tests/e2e/db_diff.ps1` (restarts each daemon per case; packets are
+`[len][cmd][u64 tid][u64 pcId]`). Results also saved in `analysis/db_diff.txt`.
+
+| Case | Original reply | Reconstruction reply | Match |
+|---|---|---|---|
+| builder_ok (cmd 34, pcId 161) | `260023000200...070041006e...0000` | identical | YES |
+| builder_bad (cmd 34, pcId 999999) | `160024000200...1f00` | identical | YES |
+| postcount_0 (cmd 59, pcId 0) | `16003d00...3300` | identical | YES |
+| postcount_161 (cmd 59, pcId 161) | `16003d00...3400` | identical | YES |
+| postcap_161 (cmd 52, pcId 161) | `0c0035000200000000000000` | identical | YES |
+
+These exercise the ported side effects: `CacheDB_RetrieveBuilderRightInfo` binds the
+three result columns of `usp_RetrieveBuilderRight` (pcid, name, builder_right),
+`CacheDB_CheckPostCapacity` binds `(tinyint, bigint, tinyint)` exactly, and
+`RetrievePostCount` reproduces the cache-resident failure paths. All procedures used
+by these cases are read-only, so DB state is unchanged.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

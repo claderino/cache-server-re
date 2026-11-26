@@ -64,7 +64,8 @@ s2.close()
 s4 = socket.create_connection(GAME, 5)
 s4.sendall(frame(59, u16(1) + u64(0xA1) + u64(0) + b'\x00'*24))
 r_gen = recv_frame(s4)
-check('valid command 59 processed (not invalid)', r_gen is not None and r_gen[0] == 60, str(r_gen))
+# The exact handler mirrors the original: pc 0xA1 is not in PcCache -> cmd 61 reason 0x34.
+check('valid command 59 oracle-matched reply', r_gen is not None and r_gen[0] == 61, str(r_gen))
 s4.close()
 
 # invalid command on unbound session

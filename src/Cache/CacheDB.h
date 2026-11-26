@@ -32,6 +32,10 @@ int CacheDB_CallProcInt(const char* sql, int param, RowCallback row, void* user)
 struct DbParam { int kind; long long num; const wchar_t* text; };
 int CacheDB_CallProcGeneric(const char* sql, const std::vector<DbParam>& params);
 
+// Oracle-matched application queries used by the exact handlers.
+int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, int* right);
+int CacheDB_CheckPostCapacity(int postKind, int pcId, int maxCount);
+
 extern int g_worldClusterId;
 extern int g_worldCount;
 

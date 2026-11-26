@@ -41,8 +41,10 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
 - Wire handshake: game hello success/failure and gate hello replies are **byte-identical**
   to the original copy running on separate test ports (`..\analysis\e2e_result.md`).
 - Live e2e on offsets 20301/20302 with `BlGame01_RE`: **8/8 PASS**
-  (`..\tests\e2e\e2e_client.py`), including a data-driven handler for a formerly
-  unimplemented valid command.
+  (`..\tests\e2e\e2e_client.py`).
+- DB-backed command differential against the original copy: **5/5 byte-identical**
+  replies for `RetrieveBuilderRight` (success + not-found), `RetrievePostCount`
+  (invalid pc + uncached pc) and `CheckPostCapacity` (`..\tests\e2e\db_diff.ps1`).
 - All 69 populated game commands in the dumped table resolve to handlers; 248 stored
   procedures from the original `db.c` are callable via the generated proc table.
 
@@ -50,6 +52,7 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
 
 Core framework (IOCP, packets, logging, ODBC pool, console, service mode) is reproduced
 from BloodLib. Application handlers cover the full command table with exact wire formats,
-log file/line/tags and stored-procedure invocation; the deepest asynchronous job-graph
-side effects of a few complex requests are represented by the DB primitives rather than
-a line-for-line port of every job.
+log file/line/tags and stored-procedure invocation. Representative DB-backed commands
+(builder right, post capacity, post count) are oracle-matched byte-for-byte including
+side effects. The deepest asynchronous job-graph side effects of the remaining complex
+requests are represented by the DB primitives rather than a line-for-line port of each job.

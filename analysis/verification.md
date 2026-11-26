@@ -11,6 +11,7 @@
 | Oracle hello/gate replies | copy of original on 20401/20402 vs reconstruction | byte-identical |
 | Startup log diff | `analysis/log_compare.py` | 13/13 identical lines |
 | Handler log diff | `analysis/protocol_log_diff.py` | all original lines present verbatim |
+| DB-backed command diff | `tests/e2e/db_diff.ps1` (34/52/59) | 5/5 replies byte-identical |
 
 ## E2E checks
 

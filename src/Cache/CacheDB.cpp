@@ -277,6 +277,71 @@ int CacheDB_CallProcInt(const char* sql, int param, RowCallback row, void* user)
     return ret;
 }
 
+int CacheDB_RetrieveBuilderRightInfo(int pcId, wchar_t* name, size_t nameCap, int* right) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    if (nameCap) name[0] = 0;
+    *right = 0;
+    int ret = -1;
+    SQLLEN retInd = 0, inInd = 0, nameInd = 0, rightInd = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_RetrieveBuilderRight(?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &inInd);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        // The procedure returns (pcid, name, builder_right) - bind columns 2 and 3.
+        SQLBindCol(tx->stmt, 2, SQL_C_WCHAR, name, (SQLULEN)(nameCap * sizeof(wchar_t)), &nameInd);
+        SQLBindCol(tx->stmt, 3, SQL_C_SLONG, right, sizeof(*right), &rightInd);
+        if (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            if (nameInd == SQL_NULL_DATA) name[0] = 0;
+            if (rightInd == SQL_NULL_DATA) *right = 0;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
+int CacheDB_CheckPostCapacity(int postKind, int pcId, int maxCount) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0, kindInd = 0, pcInd = 0, maxInd = 0;
+    unsigned char kind = (unsigned char)postKind, mx = (unsigned char)maxCount;
+    long long pc = pcId;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_CheckPostCapacity(?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(kind), 0, &kind, sizeof(kind), &kindInd);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pc), 0, &pc, sizeof(pc), &pcInd);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(mx), 0, &mx, sizeof(mx), &maxInd);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 namespace {
 int QueryFirstInt(const char* sql, int* out) {
     DbTransaction* tx = GetTransaction(1);
