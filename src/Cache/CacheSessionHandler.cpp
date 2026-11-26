@@ -1846,7 +1846,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
             L"[%s], %s; sent take ranking reward for guild failure ack, guildId:0x%I64x, seasonContentsType:%d, seasonContentsScheduleNumber:%d, rankingResultScheduleNumber:%d, rewardDataId:%d, guildBankItemListCount:%d, seasonContentsRankingRewardId:0x%I64x, failReason:%d",
             L"job context", L"TakeRankingRewardForGuildJob::ReplyFailure",
             guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
-            (int)count, rewardId, ret);
+            (int)count, 0ULL, ret);
     LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
