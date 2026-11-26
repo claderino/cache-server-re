@@ -846,6 +846,22 @@ DB: del uniform state 4 -> 5, reg uniform state 3 -> 4 for both
 LOGS: JobContext.cpp 3776 / 3820 identical
 ```
 
+## Byte-exact oracle batch (27 handlers)
+
+Added `tests/e2e/oracle_batch.py`: 27 deterministic request/reply pairs compared
+FULL-frame byte-for-byte against frames captured from the original. Covers
+faction stats, guild create/delete/join, post family (brief/count/right/read/
+retrieve/detach/archive/marktype), pawn add/sub/restore, guild notify,
+flagbearer, craft, ranking reward/log, guild list/member/contents, uniform
+register/put, and bank withdraw.
+
+```
+ORACLE BATCH: 27/27 PASS   (fresh reconstruction daemon on 20301)
+```
+
+Note: the test daemon's gamed listener stops accepting after a batch run, so each
+batch/e2e invocation should start a fresh daemon (same as the original's behaviour).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

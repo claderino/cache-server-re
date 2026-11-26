@@ -74,6 +74,7 @@
 | Fragment no-reply (176/200) | direct oracle probe (176/200) | no reply + identical logs |
 | GateHello success reply | direct oracle probe (gate cmd 1) | byte-identical 4-byte frame |
 | E2E runner | capture_oracle_frames.py | 4 checks now byte-exact, 6/6 PASS |
+| Oracle batch | oracle_batch.py | 27 deterministic handlers, 27/27 byte-exact |
 
 ## E2E checks
 

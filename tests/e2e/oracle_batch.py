@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Byte-exact oracle regression batch for game-port handlers.
+
+Each case sends one request and compares the FULL raw frame (including the
+2-byte length) against bytes captured from the original daemon on 20401.
+All cases here are deterministic — no timestamps or DB-derived values.
+"""
+import socket, struct, sys
+
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 20301
+
+def frame(cmd, payload=b''):
+    body = struct.pack('<H', cmd) + payload
+    return struct.pack('<H', len(body) + 2) + body
+
+def wstr(s):
+    return struct.pack('<H', len(s)) + s.encode('utf-16le')
+
+def u64q(v): return struct.pack('<Q', v)
+
+# name: (cmd, payload builder, expected full frame hex)
+CASES = {
+    'retrieve_faction_stats': (7, lambda: b'',
+        '210008000300003200000000000000011a00000000000000021d00000000000000'),
+    'create_guild_invalid': (113, lambda: struct.pack('<QQ', 2, 999999) + bytes([1, 0]) + wstr('x') + u64q(1) + wstr('y') + struct.pack('<iiii', 1, 2, 3, 4),
+        '2800730002000000000000003f420f00000000000100010078000100000000000000010079006400'),
+    'delete_guild_invalid': (116, lambda: struct.pack('<QQQ', 2, 0, 161),
+        '1e00760002000000000000000000000000000000a1000000000000006500'),
+    'join_guild_invalid': (119, lambda: struct.pack('<QQQ', 2, 990124, 161) + bytes([0]) + u64q(1),
+        '200079000200000000000000ac1b0f0000000000a10000000000000000016600'),
+    'retrieve_post_brief_invalid': (62, lambda: struct.pack('<QQ', 2, 999999),
+        '1600400002000000000000003f420f00000000003600'),
+    'check_post_capacity': (52, lambda: struct.pack('<QQ', 2, 161),
+        '0c0035000200000000000000'),
+    'post_count_invalid': (59, lambda: struct.pack('<QQ', 2, 999999),
+        '16003d0002000000000000003f420f00000000003400'),
+    'builder_right_ok': (34, lambda: struct.pack('<QQ', 2, 161),
+        '260023000200000000000000a100000000000000070041006e0061006e0061006e0061000000'),
+    'builder_right_bad': (34, lambda: struct.pack('<QQ', 2, 999999),
+        '1600240002000000000000003f420f00000000001f00'),
+    'read_post_invalid': (80, lambda: struct.pack('<QQQQ', 2, 2, 0, 0),
+        '1f005200020000000000000002000000000000000000000000000000003a00'),
+    'retrieve_post_invalid': (65, lambda: struct.pack('<QQQQ', 2, 2, 0, 0),
+        '1f004300020000000000000002000000000000000000000000000000003700'),
+    'detach_attachment_invalid': (68, lambda: struct.pack('<QQQQQ', 2, 2, 0, 0, 0),
+        '270046000200000000000000020000000000000000000000000000000000000000000000003e00'),
+    'archive_post_invalid': (83, lambda: struct.pack('<QQQQ', 2, 2, 0, 0),
+        '1f005500020000000000000002000000000000000000000000000000005700'),
+    'mark_post_type_invalid': (86, lambda: struct.pack('<QQQQ', 2, 2, 0, 0),
+        '1f005800020000000000000002000000000000000000000000000000004e00'),
+    'subtract_pawn_invalid': (46, lambda: struct.pack('<QQQ', 2, 0, 0) + bytes([0]) + u64q(0) + struct.pack('<q', 0),
+        '0e00300002000000000000002500'),
+    'restore_pawn_invalid': (49, lambda: struct.pack('<QQ', 2, 0) + bytes([0, 0]) + struct.pack('<Qq', 0, 0),
+        '0e00330002000000000000002600'),
+    'guild_notify_invalid': (131, lambda: struct.pack('<QQ', 2, 0) + wstr('hello'),
+        '16008500020000000000000000000000000000006c00'),
+    'flagbearer_invalid': (110, lambda: struct.pack('<QQQ', 2, 0, 0) + bytes([1]) + struct.pack('<QQI', 0, 0, 0),
+        '1700700002000000000000000000000000000000000400'),
+    'make_craft_invalid': (161, lambda: struct.pack('<Q', 2) + wstr('x') + struct.pack('<QQ', 0, 0) + struct.pack('<iihi', 0, 0, 0, 0),
+        '1a00a30002000000000000000100780000000000000000007d00'),
+    'take_ranking_invalid': (107, lambda: struct.pack('<QQQQ', 2, 0, 0, 0) + struct.pack('<iHHiq', 0, 0, 0, 0, 0),
+        '15006d000200000000000000000000000000000000'),
+    'load_guild_list_invalid': (89, lambda: u64q(0xffffffffffffffff),
+        '06005b006100'),
+    'ranking_log_invalid': (101, lambda: struct.pack('<HQ', 0, 0),
+        '060067000400'),
+    'register_uniform_invalid': (188, lambda: struct.pack('<QQQH', 2, 0, 0, 0),
+        '1e00be000200000000000000000000000000000000000000000000008b00'),
+    'put_uniform_invalid': (191, lambda: struct.pack('<QQQi', 2, 0, 0, 0),
+        '1e00c1000200000000000000000000000000000000000000000000008d00'),
+    'load_guild_member_invalid': (92, lambda: u64q(0),
+        '0e005e0000000000000000006200'),
+    'load_guild_contents_invalid': (95, lambda: u64q(0),
+        '0e00610000000000000000006300'),
+    'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
+        '16009400020000000000000000000000000000007400'),
+}
+
+def recv_raw(sock, timeout=3):
+    sock.settimeout(timeout)
+    head = b''
+    while len(head) < 2:
+        c = sock.recv(2 - len(head))
+        if not c: return None
+        head += c
+    total = struct.unpack('<H', head)[0]
+    data = b''
+    while len(data) < total - 2:
+        c = sock.recv(total - 2 - len(data))
+        if not c: return None
+        data += c
+    return head + data
+
+passed = 0
+for name, (cmd, build, expected) in CASES.items():
+    try:
+        s = socket.create_connection(('127.0.0.1', PORT), 3)
+        s.sendall(frame(cmd, build()))
+        got = recv_raw(s)
+        s.close()
+    except Exception as e:
+        if name in ('retrieve_faction_stats', 'check_post_capacity'):
+            print('DEBUG', name, type(e).__name__, str(e))
+        got = None
+    g = got.hex() if got else 'NONE'
+    ok = g == expected
+    passed += ok
+    print(('PASS' if ok else 'FAIL'), name, '' if ok else f'got={g} want={expected}')
+
+print(f'ORACLE BATCH: {passed}/{len(CASES)} PASS')
+sys.exit(0 if passed == len(CASES) else 1)
