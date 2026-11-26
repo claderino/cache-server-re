@@ -2314,6 +2314,8 @@ bool HandleGameTryWarehouseItemAcquisitionExact(blood::Session* s, blood::Packet
                 L"cache packet handler", fn);
     } else {
         LogLine(0, kGameFile, 0x10b2, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x10b4, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
     }
     LogLine(1, kGameFile, 0x10d8, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)s;
