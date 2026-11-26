@@ -67,6 +67,7 @@
 | SeasonGuildRankingLogList port | direct oracle probe (101) | byte-identical reply + logs |
 | LoadGuildList invalid path | direct oracle probe (89) | byte-identical reply + logs |
 | ContractGuildUniform invalid | direct oracle probe (173) | no reply + identical logs |
+| Fragment no-reply (176/200) | direct oracle probe (176/200) | no reply + identical logs |
 
 ## E2E checks
 

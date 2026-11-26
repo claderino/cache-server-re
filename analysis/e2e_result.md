@@ -754,6 +754,19 @@ identical `CachePacketHandler.cpp 4034/4048` and `JobContext.cpp 3166` logs.
 **Limitation:** the full valid contract transaction (with base params) is not
 reproduced.
 
+## Fragment-packet no-reply paths (cmd 176 / 200)
+
+`DonateGuildUniformMaterial` and `TryWarehouseItemAcquisition` both require
+fragmented packets like cmd 55/140. Non-fragment packets send no reply. Added
+exact handlers; both binaries now produce no reply with identical logs:
+
+```
+176: CachePacketHandler.cpp 4054 / 4066 / 4069
+200: CachePacketHandler.cpp 4262 / 4274 / 4276
+```
+
+**Limitation:** the full fragment transactions are not reproduced.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
