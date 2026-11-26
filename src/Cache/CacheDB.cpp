@@ -912,6 +912,43 @@ int CacheDB_LoadGuildMembers(long long guildId, std::vector<GuildMemberRow>& out
     return ret;
 }
 
+int CacheDB_WithdrawGuildBank(long long guildId, int itemDataId, short itemLevel, long long amount) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[6] = {0,0,0,0,0,0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_WithdrawFromGuildBankByManager(?,?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[1]);
+        if (!RcOk(rc)) break;
+        int type = 1;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(type), 0, &type, sizeof(type), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(itemDataId), 0, &itemDataId, sizeof(itemDataId), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(itemLevel), 0, &itemLevel, sizeof(itemLevel), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 6, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(amount), 0, &amount, sizeof(amount), &ind[5]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_GuildExists(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

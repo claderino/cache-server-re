@@ -580,6 +580,21 @@ success orig/ours = 5e005d0056000000b01b0f00000000000200a10000000000000001791e04
 LOGS: 2772/2785/2815/2818 and 2823/2825 identical
 ```
 
+## WithdrawFromGuildBankByManager (cmd 146) — new port
+
+Format `hqqihq` (`[tid q][guildId q][itemDataId i][itemLevel h][amount q]`).
+Added `CacheDB_WithdrawGuildBank` calling
+`usp_WithdrawFromGuildBankByManager` and
+`WithdrawFromGuildBankByManagerJob::verifyParameter` (reason `0x74`).
+
+```
+invalid orig/ours = 16009400020000000000000000000000000000007400
+db-fail  orig/ours = 160094000200000000000000b01b0f00000000000300
+success  orig/ours = 140093000200000000000000b11b0f0000000000
+DB: GuildBank amount 10 -> 6 for both
+LOGS: 3492/3508/3512/3520 and verifyParameter 2878 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

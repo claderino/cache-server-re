@@ -74,6 +74,7 @@ struct GuildMemberRow {
     wchar_t name[64];
 };
 int CacheDB_LoadGuildMembers(long long guildId, std::vector<GuildMemberRow>& out);
+int CacheDB_WithdrawGuildBank(long long guildId, int itemDataId, short itemLevel, long long amount);
 int CacheDB_DeleteCharacterSimple(long long pcId);
 int CacheDB_RestoreCharacterSimple(long long pcId);
 int CacheDB_RetrieveFactionStatistics(std::vector<std::pair<int, long long>>& out);

@@ -79,6 +79,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[131] = &HandleGameUpdateGuildNotificationExact;
     g_gameHandlers[110] = &HandleGameUpdateGuildFlagBearerExact;
     g_gameHandlers[92] = &HandleGameLoadGuildMemberListExact;
+    g_gameHandlers[146] = &HandleGameWithdrawGuildBankExact;
     g_gameHandlers[83] = &HandleGameArchivePostExact;
     g_gameHandlers[86] = &HandleGameChangePostTypeExact;
     g_gameHandlers[68] = &HandleGameDetachPostAttachmentExact;
@@ -1658,6 +1659,52 @@ bool HandleGameLoadGuildMemberListExact(blood::Session* s, blood::Packet* packet
             L"[%s], %s; sent load guild member list success ack, guildId:0x%I64X, loadedGuildMemberCount:%d",
             L"cache packet handler", fn, guildId, (int)rows.size());
     LogLine(1, kGameFile, 0xb02, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameWithdrawGuildBankExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0, itemLevel = 0;
+    blood::u64 tid = 0, guildId = 0, amount = 0;
+    blood::u32 itemDataId = 0;
+    const wchar_t* fn = L"HandleCacheGame_WithdrawFromGuildBankByManagerReq";
+    LogLine(1, kGameFile, 0xda4, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqihq", &cmd, &tid, &guildId,
+                                 &itemDataId, &itemLevel, &amount)) {
+        LogLine(0, kGameFile, 0xdb1, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x94, tid, guildId, 2);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xdb4,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d",
+            L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount);
+    int ret = 0;
+    bool valid = guildId > 0 && amount > 0 && (int)itemDataId >= 0 &&
+                 ((int)itemDataId == 0 ? (int)itemLevel == 0 : (int)itemLevel > 0);
+    if (!valid) {
+        LogLine(0, L"JobContext.cpp", 0xb3e,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d",
+                L"job context", L"WithdrawFromGuildBankByManagerJob::verifyParameter",
+                tid, guildId, (int)itemDataId, (int)itemLevel, amount);
+        ret = 0x74;
+    } else {
+        ret = CacheDB_WithdrawGuildBank((long long)guildId, (int)itemDataId,
+                                        (short)itemLevel, (long long)amount);
+        if (ret != 0) ret = 3;
+    }
+    if (ret == 0) {
+        SendFmt(s, "hqq", 0x93, tid, guildId);
+        LogLine(3, kGameFile, 0xdb8,
+                L"[%s], %s; sent withdraw from guild bank by manager success ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d",
+                L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount);
+        LogLine(1, kGameFile, 0xdc0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hqqE", 0x94, tid, guildId, ret);
+        LogLine(3, kGameFile, 0xdbc,
+                L"[%s], %s; sent withdraw from guild bank by manager failure ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, failReason:%d",
+                L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount, ret);
+        LogLine(1, kGameFile, 0xdc0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    }
     return true;
 }
 
