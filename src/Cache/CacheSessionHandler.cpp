@@ -1022,6 +1022,13 @@ bool HandleGameChangePostTypeExact(blood::Session* s, blood::Packet* packet) {
         SendFmt(s, "hqQqqE", 0x58, tid, postKind, pcId, postId, 2);
         return true;
     }
+    if (postKind > 1 || pcId < 1 || postId < 1) {
+        LogLine(0, kGameFile, 0x9c8,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
+                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+        SendFmt(s, "hqQqqE", 0x58, tid, postKind, pcId, postId, 0x4e);
+        return true;
+    }
     LogLine(0, kGameFile, 0x9c3,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
             L"cache packet handler", fn, tid, (int)postKind, pcId, postId);

@@ -521,6 +521,17 @@ det77   orig/ours = 16004f00020000000000000000000000000000004900
 E2E regression: 8/8 PASS
 ```
 
+## MarkPostTypeToExpress (cmd 86) validation
+
+The handler had no validation path and sent reason `0x4f` for every case; the
+original rejects structurally invalid requests first with reason `0x4e`:
+
+```
+invalid  orig/ours = 1f005800020000000000000002000000000000000000000000000000004e00
+no-pc    orig/ours = 1f005800020002000000000000000074000000000000001100000000004f00
+LOG invalid: CachePacketHandler.cpp,2504 identical
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

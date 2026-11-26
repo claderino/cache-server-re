@@ -50,6 +50,7 @@
 | Pawn invalid reasons | direct oracle probe (40/43/46/49) | byte-identical reasons + failure ack |
 | Post validation reasons | direct oracle probe (65/68/80) | byte-identical reasons + logs, DBDIFF 5/5 |
 | Post item detach + crash | direct oracle probe (74/77/83) | byte-identical reasons + logs, no crash |
+| MarkPostType validation | direct oracle probe (86) | byte-identical reasons + logs |
 
 ## E2E checks
 
