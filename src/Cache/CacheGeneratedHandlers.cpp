@@ -120,14 +120,14 @@ bool HandleGenerated_game_1(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_HelloReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hhhihs", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_HelloReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -180,14 +180,14 @@ bool HandleGenerated_game_10(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_UpdateCacheNotify");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hQCqqchb;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_UpdateCacheNotify");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -200,14 +200,14 @@ bool HandleGenerated_game_11(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DeleteCacheNotify");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hCqqc;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DeleteCacheNotify");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -220,14 +220,14 @@ bool HandleGenerated_game_12(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_InsertCacheReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqcE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_InsertCacheReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -240,14 +240,14 @@ bool HandleGenerated_game_15(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_UnloadCacheNotify");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hCqqc;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_UnloadCacheNotify");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -260,7 +260,7 @@ bool HandleGenerated_game_16(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x1a8, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_CreateCharacterReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiqqobCcCqb;;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x1a8, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_CreateCharacterReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -280,7 +280,7 @@ bool HandleGenerated_game_19(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x213, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DeleteCharacterReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqocccscc", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x213, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DeleteCharacterReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -300,7 +300,7 @@ bool HandleGenerated_game_22(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x237, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RestoreCharacterReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x237, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RestoreCharacterReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -320,14 +320,14 @@ bool HandleGenerated_game_25(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x373, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_LoadCharacterReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x373, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_LoadCharacterReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_LoadCharacterMileageDepositRetryList");
+    const char* sql = FindProcSql("usp_LoadCompletedTakeAchievementReward");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -340,14 +340,14 @@ bool HandleGenerated_game_28(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x437, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_UnloadCharacterReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x437, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_UnloadCharacterReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -360,7 +360,7 @@ bool HandleGenerated_game_31(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x45a, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RetrieveCharacterInfoReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqsQqh", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x45a, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RetrieveCharacterInfoReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -380,7 +380,7 @@ bool HandleGenerated_game_34(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x47a, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RetrieveBuilderRightReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqsh", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x47a, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RetrieveBuilderRightReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -420,7 +420,7 @@ bool HandleGenerated_game_40(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x514, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_CancelPawnReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqqcq", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x514, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_CancelPawnReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -440,7 +440,7 @@ bool HandleGenerated_game_43(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x54e, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_AddPawnMoneyReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqcqQq", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x54e, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_AddPawnMoneyReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -460,7 +460,7 @@ bool HandleGenerated_game_46(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x586, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_SubtractPawnMoneyReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqcqQq", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x586, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_SubtractPawnMoneyReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -480,7 +480,7 @@ bool HandleGenerated_game_49(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x5be, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RestorePawnReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqCcqQ;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x5be, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RestorePawnReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -500,7 +500,7 @@ bool HandleGenerated_game_52(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x60b, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_CheckPostCapacityReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x60b, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_CheckPostCapacityReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -520,14 +520,14 @@ bool HandleGenerated_game_55(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x645, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DeliverPostReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiqcchqosshqsssCQQqihqs;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x645, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DeliverPostReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_RegisterPost");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -540,14 +540,14 @@ bool HandleGenerated_game_59(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RetrievePostCountReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqiiiiii", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RetrievePostCountReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -560,14 +560,14 @@ bool HandleGenerated_game_62(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RetrievePostBriefListReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RetrievePostBriefListReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_LoadPostList");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -580,14 +580,14 @@ bool HandleGenerated_game_65(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_RetrievePostReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiqQqqqQQcqqqccQhqssssCQqihqsQ;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_RetrievePostReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_ReadPost");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -600,14 +600,14 @@ bool HandleGenerated_game_68(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DetachPostAttachmentReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqQqqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DetachPostAttachmentReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_TryPostItemDetachment");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -640,14 +640,14 @@ bool HandleGenerated_game_74(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DetachPostItemForInsertReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqQqqcb", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DetachPostItemForInsertReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_TryPostItemDetachment");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -660,14 +660,14 @@ bool HandleGenerated_game_77(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DetachPostItemForUpdateReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqQqqcqhb", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DetachPostItemForUpdateReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_TryPostItemDetachment");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -680,7 +680,7 @@ bool HandleGenerated_game_80(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_ReadPostReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqQqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_ReadPostReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -700,7 +700,7 @@ bool HandleGenerated_game_83(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_ArchivePostReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqQqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_ArchivePostReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -720,14 +720,14 @@ bool HandleGenerated_game_86(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_MarkPostTypeToExpressReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqQqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_MarkPostTypeToExpressReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_ChangePostType");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -740,14 +740,14 @@ bool HandleGenerated_game_89(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xaa6, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_LoadGuildListReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiCqccsqqqcqcqcqsiiiiqhCihq;Cchiiiiii;;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xaa6, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_LoadGuildListReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_LoadGuildList");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -760,7 +760,7 @@ bool HandleGenerated_game_92(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xad4, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_LoadGuildMemberListReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiqCqchhhshch;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xad4, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_LoadGuildMemberListReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -780,14 +780,14 @@ bool HandleGenerated_game_95(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xb0f, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_LoadGuildContentsListReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xb0f, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_LoadGuildContentsListReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_LoadGuildMemberList");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -847,7 +847,7 @@ bool HandleGenerated_game_104(blood::Session* s, blood::Packet* p) {
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_UpdateSeasonContentsGuildCombatRecord");
+    const char* sql = FindProcSql("usp_InsertSeasonContentsGuildCombatRecord");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);
@@ -900,7 +900,7 @@ bool HandleGenerated_game_113(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xba5, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_CreateGuildReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqccsqsiiii", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xba5, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_CreateGuildReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -920,7 +920,7 @@ bool HandleGenerated_game_116(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xbd8, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DeleteGuildReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xbd8, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DeleteGuildReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -940,7 +940,7 @@ bool HandleGenerated_game_119(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xbfc, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_JoinGuildReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqcQE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xbfc, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_JoinGuildReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -980,7 +980,7 @@ bool HandleGenerated_game_125(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xc50, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DelegateGuildLeaderReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xc50, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DelegateGuildLeaderReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1020,7 +1020,7 @@ bool HandleGenerated_game_131(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xcbf, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_UpdateGuildNotificationMessageReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xcbf, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_UpdateGuildNotificationMessageReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1040,7 +1040,7 @@ bool HandleGenerated_game_134(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xce3, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_UpdateGuildGradeAuthorityReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqiiiiE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xce3, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_UpdateGuildGradeAuthorityReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1060,7 +1060,7 @@ bool HandleGenerated_game_137(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xd0a, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_UpdateGuildMemberGradeReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqQE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xd0a, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_UpdateGuildMemberGradeReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1080,7 +1080,7 @@ bool HandleGenerated_game_140(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xd2f, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_DepositInGuildBankReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiqqqsqCQqqcbhbhss;Cihi;", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xd2f, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_DepositInGuildBankReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1120,7 +1120,7 @@ bool HandleGenerated_game_146(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xda4, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_WithdrawFromGuildBankByManagerReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqihq", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xda4, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_WithdrawFromGuildBankByManagerReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1160,7 +1160,7 @@ bool HandleGenerated_game_152(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xe2e, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_AssentGuildCraftReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqsqcc", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xe2e, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_AssentGuildCraftReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1220,7 +1220,7 @@ bool HandleGenerated_game_161(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xf02, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_MakeGuildCraftReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqsqqiihi", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xf02, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_MakeGuildCraftReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1240,7 +1240,7 @@ bool HandleGenerated_game_164(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0xf2e, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_FinishGuildCraftReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqE", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0xf2e, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_FinishGuildCraftReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1280,7 +1280,7 @@ bool HandleGenerated_game_170(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_AbandonGuildCraftReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hqqqqQQ", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x33, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_AbandonGuildCraftReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
@@ -1480,14 +1480,14 @@ bool HandleGenerated_game_200(blood::Session* s, blood::Packet* p) {
     LogLine(1, L"CachePacketHandler.cpp", 0x10a6, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", L"HandleCacheGame_TryWarehouseItemAcquisitionReq");
     std::vector<DbParam> values;
-    if (!DecomposeGeneric(p, "hiqqqQqqcbhbhss", values)) {
+    if (!DecomposeGeneric(p, "h", values)) {
         LogLine(0, L"CachePacketHandler.cpp", 0x10a6, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", L"HandleCacheGame_TryWarehouseItemAcquisitionReq");
         blood::u16 cmd = blood::Packet_GetCommand(p);
         SendFmt(s, "hh", 3, 2);
         return true;
     }
-    const char* sql = FindProcSql("usp_RetrieveBuilderRight");
+    const char* sql = FindProcSql("usp_BeginPropertyTransaction");
     int ret = sql ? CacheDB_CallProcGeneric(sql, values) : 0;
     unsigned long long tid = values.size() > 2 ? values[2].num : 0;
     SendFmt(s, "hqh", (blood::u16)(blood::Packet_GetCommand(p) + 1), tid, (blood::u16)ret);

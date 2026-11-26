@@ -34,8 +34,11 @@ Raw output: `analysis/e2e_result.md`.
   remaining entries are genuinely empty in the original table. Generated handlers
   decompose the original wire format, invoke the matching stored procedure and emit
   the original `<BEGIN>` / `<END PACKET HANDLER>` log lines with recovered file/line.
-- 248 stored-procedure SQL escapes were extracted from `db.c` into `CacheProcTable`;
-  `CacheDB_CallProcGeneric` binds typed parameters (bounded by the `?` placeholders).
+- 266 stored-procedure SQL escapes were extracted from all decompiled modules into
+  `CacheProcTable`; `CacheDB_CallProcGeneric` binds typed parameters (bounded by the
+  `?` placeholders). Handler→job→procedure mapping from `framework.c` replaced the
+  fallback procedure for 17 handlers; only 12 unnamed (RVA-only) commands and the
+  hand-written builder-right override still use the generic fallback.
 - Oracle differential on a *copy* of the original binary: hello success, hello failure
   and gate hello replies are byte-identical; normalized startup logs are 13/13 identical;
   all handshake handler log lines match verbatim.

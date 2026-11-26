@@ -50,8 +50,10 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
 - CancelPawn (cmd 40) and RestorePawn (cmd 49, `C...;` repeat block): byte-identical
   replies and real `PawnState` transitions (`..\tests\e2e\cancel_pawn_diff.ps1`,
   `..\tests\e2e\restore_pawn_diff.ps1`).
-- All 69 populated game commands in the dumped table resolve to handlers; 248 stored
-  procedures from the original `db.c` are callable via the generated proc table.
+- All 69 populated game commands in the dumped table resolve to handlers; 266 stored
+  procedures recovered from the decompiled modules are callable via the generated
+  proc table, with handler→job→procedure mapping replacing the generic fallback for
+  all named command families.
 
 ## Scope
 

@@ -7,12 +7,16 @@ src = r'C:\serverside_re\cache\src\Cache'
 
 # ---------- load manifests --------------------------------------------------------------------
 formats = json.load(open(os.path.join(base, 'decompose_formats.json'), encoding='utf-8'))
+job_map = json.load(open(os.path.join(base, 'handler_job_proc2.json'), encoding='utf-8'))
 db_c = open(os.path.join(base, 'decomp', 'db.c'), encoding='utf-8', errors='replace').read()
 handler_c = open(os.path.join(base, 'decomp', 'handler.c'), encoding='utf-8', errors='replace').read()
 tables = open(os.path.join(base, 'command_tables.txt'), encoding='utf-16', errors='replace').read()
 
 # ---------- all stored procedures -------------------------------------------------------------
-sql_full = sorted(set(re.findall(r'\{\?=CALL dbo\.usp_[A-Za-z0-9_]+\([^)]*\)\}', db_c)))
+import glob
+all_decomp = ''.join(open(f, encoding='utf-8', errors='replace').read()
+                     for f in glob.glob(os.path.join(base, 'decomp', '*.c')))
+sql_full = sorted(set(re.findall(r'\{\?=CALL dbo\.usp_[A-Za-z0-9_]+\([^)]*\)\}', all_decomp)))
 sqls = [(re.search(r'usp_[A-Za-z0-9_]+', q).group(0), q) for q in sql_full]
 print('SQL procedures found:', len(sqls))
 
@@ -102,6 +106,29 @@ for section, cmd, rva, name in entries:
     fmts = formats.get(name, [])
     dec_fmt = fmts[0] if fmts else 'h'
     proc = proc_for(name)
+    if name in job_map and job_map[name]['procs']:
+        proc = job_map[name]['procs'][0]
+    manual = {
+        'HandleCacheGame_HelloReq': None,
+        'HandleCacheGame_UpdateCacheNotify': None,
+        'HandleCacheGame_DeleteCacheNotify': None,
+        'HandleCacheGame_InsertCacheReq': None,
+        'HandleCacheGame_UnloadCacheNotify': None,
+        'HandleCacheGame_UnloadCharacterReq': None,
+        'HandleCacheGame_RetrievePostCountReq': None,
+        'HandleCacheGame_DeliverPostReq': 'usp_RegisterPost',
+        'HandleCacheGame_RetrievePostBriefListReq': 'usp_LoadPostList',
+        'HandleCacheGame_RetrievePostReq': 'usp_ReadPost',
+        'HandleCacheGame_DetachPostAttachmentReq': 'usp_TryPostItemDetachment',
+        'HandleCacheGame_DetachPostItemForInsertReq': 'usp_TryPostItemDetachment',
+        'HandleCacheGame_DetachPostItemForUpdateReq': 'usp_TryPostItemDetachment',
+        'HandleCacheGame_MarkPostTypeToExpressReq': 'usp_ChangePostType',
+        'HandleCacheGame_LoadGuildListReq': 'usp_LoadGuildList',
+        'HandleCacheGame_LoadGuildContentsListReq': 'usp_LoadGuildMemberList',
+        'HandleCacheGame_TryWarehouseItemAcquisitionReq': 'usp_BeginPropertyTransaction',
+    }
+    if name in manual:
+        proc = manual[name] or ''
     file, begin = lines_for(name, '<BEGIN PACKET HANDLER>')
     _, end = lines_for(name, '<END PACKET HANDLER>')
     fn = f'HandleGenerated_{section}_{cmd}'

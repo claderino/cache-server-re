@@ -1,0 +1,259 @@
+{
+ "HandleCacheGame_PreLoadSeasonContentsCombatRecordReq": {
+  "jobs": [
+   "PreLoadSeasonContentsCombatRecordJob"
+  ],
+  "procs": [
+   "usp_PreLoadSeasonContentsCombatRecord"
+  ]
+ },
+ "HandleCacheGame_PutCostumeIntoClosetReq": {
+  "jobs": [
+   "PutCostumeIntoClosetJob"
+  ],
+  "procs": [
+   "usp_TryToPutCostumeIntoCloset"
+  ]
+ },
+ "HandleCacheGame_TakeCostumeFromClosetReq": {
+  "jobs": [
+   "TakeCostumeFromClosetJob"
+  ],
+  "procs": [
+   "usp_TryToTakeCostumeFromCloset"
+  ]
+ },
+ "HandleCacheGame_LoadCharacterReq": {
+  "jobs": [
+   "LoadCompletedAchievementRewardJob",
+   "LoadCraftListJob",
+   "LoadCraftUnionJob",
+   "LoadDuelBotTrainingRoomScoreJob",
+   "LoadSeasonContentsCombatRecordJob",
+   "LoadSeasonContentsTimeAttackRecordJob"
+  ],
+  "procs": [
+   "usp_LoadCompletedTakeAchievementReward",
+   "usp_LoadSeasonContentsTimeAttackRecord"
+  ]
+ },
+ "HandleCacheGame_LoadSeasonContentsGuildRankingRewardListReq": {
+  "jobs": [
+   "LoadSeasonContentsGuildRankingRewardListJob"
+  ],
+  "procs": [
+   "usp_RetrieveSeasonContentsGuildRankingReward"
+  ]
+ },
+ "HandleCacheGame_LoadSeasonContentsGuildRankingLogListReq": {
+  "jobs": [
+   "LoadSeasonContentsGuildRankingLogListJob"
+  ],
+  "procs": [
+   "usp_LoadSeasonContentsGuildRankingLog"
+  ]
+ },
+ "HandleCacheGame_UpdateSeasonContentsGuildCombatRecordReq": {
+  "jobs": [
+   "UpdateSeasonContentsGuildCombatRecordJob"
+  ],
+  "procs": [
+   "usp_InsertSeasonContentsGuildCombatRecord",
+   "usp_InsertSeasonContentsGuildCombatRecordWithRanking",
+   "usp_UpdateSeasonContentsGuildCombatRecord",
+   "usp_UpdateSeasonContentsGuildCombatRecordWithRanking"
+  ]
+ },
+ "HandleCacheGame_TakeRankingRewardForGuildReq": {
+  "jobs": [
+   "TakeRankingRewardForGuildJob"
+  ],
+  "procs": [
+   "usp_TakeSeasonContentsGuildRankingReward"
+  ]
+ },
+ "HandleCacheGame_UpdateGuildFlagBearerReq": {
+  "jobs": [
+   "UpdateGuildFlagBearerJob"
+  ],
+  "procs": [
+   "usp_UpdateGuildPartyBattleFlagBearer"
+  ]
+ },
+ "HandleCacheGame_ContractGuildUniformReq": {
+  "jobs": [
+   "ContractGuildUniformJob"
+  ],
+  "procs": [
+   "usp_ContractGuildUniform"
+  ]
+ },
+ "HandleCacheGame_DonateGuildUniformMaterialReq": {
+  "jobs": [
+   "DonateGuildUniformMaterialJob"
+  ],
+  "procs": [
+   "usp_TryToDonateGuildUniformMaterial"
+  ]
+ },
+ "HandleCacheGame_AbandonGuildUniformReq": {
+  "jobs": [
+   "AbandonGuildUniformJob"
+  ],
+  "procs": [
+   "usp_AbandonGuildUniform"
+  ]
+ },
+ "HandleCacheGame_MakeGuildUniformReq": {
+  "jobs": [
+   "MakeGuildUniformJob"
+  ],
+  "procs": [
+   "usp_MakeGuildUniform"
+  ]
+ },
+ "HandleCacheGame_FinishGuildUniformReq": {
+  "jobs": [
+   "FinishGuildUniformJob"
+  ],
+  "procs": [
+   "usp_FinishGuildUniform"
+  ]
+ },
+ "HandleCacheGame_RegisterGuildUniformReq": {
+  "jobs": [
+   "RegisterGuildUniformJob"
+  ],
+  "procs": [
+   "usp_RegisterGuildUniform"
+  ]
+ },
+ "HandleCacheGame_PutOnGuildUniformReq": {
+  "jobs": [
+   "PutOnGuildUniformJob"
+  ],
+  "procs": [
+   "usp_PutOnGuildUniform"
+  ]
+ },
+ "HandleCacheGame_RegisterGuildUniformWithDeletionReq": {
+  "jobs": [
+   "RegisterGuildUniformWithDeletionJob"
+  ],
+  "procs": [
+   "usp_RegisterGuildUniformWithDeletion"
+  ]
+ },
+ "HandleCacheGame_IncreaseGuildUniformRegistrationQuotaReq": {
+  "jobs": [
+   "IncreaseGuildUniformRegistrationQuotaJob"
+  ],
+  "procs": [
+   "usp_TryToIncreaseGuildUniformRegistrationQuota"
+  ]
+ },
+ "HandleCacheGame_FinishMileageDepositNotify": {
+  "jobs": [
+   "UpdateMileageDepositStateToTheDepositSuccessJob"
+  ],
+  "procs": [
+   "usp_UpdateMileageDepositStateToTheDepositSuccess"
+  ]
+ },
+ "HandleCacheGame_FailMileageDepositNotify": {
+  "jobs": [
+   "UpdateMileageDepositStateToTheDepositFailJob"
+  ],
+  "procs": [
+   "usp_UpdateMileageDepositStateToTheDepositFail"
+  ]
+ },
+ "HandleCacheGame_UpdateSeasonContentsCombatRecordReq": {
+  "jobs": [
+   "UpdateSeasonContentsCombatRecordJob"
+  ],
+  "procs": [
+   "usp_InsertSeasonContentsCombatRecord",
+   "usp_InsertSeasonContentsCombatRecordWithRanking",
+   "usp_UpdateSeasonContentsCombatRecord",
+   "usp_UpdateSeasonContentsCombatRecordWithRanking"
+  ]
+ },
+ "HandleCacheGame_UpdateSeasonContentsTimeAttackRecordReq": {
+  "jobs": [
+   "UpdateSeasonContentsTimeAttackRecordJob"
+  ],
+  "procs": [
+   "usp_InsertSeasonContentsTimeAttackRecord",
+   "usp_InsertSeasonContentsTimeAttackRecordWithRanking",
+   "usp_UpdateSeasonContentsTimeAttackRecord",
+   "usp_UpdateSeasonContentsTimeAttackRecordWithRanking"
+  ]
+ },
+ "HandleCacheGame_UpdateDuelBotTrainingRoomScoreReq": {
+  "jobs": [
+   "UpdateDuelBotTrainingRoomScoreJob"
+  ],
+  "procs": [
+   "usp_InsertDuelBotTrainingRoomScore",
+   "usp_UpdateDuelBotTrainingRoomScore"
+  ]
+ },
+ "HandleCacheGame_RegisterCraftReq": {
+  "jobs": [
+   "RegisterCraftJob"
+  ],
+  "procs": [
+   "usp_TryToRegisterCraft"
+  ]
+ },
+ "HandleCacheGame_TakeCraftReq": {
+  "jobs": [
+   "TakeCraftJob"
+  ],
+  "procs": [
+   "usp_TryToTakeCraft"
+  ]
+ },
+ "HandleCacheGame_AbortCraftReq": {
+  "jobs": [
+   "AbortCraftJob"
+  ],
+  "procs": [
+   "usp_AbortCraft"
+  ]
+ },
+ "HandleCacheGame_JoinCraftUnionReq": {
+  "jobs": [
+   "JoinCraftUnionJob"
+  ],
+  "procs": [
+   "usp_JoinCraftUnion"
+  ]
+ },
+ "HandleCacheGame_LeaveCraftUnionReq": {
+  "jobs": [
+   "LeaveCraftUnionJob"
+  ],
+  "procs": [
+   "usp_LeaveCraftUnion"
+  ]
+ },
+ "HandleCacheGame_RecoverUncompletedCraftReq": {
+  "jobs": [
+   "RecoverUncompletedCraftJob"
+  ],
+  "procs": [
+   "usp_RollbackToRegisterCraft",
+   "usp_RollforwardToTakeCraft"
+  ]
+ },
+ "HandleCacheGame_TencentLoadGuildMemberListReq": {
+  "jobs": [
+   "Tencent_LoadGuildMemberListJob"
+  ],
+  "procs": [
+   "usp_Tencent_LoadGuildMemberList"
+  ]
+ }
+}
