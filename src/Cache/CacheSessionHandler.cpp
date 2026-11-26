@@ -64,6 +64,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[80] = &HandleGameReadPostExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankExact;
     g_gameHandlers[152] = &HandleGameAssentGuildCraftExact;
+    g_gameHandlers[170] = &HandleGameAbandonGuildCraftExact;
 }
 void CacheGameChannelMgr_Shutdown() {
     EnterCriticalSection(&g_gameChannelLock);
@@ -563,6 +564,29 @@ bool HandleGameAssentGuildCraftExact(blood::Session* s, blood::Packet* packet) {
     else
         SendFmt(s, "hqqqsqE", 0x9a, tid, guildId, pcId, name, craftId, ret);
     LogLine(1, kGameFile, 0xe50, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameAbandonGuildCraftExact(blood::Session* s, blood::Packet* packet) {
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, craftId = 0, pcId = 0;
+    unsigned char craftScale = 0, contractType = 0;
+    const wchar_t* fn = L"HandleCacheGame_AbandonGuildCraftReq";
+    LogLine(1, kGameFile, 0xf9e, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    if (!blood::Packet_Decompose(packet, "hqqqqQQ", &cmd, &tid, &guildId, &craftId, &pcId,
+                                 &craftScale, &contractType)) {
+        LogLine(0, kGameFile, 0xfae, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqqqE", 0xac, tid, guildId, craftId, pcId, 2);
+        return true;
+    }
+    int ret = CacheDB_AbandonGuildCraft((long long)pcId, (long long)craftId,
+                                        (long long)guildId, craftScale, contractType);
+    if (ret == 0)
+        SendFmt(s, "hqqqq", 0xab, tid, guildId, craftId, pcId);
+    else
+        SendFmt(s, "hqqqqE", 0xac, tid, guildId, craftId, pcId, 3);
+    LogLine(1, kGameFile, 0xfbc, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

@@ -47,6 +47,8 @@ int CacheDB_DepositGuildBank(long long guildId, unsigned char transactionType,
 int CacheDB_AssentGuildCraft(long long pcId, long long craftId, const wchar_t* name,
                              short unionType, short countLimit);
 bool CacheDB_GuildExists(long long guildId);
+int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guildId,
+                              unsigned char craftScale, unsigned char contractType);
 
 extern int g_worldClusterId;
 extern int g_worldCount;

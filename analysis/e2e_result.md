@@ -136,6 +136,17 @@ orig = 34009a00 0200... e703... 0100... 0600 Tester 0100... 7800
 ours = 34009a00 0200... e703... 0100... 0600 Tester 0100... 7800
 ```
 
+## AbandonGuildCraft (cmd 170) differential
+
+Decoded field order `hqqqqQQ` by oracle: `[tid q][guildId q][craftId q][pcId q][scale u8][type u8]`.
+With a non-leader PC both daemons emit the identical failure frame through
+`usp_AbandonGuildCraft` (DB unchanged):
+
+```
+orig = 2600ac00 0200... a500... 0600... 0100... 0300
+ours = 2600ac00 0200... a500... 0600... 0100... 0300
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
