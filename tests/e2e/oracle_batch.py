@@ -105,6 +105,9 @@ CASES = {
     'report_post_detach_invalid': (71,
         lambda: struct.pack('<QQQQ', 2, 0, 0, 0),
         '270049000200000000000000000000000000000000000000000000000001000000000000000200'),
+    # UpdateSeasonContentsGuildCombatRecord (104) short payload: no reply.
+    'update_guild_combat_invalid': (104,
+        lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

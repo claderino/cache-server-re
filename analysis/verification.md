@@ -71,6 +71,7 @@
 | GuildRankingLogList populated | seeded PlayerType=2 row | byte-identical 128-byte reply + empty pagination + logs |
 | LeaveGuild failure paths | invalid params + proc failure | byte-identical 31-byte replies + logs |
 | ReportPostDetachmentResult invalid | structured differential payload | byte-identical 39-byte reply + logs |
+| UpdateSeasonGuildCombatRecord invalid | short repeat-format payload | no reply + identical logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |
 | LoadGuildContentsList populated | guild 6 (craft/assent/materials/product) | byte-identical 247-byte reply + logs; product mutations also agree |
 | DeliverPost single-fragment | fragment probe | byte-identical reply + logs |

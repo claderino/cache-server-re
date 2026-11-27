@@ -67,6 +67,7 @@ bool HandleGameTryWarehouseItemAcquisitionExact(blood::Session*, blood::Packet*)
 bool HandleGameIncreaseGuildUniformQuotaExact(blood::Session*, blood::Packet*);
 bool HandleGameLeaveGuildExact(blood::Session*, blood::Packet*);
 bool HandleGameReportPostDetachmentExact(blood::Session*, blood::Packet*);
+bool HandleGameUpdateSeasonGuildCombatRecordExact(blood::Session*, blood::Packet*);
 bool HandleGameArchivePostExact(blood::Session*, blood::Packet*);
 bool HandleGameChangePostTypeExact(blood::Session*, blood::Packet*);
 bool HandleGameDetachPostAttachmentExact(blood::Session*, blood::Packet*);

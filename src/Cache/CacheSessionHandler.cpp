@@ -93,6 +93,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[101] = &HandleGameLoadSeasonGuildRankingLogListExact;
     g_gameHandlers[122] = &HandleGameLeaveGuildExact;
     g_gameHandlers[71] = &HandleGameReportPostDetachmentExact;
+    g_gameHandlers[104] = &HandleGameUpdateSeasonGuildCombatRecordExact;
     g_gameHandlers[89] = &HandleGameLoadGuildListExact;
     g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[176] = &HandleGameDonateGuildUniformMaterialExact;
@@ -2297,6 +2298,19 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
     }
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameUpdateSeasonGuildCombatRecordExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_UpdateSeasonContentsGuildCombatRecordReq";
+    LogLine(1, kGameFile, 0xb69, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    // The request is a three-step repeat-format decomposition; short or
+    // malformed payloads fail step 2 and the original sends no reply.
+    LogLine(0, L"JobContext.cpp", 0x1615,
+            L"[%s], %s; failed to decompose update season contents guild combat record packet (step2)",
+            L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::Initialize");
+    LogLine(1, kGameFile, 0xb77, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s; (void)packet;
     return true;
 }
 

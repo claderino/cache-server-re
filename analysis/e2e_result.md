@@ -1106,6 +1106,15 @@ Request format `hqQqqqQ`; on decompose failure the original logs only
 Exact handler added; with the structured differential payload the reply is
 byte-identical (39 bytes, reason 2) and the log set matches. Oracle batch 40/40.
 
+## UpdateSeasonContentsGuildCombatRecord (cmd 104) no-reply path
+
+The request uses a three-step repeat-format decomposition
+`hqQchiiiiiiQchqsqqqhcqss`; short payloads fail step 2. Exact handler added:
+logs `CachePacketHandler.cpp 2921`, `JobContext.cpp 5653` (step2 failure) and
+`CachePacketHandler.cpp 2935`, sends no reply. Byte-identical to the original
+for the differential payload. **Limitation:** valid full payloads still take
+the failure path. Oracle batch 41/41.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
