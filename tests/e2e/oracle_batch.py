@@ -112,6 +112,11 @@ CASES = {
     'update_guild_level_invalid': (128,
         lambda: struct.pack('<QQQQ', 2, 0, 0, 0),
         '210082000200000000000000000000000000000000000000000000000000006a00'),
+    # Fragment-based craft commands: non-fragment payload -> no reply.
+    'contract_guild_craft_invalid': (149, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
+    'donate_craft_normal_invalid': (155, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
+    'donate_craft_brand_invalid': (158, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
+    'take_guild_craft_invalid': (167, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

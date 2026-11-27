@@ -1124,6 +1124,22 @@ BEGIN 3205 / decomposed 3219 / `UpdateGuildLevelJob::verifyParameter` at
 log lines byte-identical. Oracle batch 42/42. **Limitation:** valid parameters
 still take the failure path.
 
+## Craft fragment commands (cmd 149/155/158/167) no-reply paths
+
+All four are fragment-based: a non-fragment request logs BEGIN / "invalid packet
+from peer" / END and produces no reply. Added shared
+`FragmentInvalidPacketNoReply()` plus exact handlers and registrations:
+
+```
+149 HandleCacheGame_ContractGuildCraftReq           3526 / 3538 / 3540
+155 HandleCacheGame_DonateGuildCraftNormalMaterialReq 3670 / 3682 / 3684
+158 HandleCacheGame_DonateGuildCraftBrandMaterialReq  3756 / 3768 / 3770
+167 HandleCacheGame_TakeGuildCraftReq               3918 / 3930 / 3932
+```
+
+Replies (none) and logs byte-identical for all four; four oracle cases added
+(batch 46/46). **Limitation:** valid fragment payloads are not processed.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

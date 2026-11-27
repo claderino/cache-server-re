@@ -95,6 +95,10 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[71] = &HandleGameReportPostDetachmentExact;
     g_gameHandlers[104] = &HandleGameUpdateSeasonGuildCombatRecordExact;
     g_gameHandlers[128] = &HandleGameUpdateGuildLevelExact;
+    g_gameHandlers[149] = &HandleGameContractGuildCraftExact;
+    g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
+    g_gameHandlers[158] = &HandleGameDonateCraftBrandExact;
+    g_gameHandlers[167] = &HandleGameTakeGuildCraftExact;
     g_gameHandlers[89] = &HandleGameLoadGuildListExact;
     g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[176] = &HandleGameDonateGuildUniformMaterialExact;
@@ -2300,6 +2304,36 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
+}
+
+static bool FragmentInvalidPacketNoReply(blood::Session* s, blood::Packet* packet,
+                                         const wchar_t* fn, int beginLine,
+                                         int invalidLine, int endLine) {
+    LogLine(1, kGameFile, (unsigned short)beginLine,
+            L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(0, kGameFile, (unsigned short)invalidLine,
+            L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
+    LogLine(1, kGameFile, (unsigned short)endLine,
+            L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s; (void)packet;
+    return true;
+}
+
+bool HandleGameContractGuildCraftExact(blood::Session* s, blood::Packet* packet) {
+    return FragmentInvalidPacketNoReply(s, packet,
+        L"HandleCacheGame_ContractGuildCraftReq", 0xdc6, 0xdd2, 0xdd4);
+}
+bool HandleGameDonateCraftNormalExact(blood::Session* s, blood::Packet* packet) {
+    return FragmentInvalidPacketNoReply(s, packet,
+        L"HandleCacheGame_DonateGuildCraftNormalMaterialReq", 0xe56, 0xe62, 0xe64);
+}
+bool HandleGameDonateCraftBrandExact(blood::Session* s, blood::Packet* packet) {
+    return FragmentInvalidPacketNoReply(s, packet,
+        L"HandleCacheGame_DonateGuildCraftBrandMaterialReq", 0xeac, 0xeb8, 0xeba);
+}
+bool HandleGameTakeGuildCraftExact(blood::Session* s, blood::Packet* packet) {
+    return FragmentInvalidPacketNoReply(s, packet,
+        L"HandleCacheGame_TakeGuildCraftReq", 0xf4e, 0xf5a, 0xf5c);
 }
 
 bool HandleGameUpdateGuildLevelExact(blood::Session* s, blood::Packet* packet) {
