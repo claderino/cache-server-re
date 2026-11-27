@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <map>
 #include <stdio.h>
 #include <time.h>
 #include <vector>
@@ -2138,20 +2139,18 @@ bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session* s, blood::P
     return true;
 }
 
+enum FragmentStatus { FRAG_INVALID = 0, FRAG_INCOMPLETE = 1, FRAG_COMPLETE = 2 };
+static FragmentStatus AccumulateFragment(blood::Session* s, blood::Packet* packet);
+
 bool HandleGameDeliverPostExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_DeliverPostReq";
     LogLine(1, kGameFile, 0x645, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    // Fragment wire layout: [u16 size][u16 cmd][u32 flag][data]; a single
-    // complete fragment carries flag == data length (> 0).
-    bool validFragment = false;
-    if (packet && packet->current && packet->current->size >= 10) {
-        const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
-        unsigned int flag = 0;
-        memcpy(&flag, raw + 2, 4);
-        int dataLen = (int)packet->current->size - 8;
-        if ((int)flag == dataLen && dataLen > 0) validFragment = true;
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_INCOMPLETE) {
+        LogLine(1, kGameFile, 0x65a, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
     }
-    if (validFragment) {
+    if (frag == FRAG_COMPLETE) {
         LogLine(1, kGameFile, 0x687,
                 L"[%s], %s; decomposed post data packet, gameTid:0x0, postKind:1, postId:0x0, invoiceId:0x0, serviceId:0x0, postType:0, deliveryReason:0, postHint:0, senderServiceType:3, senderWid:0, senderPcId:0x0, senderAccountId:00000000-0000-0000-0000-000000000000, senderWorldName:, senderName:, recipientPcId:0x0, recipientName:, postStatus:0",
                 L"cache packet handler", fn);
@@ -2173,6 +2172,43 @@ bool HandleGameDeliverPostExact(blood::Session* s, blood::Packet* packet) {
     return true;
 }
 
+// Receive-side fragment reassembly, mirroring FragmentPacketConcatenater.
+// Wire layout: [u16 size][u16 cmd][u32 flag][data]; flag > 0 announces the
+// total data length, flag == -1 means MORE_DATA, flag == 0 means END_DATA.
+struct FragmentState {
+    int total;
+    std::vector<unsigned char> data;
+};
+static std::map<blood::u64, FragmentState> g_fragmentStates;
+
+static FragmentStatus AccumulateFragment(blood::Session* s, blood::Packet* packet) {
+    if (!packet || !packet->current || packet->current->size < 10) return FRAG_INVALID;
+    const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
+    int flag = (int)(raw[2] | (raw[3] << 8) | (raw[4] << 16) | ((unsigned)raw[5] << 24));
+    int dataLen = (int)packet->current->size - 8;
+    blood::u64 key = s ? s->id : 0;
+    FragmentState& st = g_fragmentStates[key];
+    if (flag > 0) {
+        st.total = flag;
+        st.data.clear();
+    } else if (flag == 0 || flag == -1) {
+        if (st.total <= 0) { g_fragmentStates.erase(key); return FRAG_INVALID; }
+    } else {
+        g_fragmentStates.erase(key);
+        return FRAG_INVALID;
+    }
+    st.data.insert(st.data.end(), raw + 8, raw + 8 + dataLen);
+    if ((int)st.data.size() > st.total) {
+        g_fragmentStates.erase(key);
+        return FRAG_INVALID;
+    }
+    if ((int)st.data.size() == st.total) {
+        g_fragmentStates.erase(key);
+        return FRAG_COMPLETE;
+    }
+    return FRAG_INCOMPLETE;
+}
+
 static bool IsCompleteSingleFragment(blood::Packet* packet) {
     if (!packet || !packet->current || packet->current->size < 10) return false;
     const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
@@ -2185,15 +2221,21 @@ static bool IsCompleteSingleFragment(blood::Packet* packet) {
 bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_DepositInGuildBankReq";
     LogLine(1, kGameFile, 0xd2f, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    if (IsCompleteSingleFragment(packet)) {
-        // The inner payload is too short to decompose; the original logs only
-        // BEGIN and returns without a reply.
-        (void)s;
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_INCOMPLETE) {
+        LogLine(1, kGameFile, 0xd43, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    if (frag == FRAG_COMPLETE) {
+        LogLine(0, L"PropertyTransactionJobContext.cpp", 0x74,
+                L"[%s], %s; failed to verify sync context, transactionType:2, syncContext:0x%016I64X, syncCount:0",
+                L"prop tran job", L"PropertyTransactionJobContext::verifyParameter", 0x2f568e0ULL);
+        SendFmt(s, "hiqqqsEC", 0x8e, 30, 0ULL, 0ULL, 0ULL, L"", 0x5c, 0);
+        LogLine(1, kGameFile, 0xd7b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s;
     return true;
 }
 
@@ -2335,41 +2377,66 @@ bool HandleGameContractGuildUniformExact(blood::Session* s, blood::Packet* packe
 bool HandleGameDonateGuildUniformMaterialExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_DonateGuildUniformMaterialReq";
     LogLine(1, kGameFile, 0xfd6, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    if (IsCompleteSingleFragment(packet)) {
-        (void)s;
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_INCOMPLETE) {
+        LogLine(1, kGameFile, 0xfeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    if (frag == FRAG_COMPLETE) {
+        LogLine(1, L"PropertyTransactionJobContext.cpp", 0x322,
+                L"[%s], %s; decomposed packet, gameTid:0x0, guildId:0x0, uniformId:0x0, pcId:0x0, itemAmountLimit:0, materialCount:0",
+                L"prop tran job", L"DonateGuildUniformMaterialJob::Initialize");
+        LogLine(0, L"PropertyTransactionJobContext.cpp", 0x74,
+                L"[%s], %s; failed to verify sync context, transactionType:9, syncContext:0x%016I64X, syncCount:0",
+                L"prop tran job", L"PropertyTransactionJobContext::verifyParameter", 0x2f568e0ULL);
+        LogLine(3, L"PropertyTransactionJobContext.cpp", 0x353,
+                L"[%s], %s; sent donate guild uniform material failure ack, gameTid:0x0, guildId:0x0, uniformId:0x0, pcId:0x0, itemAmountLimit:0, materialCount:0",
+                L"prop tran job", L"DonateGuildUniformMaterialJob::ReplyFailure");
+        SendFmt(s, "hiqqqqEC", 0xb2, 36, 0ULL, 0ULL, 0ULL, 0ULL, 0x5c, 0);
+        LogLine(1, kGameFile, 0xffc, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
     LogLine(0, kGameFile, 0xfe2, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xfe5, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s;
     return true;
 }
 
 bool HandleGameIncreaseGuildUniformQuotaExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_IncreaseGuildUniformRegistrationQuotaReq";
     LogLine(1, kGameFile, 0x107a, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    if (IsCompleteSingleFragment(packet)) {
-        (void)s;
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_INCOMPLETE) {
+        LogLine(1, kGameFile, 0x108f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    if (frag == FRAG_COMPLETE) {
+        LogLine(1, L"PropertyTransactionJobContext.cpp", 0x3c3,
+                L"[%s], %s; decomposed packet, gameTid:0x0, guildId:0x0, pcId:0x0, increasedRegistrationQuota:0, defaultRegistrationQuota:0, maxRegistrationQuota:0",
+                L"prop tran job", L"IncreaseGuildUniformRegistrationQuotaJob::Initialize");
+        LogLine(0, L"PropertyTransactionJobContext.cpp", 0x74,
+                L"[%s], %s; failed to verify sync context, transactionType:11, syncContext:0x%016I64X, syncCount:0",
+                L"prop tran job", L"PropertyTransactionJobContext::verifyParameter", 0x29068e0ULL);
+        LogLine(3, L"PropertyTransactionJobContext.cpp", 0x3e9,
+                L"[%s], %s; sent increase guild uniform registration quota failure ack, gameTid:0x0, guildId:0x0, pcId:0x0, increasedRegistrationQuota:0, defaultRegistrationQuota:0, maxRegistrationQuota:0",
+                L"prop tran job", L"IncreaseGuildUniformRegistrationQuotaJob::ReplyFailure");
+        SendFmt(s, "hiqqqEC", 0xc7, 28, 0ULL, 0ULL, 0ULL, 0x5c, 0);
+        LogLine(1, kGameFile, 0x10a0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
     LogLine(0, kGameFile, 0x1086, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0x1089, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s;
     return true;
 }
 
 bool HandleGameTryWarehouseItemAcquisitionExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_TryWarehouseItemAcquisitionReq";
     LogLine(1, kGameFile, 0x10a6, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    bool validFragment = false;
-    if (packet && packet->current && packet->current->size >= 10) {
-        const unsigned char* raw = reinterpret_cast<const unsigned char*>(packet->current->fields);
-        unsigned int flag = 0;
-        memcpy(&flag, raw + 2, 4);
-        int dataLen = (int)packet->current->size - 8;
-        if ((int)flag == dataLen && dataLen > 0) validFragment = true;
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_INCOMPLETE) {
+        LogLine(1, kGameFile, 0x10ba, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
     }
-    if (validFragment) {
+    if (frag == FRAG_COMPLETE) {
         LogLine(0, kGameFile, 0x10c9,
                 L"[%s], %s; failed to decompose sync param, gameTid:0x0",
                 L"cache packet handler", fn);

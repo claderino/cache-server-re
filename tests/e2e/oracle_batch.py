@@ -18,6 +18,13 @@ def wstr(s):
 
 def u64q(v): return struct.pack('<Q', v)
 
+def frag2(cmd, flag1=4, flag2=0, data=b'\x00\x00'):
+    """Two fragments: FIRST announces total data length, END closes it."""
+    def one(f):
+        payload = struct.pack('<H', cmd) + struct.pack('<I', f & 0xffffffff) + data
+        return struct.pack('<H', len(payload) + 2) + payload
+    return ('RAW', one(flag1) + one(flag2))
+
 # name: (cmd, payload builder, expected full frame hex)
 CASES = {
     'retrieve_faction_stats': (7, lambda: b'',
@@ -77,6 +84,15 @@ CASES = {
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.
     'load_guild_list_empty': (89, lambda: u64q(990138),
         '0a005a00020000000000'),
+    # Multi-fragment (FIRST total=4, END=0) reassembled transaction failures.
+    'deposit_bank_frag': (140, lambda: frag2(140),
+        '26008e001e00000000000000000000000000000000000000000000000000000000005c000000'),
+    'donate_uniform_frag': (176, lambda: frag2(176),
+        '2c00b2002400000000000000000000000000000000000000000000000000000000000000000000005c000000'),
+    'increase_quota_frag': (197, lambda: frag2(197),
+        '2400c7001c0000000000000000000000000000000000000000000000000000005c000000'),
+    'deliver_post_frag': (55, lambda: frag2(55),
+        '0e00390000000000000000002c00'),
 }
 
 def recv_raw(sock, timeout=3):
@@ -98,7 +114,11 @@ passed = 0
 for name, (cmd, build, expected) in CASES.items():
     try:
         s = socket.create_connection(('127.0.0.1', PORT), 3)
-        s.sendall(frame(cmd, build()))
+        built = build()
+        if isinstance(built, tuple) and built and built[0] == 'RAW':
+            s.sendall(built[1])
+        else:
+            s.sendall(frame(cmd, built))
         got = recv_raw(s)
         s.close()
     except Exception as e:

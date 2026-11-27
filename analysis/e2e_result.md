@@ -983,6 +983,29 @@ key=-1  SAME reply 06005b006100 and logs (CachePacketHandler.cpp 2763/2766,
         JobContext.cpp 1309) — previously our reply log used wrong file/line
 ```
 
+## Multi-fragment reassembly for cmd 55/140/176/200 (now ported)
+
+Recovered the receive-side fragment protocol: `[u16 size][u16 cmd][u32 flag][data]`
+where `flag > 0` announces the total data length, `flag == -1` is MORE_DATA and
+`flag == 0` is END_DATA. A two-fragment request (`FIRST total=4`, `END=0`) makes
+the original reassemble a 4-byte zero payload and complete the transaction.
+Added a per-session `FragmentState` accumulator and wired all five fragment
+handlers to the INCOMPLETE / COMPLETE / INVALID paths.
+
+```
+55   complete: 0e00390000000000000000002c00
+140  complete: 26008e001e00000000000000000000000000000000000000000000000000000000005c000000
+176  complete: 2c00b2002400000000000000000000000000000000000000000000000000000000000000000000005c000000
+197  complete: 2400c7001c0000000000000000000000000000000000000000000000000000005c000000
+200  complete: no reply
+```
+
+All replies byte-identical. Logs match exactly (including the
+`syncContext:0x0000000002F568E0` pointer field) for 140 (`3375/3395` then
+`PropertyTransactionJobContext.cpp 116` / `3451`), 176 (`4054/4075` then
+`802/116/851` / `4092`), 197 (`4218/4239` then `963/116/1001` / `4256`) and 200
+(`4262/4282` then `4297` / `4312`). Four deterministic oracle cases added.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
