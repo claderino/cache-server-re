@@ -25,6 +25,14 @@ def frag2(cmd, flag1=4, flag2=0, data=b'\x00\x00'):
         return struct.pack('<H', len(payload) + 2) + payload
     return ('RAW', one(flag1) + one(flag2))
 
+def frag2_values(cmd, values):
+    """Two fragments carrying a full u64 value list as the reassembled payload."""
+    data = b''.join(struct.pack('<Q', v) for v in values)
+    def one(f):
+        payload = struct.pack('<H', cmd) + struct.pack('<I', f) + data
+        return struct.pack('<H', len(payload) + 2) + payload
+    return ('RAW', one(len(data)) + one(0))
+
 # name: (cmd, payload builder, expected full frame hex)
 CASES = {
     'retrieve_faction_stats': (7, lambda: b'',
@@ -93,6 +101,14 @@ CASES = {
         '2400c7001c0000000000000000000000000000000000000000000000000000005c000000'),
     'deliver_post_frag': (55, lambda: frag2(55),
         '0e00390000000000000000002c00'),
+    # Non-degenerate payload: reply echoes tid/guildId/pcId from the request.
+    'increase_quota_frag_values': (197,
+        lambda: frag2_values(197, (2, 6, 171, 100)),
+        '2400c7001c00000002000000000000000600000000000000ab000000000000005c000000'),
+    'deposit_bank_frag_values': (140,
+        lambda: frag2_values(140, (2, 6, 171, 100)), 'NONE'),
+    'donate_uniform_frag_values': (176,
+        lambda: frag2_values(176, (2, 6, 171, 100)), 'NONE'),
 }
 
 def recv_raw(sock, timeout=3):

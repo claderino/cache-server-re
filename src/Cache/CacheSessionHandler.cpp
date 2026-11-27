@@ -2219,6 +2219,13 @@ struct FragmentState {
     std::vector<unsigned char> data;
 };
 static std::map<blood::u64, FragmentState> g_fragmentStates;
+static std::map<blood::u64, std::vector<unsigned char> > g_lastFragmentData;
+
+static const std::vector<unsigned char>* LastFragmentData(blood::Session* s) {
+    std::map<blood::u64, std::vector<unsigned char> >::const_iterator it =
+        g_lastFragmentData.find(s ? s->id : 0);
+    return it == g_lastFragmentData.end() ? NULL : &it->second;
+}
 
 static FragmentStatus AccumulateFragment(blood::Session* s, blood::Packet* packet) {
     if (!packet || !packet->current || packet->current->size < 10) return FRAG_INVALID;
@@ -2236,12 +2243,13 @@ static FragmentStatus AccumulateFragment(blood::Session* s, blood::Packet* packe
         g_fragmentStates.erase(key);
         return FRAG_INVALID;
     }
-    st.data.insert(st.data.end(), raw + 8, raw + 8 + dataLen);
+    st.data.insert(st.data.end(), raw + 6, raw + 6 + dataLen);
     if ((int)st.data.size() > st.total) {
         g_fragmentStates.erase(key);
         return FRAG_INVALID;
     }
     if ((int)st.data.size() == st.total) {
+        g_lastFragmentData[key] = st.data;
         g_fragmentStates.erase(key);
         return FRAG_COMPLETE;
     }
@@ -2266,6 +2274,18 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
         return true;
     }
     if (frag == FRAG_COMPLETE) {
+        const std::vector<unsigned char>* data = LastFragmentData(s);
+        if (data && data->size() >= 32) {
+            unsigned long long tid = 0, gid = 0, pcid = 0;
+            memcpy(&tid, data->data(), 8);
+            memcpy(&gid, data->data() + 8, 8);
+            memcpy(&pcid, data->data() + 16, 8);
+            LogLine(0, kGameFile, 0xd54,
+                    L"[%s], %s; failed to decompose sync params in packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, pcName:, depositQuota:0",
+                    L"cache packet handler", fn, tid, gid, pcid);
+            LogLine(1, kGameFile, 0xd7b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(0, L"PropertyTransactionJobContext.cpp", 0x74,
                 L"[%s], %s; failed to verify sync context, transactionType:2, syncContext:0x%016I64X, syncCount:0",
                 L"prop tran job", L"PropertyTransactionJobContext::verifyParameter", 0x2f568e0ULL);
@@ -2422,6 +2442,23 @@ bool HandleGameDonateGuildUniformMaterialExact(blood::Session* s, blood::Packet*
         return true;
     }
     if (frag == FRAG_COMPLETE) {
+        unsigned long long tid = 0, gid = 0, uid = 0, pcid = 0;
+        const std::vector<unsigned char>* data = LastFragmentData(s);
+        if (data && data->size() >= 32) {
+            memcpy(&tid, data->data(), 8);
+            memcpy(&gid, data->data() + 8, 8);
+            memcpy(&uid, data->data() + 16, 8);
+            memcpy(&pcid, data->data() + 24, 8);
+            LogLine(1, L"PropertyTransactionJobContext.cpp", 0x322,
+                    L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X, itemAmountLimit:0, materialCount:0",
+                    L"prop tran job", L"DonateGuildUniformMaterialJob::Initialize",
+                    tid, gid, uid, pcid);
+            LogLine(0, L"PropertyTransactionJobContext.cpp", 0x325,
+                    L"[%s], %s; failed to decompose packet; sync params",
+                    L"prop tran job", L"DonateGuildUniformMaterialJob::Initialize");
+            LogLine(1, kGameFile, 0xffc, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            return true;
+        }
         LogLine(1, L"PropertyTransactionJobContext.cpp", 0x322,
                 L"[%s], %s; decomposed packet, gameTid:0x0, guildId:0x0, uniformId:0x0, pcId:0x0, itemAmountLimit:0, materialCount:0",
                 L"prop tran job", L"DonateGuildUniformMaterialJob::Initialize");
@@ -2449,16 +2486,26 @@ bool HandleGameIncreaseGuildUniformQuotaExact(blood::Session* s, blood::Packet* 
         return true;
     }
     if (frag == FRAG_COMPLETE) {
+        unsigned long long tid = 0, gid = 0, pcid = 0, quota = 0;
+        const std::vector<unsigned char>* data = LastFragmentData(s);
+        if (data && data->size() >= 32) {
+            memcpy(&tid, data->data(), 8);
+            memcpy(&gid, data->data() + 8, 8);
+            memcpy(&pcid, data->data() + 16, 8);
+            memcpy(&quota, data->data() + 24, 8);
+        }
         LogLine(1, L"PropertyTransactionJobContext.cpp", 0x3c3,
-                L"[%s], %s; decomposed packet, gameTid:0x0, guildId:0x0, pcId:0x0, increasedRegistrationQuota:0, defaultRegistrationQuota:0, maxRegistrationQuota:0",
-                L"prop tran job", L"IncreaseGuildUniformRegistrationQuotaJob::Initialize");
+                L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, increasedRegistrationQuota:%I64d, defaultRegistrationQuota:0, maxRegistrationQuota:0",
+                L"prop tran job", L"IncreaseGuildUniformRegistrationQuotaJob::Initialize",
+                tid, gid, pcid, quota);
         LogLine(0, L"PropertyTransactionJobContext.cpp", 0x74,
                 L"[%s], %s; failed to verify sync context, transactionType:11, syncContext:0x%016I64X, syncCount:0",
-                L"prop tran job", L"PropertyTransactionJobContext::verifyParameter", 0x29068e0ULL);
+                L"prop tran job", L"PropertyTransactionJobContext::verifyParameter", 0x2c868e0ULL);
         LogLine(3, L"PropertyTransactionJobContext.cpp", 0x3e9,
-                L"[%s], %s; sent increase guild uniform registration quota failure ack, gameTid:0x0, guildId:0x0, pcId:0x0, increasedRegistrationQuota:0, defaultRegistrationQuota:0, maxRegistrationQuota:0",
-                L"prop tran job", L"IncreaseGuildUniformRegistrationQuotaJob::ReplyFailure");
-        SendFmt(s, "hiqqqEC", 0xc7, 28, 0ULL, 0ULL, 0ULL, 0x5c, 0);
+                L"[%s], %s; sent increase guild uniform registration quota failure ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, increasedRegistrationQuota:%I64d, defaultRegistrationQuota:0, maxRegistrationQuota:0",
+                L"prop tran job", L"IncreaseGuildUniformRegistrationQuotaJob::ReplyFailure",
+                tid, gid, pcid, quota);
+        SendFmt(s, "hiqqqEC", 0xc7, 28, tid, gid, pcid, 0x5c, 0);
         LogLine(1, kGameFile, 0x10a0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }

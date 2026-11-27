@@ -1045,6 +1045,21 @@ via `product_diff.ps1`; the initial `0x0c9095` byte pattern was `ItemDataID`
 daemons still agree byte-for-byte. Probe/proof tools: `craft_diff.ps1`,
 `product_diff.ps1`, `parse_craft95.py`, `contents_diff.py`.
 
+## Non-degenerate multi-fragment payloads (cmd 140/176/197)
+
+With a 32-byte reassembled payload (`tid=2, guildId=6, pcId=171, quota=100`)
+the original no longer takes the zero-payload path. Added `LastFragmentData()`
+and payload-driven behaviour:
+
+- 197: reply echoes `tid/guildId/pcId`, logs `PropertyTransactionJobContext.cpp
+  963/116/1001` with the real values — byte-identical.
+- 140: `CachePacketHandler.cpp 3412` "failed to decompose sync params", no reply.
+- 176: `PropertyTransactionJobContext.cpp 802/805`, no reply.
+
+Corrected the fragment payload offset from `fields+8` to `fields+6` (the
+`fields` array starts at the command word). Three deterministic oracle cases
+added; batch is 35/35.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
