@@ -1220,6 +1220,19 @@ the OUTPUT parameters. Added a `SQLMoreResults()` drain after the error before
 reading the bound OUTPUT buffers. Now the proc-failure log matches in full,
 including `banishMemberCount:1, lastUpdateTime:0x0`, with a byte-identical reply.
 
+## Generated-only commands 12 (InsertCache) and 37 (RegisterPawn)
+
+Both generated handlers returned false on proc/decompose failure, which made
+the daemon close the session instead of replying. Exact handlers added:
+- 37: request format `hqqqcqQQqqCcqi`; on failure logs 1181/1200/1292/1294
+  and replies 22-byte cmd `0x27` frame with failReason 2 (tid read from raw
+  packet even when decomposition fails, as the original does).
+- 12: logs 350/365/377 and replies 31-byte cmd `0x0e` frame with failReason 8.
+
+Both byte-identical in the differential sweep; two oracle cases added (55/55).
+Also fixed the sweep scripts' daemon-stop path filter and switched them to
+PowerShell `Start-Process` so their results are reliable.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

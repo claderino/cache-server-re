@@ -70,6 +70,8 @@ bool HandleGameReportPostDetachmentExact(blood::Session*, blood::Packet*);
 bool HandleGameUpdateSeasonGuildCombatRecordExact(blood::Session*, blood::Packet*);
 bool HandleGameUpdateGuildLevelExact(blood::Session*, blood::Packet*);
 bool HandleGameContractGuildCraftExact(blood::Session*, blood::Packet*);
+bool HandleGameRegisterPawnExact(blood::Session*, blood::Packet*);
+bool HandleGameInsertCacheExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftBrandExact(blood::Session*, blood::Packet*);
 bool HandleGameTakeGuildCraftExact(blood::Session*, blood::Packet*);

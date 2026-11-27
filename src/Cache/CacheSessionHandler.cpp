@@ -96,6 +96,8 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[104] = &HandleGameUpdateSeasonGuildCombatRecordExact;
     g_gameHandlers[128] = &HandleGameUpdateGuildLevelExact;
     g_gameHandlers[149] = &HandleGameContractGuildCraftExact;
+    g_gameHandlers[37] = &HandleGameRegisterPawnExact;
+    g_gameHandlers[12] = &HandleGameInsertCacheExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
     g_gameHandlers[158] = &HandleGameDonateCraftBrandExact;
     g_gameHandlers[167] = &HandleGameTakeGuildCraftExact;
@@ -2316,6 +2318,78 @@ static bool FragmentInvalidPacketNoReply(blood::Session* s, blood::Packet* packe
     LogLine(1, kGameFile, (unsigned short)endLine,
             L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)s; (void)packet;
+    return true;
+}
+
+bool HandleGameInsertCacheExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_InsertCacheReq";
+    unsigned long long pcId = 0;
+    if (packet && packet->current && packet->current->size >= 10)
+        memcpy(&pcId, packet->current->fields + 2, 8);
+    const wchar_t* detail = L"pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0";
+    LogLine(1, kGameFile, 0x15e,
+            L"[%s], %s; decomposed packet, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0",
+            L"cache packet handler", fn, pcId);
+    LogLine(0, kGameFile, 0x16d,
+            L"[%s], %s; failed to add insert cache operation, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0",
+            L"cache packet handler", fn, pcId);
+    std::vector<unsigned char> wire;
+    AppendU16(wire, 31); AppendU16(wire, 0x0e);
+    AppendU32(wire, (unsigned int)pcId); AppendU32(wire, 0);
+    AppendU64(wire, 0); AppendU32(wire, 0); AppendU32(wire, 0x7ff6);
+    wire.push_back(8); AppendU16(wire, 0);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = 31;
+        memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0x179,
+            L"[%s], %s; sent insert cache failure ack, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0, failReason:8",
+            L"cache packet handler", fn, pcId);
+    (void)detail;
+    return true;
+}
+
+bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RegisterPawnReq";
+    LogLine(1, kGameFile, 0x49d, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    blood::u16 cmd = 0, cc = 0;
+    blood::u64 tid = 0, a = 0, b = 0, c = 0, e = 0;
+    unsigned char d = 0, k = 0;
+    blood::u64 f = 0, g = 0, h = 0, i = 0, j = 0;
+    blood::u32 l = 0;
+    bool ok = blood::Packet_Decompose(packet, "hqqqcqQQqqCcqi", &cmd, &tid, &a,
+                                      &b, &d, &c, &e, &f, &g, &h, &i, &cc,
+                                      &k, &j, &l);
+    if (!ok) {
+        LogLine(0, kGameFile, 0x4b0, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        tid = 0;
+        if (packet && packet->current && packet->current->size >= 10)
+            memcpy(&tid, packet->current->fields + 2, 8);
+    }
+    std::vector<unsigned char> wire;
+    AppendU16(wire, 22); AppendU16(wire, 0x27);
+    AppendU32(wire, (unsigned int)tid);
+    for (int i = 0; i < 12; ++i) wire.push_back(0);
+    AppendU16(wire, 2);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = 22;
+        memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0x50c,
+            L"[%s], %s; sent pawn registration failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x0, economyServiceType:0, economyServiceId:0x0, pawnReason:0, pawnTarget:0, pawnMoneyAmount:0, feeMoneyAmount:0, pawnItemCount:0",
+            L"cache packet handler", fn, tid, 2);
+    LogLine(1, kGameFile, 0x50e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 

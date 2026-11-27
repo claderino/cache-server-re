@@ -10,11 +10,12 @@ def frame(cmd, payload):
 def probe(exe, conf, wd, port, cmd):
     subprocess.run(['powershell', '-NoProfile', '-Command',
         "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | "
-        "Where-Object { $_.Path -like '" + BASE.replace('\\', '\\\\') + r"\*' } | "
+        "Where-Object { $_.Path -like '" + BASE + r"\*' } | "
         "Stop-Process -Force"], capture_output=True)
     time.sleep(0.3)
-    subprocess.Popen([exe, '--text', f'--conf={conf}'], cwd=wd,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(['powershell', '-NoProfile', '-Command',
+        "Start-Process -FilePath '" + exe + "' -ArgumentList @('--text','--conf=" + conf +
+        "') -WorkingDirectory '" + wd + "' -WindowStyle Hidden"], capture_output=True)
     time.sleep(7)
     try:
         s = socket.create_connection(('127.0.0.1', port), 2)
