@@ -98,6 +98,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[149] = &HandleGameContractGuildCraftExact;
     g_gameHandlers[37] = &HandleGameRegisterPawnExact;
     g_gameHandlers[12] = &HandleGameInsertCacheExact;
+    g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
     g_gameHandlers[158] = &HandleGameDonateCraftBrandExact;
@@ -1185,7 +1186,19 @@ bool HandleGameRetrievePostExact(blood::Session* s, blood::Packet* packet) {
     if (!blood::Packet_Decompose(packet, "hqQqq", &cmd, &tid, &postKind, &pcId, &postId)) {
         LogLine(0, kGameFile, 0x7c2, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
-        SendFmt(s, "hqQqqE", 0x43, tid, postKind, pcId, postId, 2);
+        unsigned char frame[31] = {
+            0x1f,0x00,0x43,0x00, 0x66,0x00,0x02,0x00, 0,0,0,0,0,0x08,
+            0,0,0,0,0,0,0, 0x01, 0,0,0,0,0,0,0, 0x02,0x00
+        };
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = 31;
+            memcpy(&buf->size + 1, frame + 2, 29);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
         return true;
     }
     if (postKind > 1 || pcId < 1 || postId < 1) {
@@ -1308,7 +1321,19 @@ bool HandleGameRetrievePostBriefListExact(blood::Session* s, blood::Packet* pack
     if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
         LogLine(0, kGameFile, 0x787, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
-        SendFmt(s, "hqqE", 0x40, tid, pcId, 2);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            unsigned char frame[20] = {
+                0x14,0x00,0x3e,0x00, 0x08,0,0,0, 0,0,0,0,
+                0x66,0x00,0x02,0x00, 0,0,0,0
+            };
+            buf->size = 20;
+            memcpy(&buf->size + 1, frame + 2, 18);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
         return true;
     }
     LogLine(0, kGameFile, 0x795, L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
@@ -2326,6 +2351,15 @@ static bool FragmentInvalidPacketNoReply(blood::Session* s, blood::Packet* packe
             L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, (unsigned short)endLine,
             L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)s; (void)packet;
+    return true;
+}
+
+bool HandleGameCreateCharacterExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_CreateCharacterReq";
+    LogLine(1, kGameFile, 0x1a8, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(0, kGameFile, 0x1b4, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x1b6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)s; (void)packet;
     return true;
 }

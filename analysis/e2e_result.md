@@ -1310,6 +1310,20 @@ Seven oracle cases added (71/71).
 Remaining gaps from that sweep: 16, 59, 62, 65, 68 (non-deterministic), 80,
 83, 86.
 
+## More empty-payload gaps closed (16/62/65)
+
+- 16 `CreateCharacter`: original logs BEGIN / "invalid packet from peer" / END
+  and sends nothing; exact handler added.
+- 62 `RetrievePostBriefList`: original sends a 20-byte cmd `0x3e` frame.
+- 65 `RetrievePost`: original sends a 31-byte cmd `0x43` frame with partially
+  decomposed fields; exact deterministic frame added.
+
+Three oracle cases added (74/74).
+
+**Non-deterministic originals:** cmd 68 and cmds 80/83/86 emit uninitialised
+qwords in their failure frames that change on every identical request; exact
+byte parity is impossible for those fields.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

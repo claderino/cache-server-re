@@ -72,6 +72,7 @@ bool HandleGameUpdateGuildLevelExact(blood::Session*, blood::Packet*);
 bool HandleGameContractGuildCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameRegisterPawnExact(blood::Session*, blood::Packet*);
 bool HandleGameInsertCacheExact(blood::Session*, blood::Packet*);
+bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftBrandExact(blood::Session*, blood::Packet*);
