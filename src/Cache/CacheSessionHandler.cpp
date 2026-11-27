@@ -92,6 +92,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[140] = &HandleGameDepositInGuildBankExact;
     g_gameHandlers[101] = &HandleGameLoadSeasonGuildRankingLogListExact;
     g_gameHandlers[122] = &HandleGameLeaveGuildExact;
+    g_gameHandlers[71] = &HandleGameReportPostDetachmentExact;
     g_gameHandlers[89] = &HandleGameLoadGuildListExact;
     g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[176] = &HandleGameDonateGuildUniformMaterialExact;
@@ -2296,6 +2297,49 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
     }
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameReportPostDetachmentExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_ReportPostDetachmentResultReq";
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, q1 = 0, q2 = 0, q3 = 0, q4 = 0, q5 = 0;
+    bool ok = blood::Packet_Decompose(packet, "hqQqqqQ", &cmd, &tid, &q1,
+                                      &q2, &q3, &q4, &q5);
+    int reason = 2;
+    if (!ok) {
+        LogLine(0, kGameFile, 0x86a, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+    } else {
+        std::vector<DbParam> params;
+        DbParam p; p.text = NULL; p.kind = 0;
+        p.num = (long long)tid; params.push_back(p);
+        p.num = (long long)q1; params.push_back(p);
+        p.num = (long long)q2; params.push_back(p);
+        p.num = (long long)q3; params.push_back(p);
+        p.num = (long long)q4; params.push_back(p);
+        p.num = (long long)q5; params.push_back(p);
+        int ret = CacheDB_CallProcGeneric(
+            "{?=CALL dbo.usp_ReportPostDetachmentResult(?,?,?,?,?,?)}", params);
+        if (ret != 0) reason = ret;
+    }
+    std::vector<unsigned char> wire;
+    AppendU16(wire, 39);
+    AppendU16(wire, 0x49);
+    AppendU32(wire, (unsigned int)tid);
+    for (int i = 0; i < 21; ++i) wire.push_back(0);
+    wire.push_back(1);
+    for (int i = 0; i < 7; ++i) wire.push_back(0);
+    AppendU16(wire, (unsigned short)reason);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = (blood::u16)wire.size();
+        memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
     return true;
 }
 

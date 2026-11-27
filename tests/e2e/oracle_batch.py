@@ -101,6 +101,10 @@ CASES = {
     'leave_guild_proc_fail': (122,
         lambda: struct.pack('<QQQ', 2, 6, 171) + bytes([7, 8]) + struct.pack('<Q', 99),
         '1f007c0002000000000000000600000000000000ab00000000000000630300'),
+    # ReportPostDetachmentResult (71) decompose failure: compact failure ack.
+    'report_post_detach_invalid': (71,
+        lambda: struct.pack('<QQQQ', 2, 0, 0, 0),
+        '270049000200000000000000000000000000000000000000000000000001000000000000000200'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

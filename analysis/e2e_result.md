@@ -1098,6 +1098,14 @@ LOGS: CachePacketHandler.cpp 3125/3139/3144/3146 and
 Two deterministic oracle cases added (batch 39/39). The other seven generated
 gaps remain open.
 
+## ReportPostDetachmentResult (cmd 71) generated fallback replaced
+
+Request format `hqQqqqQ`; on decompose failure the original logs only
+`CachePacketHandler.cpp 2154` and sends a compact failure ack cmd `0x49`:
+`u16 len, u16 cmd, u32 tid, 21 zero bytes, u8 1, 7 zero bytes, u16 reason`.
+Exact handler added; with the structured differential payload the reply is
+byte-identical (39 bytes, reason 2) and the log set matches. Oracle batch 40/40.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
