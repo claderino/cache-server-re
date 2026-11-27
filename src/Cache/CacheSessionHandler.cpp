@@ -1414,10 +1414,11 @@ bool HandleGameRetrieveCharacterInfoExact(blood::Session* s, blood::Packet* pack
                 L"[%s], %s; sent character info retrieve success ack, gameTid:0x%I64X, characterName:%s, searchPurpose:%d, pcId:0x%I64X, worldId:%d",
                 L"cache packet handler", fn, tid, name, (int)purpose, pcId, worldId);
     } else {
-        SendFmt(s, "hqsQE", 0x21, tid, name, purpose, ret);
-        LogLine(0, kGameFile, 0x470,
+        int reason = (ret == 1) ? 0x1c : ((ret == 2) ? 0x1d : ret);
+        SendFmt(s, "hqsQE", 0x21, tid, name, purpose, reason);
+        LogLine(3, kGameFile, 0x470,
                 L"[%s], %s; sent character info retrieve failure ack, gameTid:0x%I64X, characterName:%s, searchPurpose:%d, failReason:%d",
-                L"cache packet handler", fn, tid, name, (int)purpose, ret);
+                L"cache packet handler", fn, tid, name, (int)purpose, reason);
     }
     LogLine(1, kGameFile, 0x474, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;

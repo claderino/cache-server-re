@@ -77,6 +77,7 @@
 | Craft fragments 149/155/158/167 valid | two-fragment 32-byte payload | byte-identical replies/no-replies + logs |
 | InsertCache (12) / RegisterPawn (37) invalid | structured differential payload | byte-identical failure replies + logs |
 | RestorePawn (49) invalid entry | structured payload | byte-identical reply + all seven log lines |
+| RetrieveCharacterInfo (31) | invalid/unknown/valid names | byte-identical replies + log level |
 | UpdateGuildLevel real payloads | anonymous/named/item variants | byte-identical replies + logs; 34-param proc bound with typed ODBC |
 | UpdateGuildLevel SUCCESS | reset bank, valid payment | byte-identical 55-byte reply + DB state (1000→900) + logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |

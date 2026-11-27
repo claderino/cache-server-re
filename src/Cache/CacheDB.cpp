@@ -336,7 +336,7 @@ int CacheDB_RetrieveCharacterInfo(const wchar_t* name, long long* pcId, int* wor
         if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba); break; }
         SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, pcId, sizeof(*pcId), &ind[2]);
         SQLBindCol(tx->stmt, 2, SQL_C_SLONG, worldId, sizeof(*worldId), &ind[3]);
-        if (SQLFetch(tx->stmt) != SQL_SUCCESS) ret = 1;
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) ret = 2;
         tx->colsBound = true;
     } while (false);
     ReleaseTransaction(tx);

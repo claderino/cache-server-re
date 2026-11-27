@@ -143,6 +143,15 @@ CASES = {
         '1f000e000200000000000000000000000000000000000000f67f0000080000'),
     'restore_pawn_invalid_entry': (49, lambda: struct.pack('<QQQQ', 2, 6, 171, 1),
         '0e00330002000000000000000200'),
+    # RetrieveCharacterInfo (31): invalid-name, unknown-name and success.
+    'retrieve_char_bad_name': (31, lambda: struct.pack('<QQQQ', 2, 6, 171, 1),
+        '1100210002000000000000000000001c00'),
+    'retrieve_char_unknown': (31,
+        lambda: struct.pack('<Q', 2) + struct.pack('<H', 6) + 'NoSuch'.encode('utf-16le') + struct.pack('<Q', 1),
+        '1d002100020000000000000006004e006f005300750063006800011d00'),
+    'retrieve_char_ok': (31,
+        lambda: struct.pack('<Q', 2) + struct.pack('<H', 6) + 'Auriel'.encode('utf-16le') + struct.pack('<Q', 1),
+        '2500200002000000000000000600410075007200690065006c0001ab00000000000000791e'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

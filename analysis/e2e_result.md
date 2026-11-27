@@ -1246,6 +1246,16 @@ A reliable 53-command structured sweep found nine further mismatches
 (12/31/37/40/49/52/68/143/152/170); 12, 37 and 49 are now closed, the rest
 remain open.
 
+## RetrieveCharacterInfo (cmd 31) reason codes fixed
+
+`usp_RetrieveCharacterInfo` returns 1 for an empty/invalid name and 0 with no
+row for an unknown name; the job maps these to failReason 28 (0x1c) and 29
+(0x1d) respectively. Updated `CacheDB_RetrieveCharacterInfo` to distinguish
+"no row" (2) from proc failure, mapped both in the handler, and corrected the
+failure log level from error to notice (matching `CachePacketHandler.cpp 1136`).
+Three variants byte-identical (invalid, unknown, valid `Auriel`); oracle batch
+59/59.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
