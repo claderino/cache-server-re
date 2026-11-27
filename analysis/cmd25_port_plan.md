@@ -1,0 +1,63 @@
+# cmd 25 (LoadCharacter) C++ port plan
+
+All offsets below are in the **reassembled logical stream** (defragmented from
+the 5 wire frames via `analysis/loadchar_decode.py`). Every section listed is
+already proven byte-exact from live `BlGame01_RE` data by the Python tools in
+`analysis/`. The remaining TODOs are the only blockers to a full port.
+
+## Verified composition recipe
+
+| Logical offset | Bytes | Source | Composer |
+|---|---:|---|---|
+| 0 | 535 | `CreatureProperty` (pcId) | `compose_base.py` |
+| 540 | 1203 | `WeaponProperty` (10 rows) | `compose_child.py 109 WeaponProperty 553 119 10` |
+| 1746 | 309 | `CostumeProperty` group A (4) | `compose_child.py 64 CostumeProperty 1746 74 4` |
+| 2042 | 1345 | `CostumeProperty` group B (18) | `compose_child.py 64 CostumeProperty 2042 74 18 10070` |
+| 3377 | 3913 | `GroceryProperty` (100) | `compose_child.py 29 GroceryProperty 3377 39 100` |
+| 7277 | 91 | `GroceryProperty` overflow (2) | `compose_child.py 29 GroceryProperty 7277 39 2 10070` |
+| 7358 | 1161 | `GemProperty` (14) | `compose_child.py 72 GemProperty 7358 82 14` |
+| 8509 | 3026 | `QuestProperty` (23) | `compose_child.py 121 QuestProperty 8509 131 23 0` — 5 flag bytes TODO |
+| 11522 | ~1480 | **TODO** small trailing child sections | see below |
+| 13002 | 2011 | `AccessoryProperty` (27) | `compose_child.py 64 AccessoryProperty 13002 74 27` |
+| 15000 | 1419 | `AccessoryProperty` group B (19) | `compose_child.py 64 AccessoryProperty 15000 74 19 10070` |
+| 16592 | 546 | `AcquiredSkill1` (41) | `compose_child.py 3 AcquiredSkill1 16592 13 41 0` |
+| 17128 | 754 | `AcquiredSkill2` (57) | `compose_child.py 3 AcquiredSkill2 17128 13 57 0` |
+| 18591 | 387 | season combat / time attack / duel bot | `compose_jobs.py` |
+| 18978 | 32 | **TODO** tail | — |
+
+## Generic child-section wire grammar (verified)
+
+- Per-record marker: `[u16 marker][u16 type][u16 count=1]`; marker is `7801`,
+  `10070`, or `0` depending on section.
+- DB values are patched into a fixed-layout record at discovered offsets.
+- A u16 **next-key pointer** holds `low16(id of next row)`; records are emitted
+  in ascending map-key order (`id`, or `data_id` where no `id` exists).
+- The last record carries an end sentinel.
+- Row selection must match wire records by `data_id` (some sections are
+  subsets of the table).
+
+## Remaining TODOs before C++ transcription
+
+1. **5 QuestProperty flag bytes** — consecutive mission-completion u8 flags
+   around record offset 29; auto-mapper collides with adjacent u16 slots.
+2. **~11522–13002 span** — small trailing child sections (`EffectProperty`,
+   `RecycleTimeProperty`, `DiscoveryArea`, `ActivatedTeleport`, `ClientOption`,
+   `SummonedProperty`, `ExtraCreatureProperty`, `ContentQuotaProperty`,
+   `SkillPage`, `QuestList`) and possibly craft/achievement job data. These
+   have 0–2 rows each and use other format families.
+3. **~32-byte tail** at 18978.
+
+## C++ implementation shape
+
+- Add `CacheCharacterComposer` in `src/Cache/` using the existing `DbTransaction`
+  ODBC helpers (`CacheDB.cpp`) to run the same stored procedures the original
+  uses (`usp_LoadCreatureProperty`, `usp_LoadWeaponProperty`, …).
+- For each section, write a `std::vector<unsigned char>` builder that patches
+  the field map (constants in a generated header) into a record template, then
+  appends to one contiguous payload buffer.
+- Compose the entire payload, then hand it to `blood::PacketComposer` with
+  command `0x1a` so `FragmentPacketSplitter` produces the 5 chained frames.
+- Wire `g_gameHandlers[25]` to the exact handler; keep `SendFmt` failure ack as
+  fallback when a DB query fails.
+- Differential-test with `analysis/loadchar_probe.py` against the original on
+  20401 (reply bytes, logs, DB state), then add an oracle case.
