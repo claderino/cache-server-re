@@ -2363,27 +2363,16 @@ bool HandleGameUpdateGuildLevelExact(blood::Session* s, blood::Packet* packet) {
             L"cache packet handler", fn, tid, pcId, guildId, (int)variation);
     int failReason = 0x6a;
     if (count > 0) {
-        std::vector<DbParam> params;
-        DbParam p; p.text = NULL; p.kind = 0;
-        p.num = (long long)pcId; params.push_back(p);
-        p.num = 2; params.push_back(p);
-        p.num = (long long)guildId; params.push_back(p);
-        p.num = variation; params.push_back(p);
-        p.num = dataId; params.push_back(p);
-        p.num = level; params.push_back(p);
-        p.num = amount; params.push_back(p);
-        for (int i = 0; i < 21; ++i) { p.num = 0; params.push_back(p); }
-        int ret = CacheDB_CallProcGeneric(
-            "{?=CALL dbo.usp_UpdateGuildLevel(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}",
-            params);
+        int ret = CacheDB_UpdateGuildLevel((long long)pcId, 2, (long long)guildId,
+                                           variation, dataId, level, amount);
         if (ret != 0) {
             LogLine(0, L"CacheDB.cpp", 0xa0a,
                     L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
-                    L"cache db", L"CacheDB::UpdateGuildLevel", 1);
+                    L"cache db", L"CacheDB::UpdateGuildLevel", ret);
             LogLine(0, L"JobContext.cpp", 0x758,
                     L"[%s], %s; failed to update guild level, dbRetValue:%d, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X, variation:%d",
                     L"job context", L"UpdateGuildLevelJob::handleJob",
-                    1, tid, pcId, guildId, (int)variation);
+                    ret, tid, pcId, guildId, (int)variation);
             failReason = 3;
         }
     } else {

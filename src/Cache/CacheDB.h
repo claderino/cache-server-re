@@ -75,6 +75,9 @@ struct GuildRankingLogRow {
     int defaultScore, primaryScore, secondaryScore;
 };
 int CacheDB_GetGuildBanishCount(long long guildId);
+int CacheDB_UpdateGuildLevel(long long pcId, int transactionType, long long guildId,
+                             unsigned char variation, int itemDataId, short itemLevel,
+                             int itemAmount);
 int CacheDB_LeaveGuild(long long guildId, long long pcId, unsigned char limit,
                        unsigned char resetTime, long long withdrawalReason,
                        long long* flagBearer, int* banishCount,

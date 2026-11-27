@@ -1164,9 +1164,11 @@ named  (count 0, "Auriel")  : 45 bytes, reason 0x6a
 proc   (count 1, item 1/2/3): 45 bytes, reason 3, dbRetValue 1
 ```
 
-**Limitation:** the proc call is best-effort — on any ODBC error we normalise
-to the observed proc failure (`dbRetValue 1` / reason 3) rather than binding all
-28 parameters exactly; success paths remain unported. Oracle batch 49/49.
+**Update:** replaced the generic proc call with `CacheDB_UpdateGuildLevel`,
+binding all 29 ODBC positions with the original SQL types (bigint, int, bigint,
+tinyint, then `i/h/i` triples with NULLs for unused items). The proc now
+returns `dbRetValue=1` naturally, matching the original — no normalisation
+remains. Success paths are still unported. Oracle batch 49/49.
 
 ## Full command coverage
 

@@ -1210,6 +1210,63 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
     return ret;
 }
 
+int CacheDB_UpdateGuildLevel(long long pcId, int transactionType, long long guildId,
+                             unsigned char variation, int itemDataId, short itemLevel,
+                             int itemAmount) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN retInd = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_UpdateGuildLevel(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}",
+            SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &retInd);
+        if (!RcOk(rc)) break;
+        SQLLEN ind[29] = {0};
+        long long p0 = pcId;
+        int ttype = transactionType;
+        long long gid = guildId;
+        unsigned char var = variation;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(p0), 0, &p0, sizeof(p0), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ttype), 0, &ttype, sizeof(ttype), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(gid), 0, &gid, sizeof(gid), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                              sizeof(var), 0, &var, sizeof(var), &ind[4]);
+        if (!RcOk(rc)) break;
+        int id = itemDataId; short lvl = itemLevel; int amt = itemAmount;
+        rc = SQLBindParameter(tx->stmt, 6, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(id), 0, &id, sizeof(id), &ind[5]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 7, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(lvl), 0, &lvl, sizeof(lvl), &ind[6]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 8, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(amt), 0, &amt, sizeof(amt), &ind[7]);
+        if (!RcOk(rc)) break;
+        for (int pos = 9; pos <= 29; ++pos) {
+            ind[pos - 1] = SQL_NULL_DATA;
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)pos, SQL_PARAM_INPUT,
+                                  SQL_C_SLONG, SQL_INTEGER, 0, 0, NULL, 0, &ind[pos - 1]);
+            if (!RcOk(rc)) break;
+        }
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_LeaveGuild(long long guildId, long long pcId, unsigned char limit,
                        unsigned char resetTime, long long withdrawalReason,
                        long long* flagBearer, int* banishCount,
