@@ -95,6 +95,7 @@ struct GuildMemberRow {
     long long pcId;
     unsigned char grade;
     int worldId, race, job, level;
+    int faction2, masteryLevel;
     wchar_t name[64];
 };
 int CacheDB_LoadGuildMembers(long long guildId, std::vector<GuildMemberRow>& out);

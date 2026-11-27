@@ -1654,8 +1654,8 @@ bool HandleGameLoadGuildMemberListExact(blood::Session* s, blood::Packet* packet
         AppendU16(body, (unsigned short)r.job);
         AppendWString(body, r.name);
         AppendU16(body, (unsigned short)r.level);
-        body.push_back(0);
-        AppendU16(body, (unsigned short)i);
+        body.push_back((unsigned char)r.faction2);
+        AppendU16(body, (unsigned short)r.masteryLevel);
     }
     std::vector<unsigned char> wire;
     AppendU16(wire, (unsigned short)(8 + body.size()));

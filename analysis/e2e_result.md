@@ -1006,6 +1006,20 @@ All replies byte-identical. Logs match exactly (including the
 `802/116/851` / `4092`), 197 (`4218/4239` then `963/116/1001` / `4256`) and 200
 (`4262/4282` then `4297` / `4312`). Four deterministic oracle cases added.
 
+## LoadGuildMemberList (cmd 92) populated reply — now byte-identical
+
+The previous implementation queried `GuildMember`/`CreatureProperty` directly
+with `ORDER BY PCID` and filled the last two per-member fields with the loop
+index. The original calls `usp_LoadGuildMemberList`, whose `INNER LOOP JOIN`
+produces a different row order, and returns `faction2` / `mastery_level` in
+those fields. Replaced the query with the proc call (9 columns, name before
+level) and used the real values.
+
+```
+guild 6 (12 members): orig/ours = 472 bytes, byte-identical
+LOGS: CachePacketHandler.cpp 2815 identical (loadedGuildMemberCount:12)
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
