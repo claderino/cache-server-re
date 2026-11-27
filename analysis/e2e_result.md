@@ -1385,10 +1385,25 @@ each record starts with `[u16 worldId=7801][u16 typeId][u16 count=1]`. Type
 1029/1148/1267/1386/1505/1624 — 119 bytes per record (113 bytes after the
 header). Type 64 (`CostumeProperty`) records begin at 1746/1820/1894/1968
 (74 bytes each). Type 29 (`AccessoryProperty`) records begin at 3377 and
-continue every 39 bytes. The per-record payload uses a compact tagged field
-encoding (not a flat column copy — byte-offset correlation against the DB
-rows only matched the all-ones fields), so mapping it requires decoding the
-tag grammar. `analysis/map_weapon2.py` records the framing findings.
+continue every 39 bytes. The per-record payload is **fixed-layout** (119 bytes). A controlled DB mutation
+(`WeaponProperty.durability` 85 → 99) changed exactly **one** wire byte
+(logical offset 613, one byte, 85 → 99), proving no length recomputation for
+these sections. Matching each blob record to its DB row by `data_id` (u32 LE
+at record offset 13) gave the exact field offsets (`analysis/map_weapon4.py`):
+
+```
+depot @6(u8)  pos @9(u8)  data_id @13(u32)  level @4(u8)
+durability @60(u8)  appearance_item_data_id @70(u32)
+appearance_item_level @76(u8)  gem_1..gem_5 @79/85/91/97/103(u32)
+```
+
+**Remaining complication**: the original emits records in a different order
+than `usp_LoadWeaponProperty` returns them (blob data_ids
+627048/623304/620279/623374/626719/623402/623248/626587/626484/623626 vs
+proc order 627048/623304/626719/620279/626484/...). It likely iterates a
+`PcCache` hash container, so reproducing the order requires the original's
+container/hash semantics — not just the SQL query. `analysis/map_weapon2.py`
+and `analysis/map_weapon3.py` record the framing/order findings.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
