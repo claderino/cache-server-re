@@ -23,6 +23,8 @@ bool CacheDB_ComposeChildSection(long long pcId, const CharFieldMap& map,
 bool CacheDB_LoadBlob(long long pcId, const char* table, const char* column,
                       std::vector<unsigned char>& out);
 bool CacheDB_LoadInt(long long pcId, const char* table, const char* column, long long& out);
+bool CacheDB_LoadIntByGroup(long long pcId, const char* table, const char* valueCol,
+                            int group, long long& out);
 
 // Startup queries. Return 0 on success; the output is the value read from the procedure.
 int CacheDB_LoadWorldCluster();

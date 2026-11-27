@@ -104,6 +104,11 @@ byte 11890 from 6 to 255, matching the original — proving the blobs now track
 DB state. DB was restored from `analysis/db/BlGame01.bak` and
 `tests/e2e/seed_test_data.sql` re-applied after mutation tests.
 
+Additional DB-driven patches: `RecycleTimeProperty.time` for groupid 2 at 11534
+and groupid 10 at 11554; `ContentQuotaProperty.quantity` at 16565 and
+`last_update_time` at 16575 (located by searching DB values in the wire).
+All verified with `loadchar_oracle.py` PASS / 75/75 oracle batch.
+
 Remaining template-backed byte ranges:
 
 - ~1,041 B of framing/tagged fields around the blobs in 11522–12989.

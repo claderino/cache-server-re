@@ -72,6 +72,28 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
             memcpy(out.data() + kBlobs[i].offset, blob.data(), blob.size());
     }
 
+    // RecycleTimeProperty: two u64 timestamps at 11534 (groupid 2) and 11554 (groupid 10).
+    struct RecyclePatch { int group; size_t offset; };
+    static const RecyclePatch kRecycle[] = {{2, 11534}, {10, 11554}};
+    for (size_t i = 0; i < sizeof(kRecycle) / sizeof(kRecycle[0]); ++i) {
+        long long t = 0;
+        if (!CacheDB_LoadIntByGroup(pcId, "RecycleTimeProperty", "time",
+                                    kRecycle[i].group, t)) continue;
+        for (int b = 0; b < 8 && kRecycle[i].offset + b < out.size(); ++b)
+            out[kRecycle[i].offset + b] = (unsigned char)((unsigned long long)t >> (8 * b));
+    }
+
+    // ContentQuotaProperty values located by DB-value search in the wire.
+    struct QuotaPatch { const char* column; size_t offset; };
+    static const QuotaPatch kQuota[] = {
+        {"quantity", 16565}, {"last_update_time", 16575}};
+    for (size_t i = 0; i < sizeof(kQuota) / sizeof(kQuota[0]); ++i) {
+        long long v = 0;
+        if (!CacheDB_LoadInt(pcId, "ContentQuotaProperty", kQuota[i].column, v)) continue;
+        for (int b = 0; b < 8 && kQuota[i].offset + b < out.size(); ++b)
+            out[kQuota[i].offset + b] = (unsigned char)((unsigned long long)v >> (8 * b));
+    }
+
     // SkillPage fields (mapped by controlled mutation against the original).
     struct IntPatch { const char* column; size_t offset; int width; };
     static const IntPatch kSkillFields[] = {
