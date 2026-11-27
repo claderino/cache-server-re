@@ -81,9 +81,28 @@ TOTAL 16,313 bytes, exact 16,083 (98.6%)
 
 The generic composer queries each table via ODBC, reorders rows using the
 verified wire `data_id` sequence, patches mapped fields into embedded record
-templates, and writes next-key pointers / end sentinels. Both composers are
-reachable via `--selftest-composer`; neither is yet wired into
-`g_gameHandlers[25]`.
+templates, and writes next-key pointers / end sentinels. After further map
+refinements all 11 sections reached 0 diffs (except 5 QuestProperty mission
+flag bytes).
+
+`CacheReplyAssembly` now assembles the full logical stream and rebuilds the
+5 chained wire frames; `g_gameHandlers[25]` is wired:
+
+```
+LOADCHAR ORACLE: PASS bytes=19030 sha=353ebe7886fd55ecc1f0108870b249ff
+```
+
+Template-backed byte ranges still pending DB-driven composition:
+
+- 11522–12989 (~1,467 B): trailing small child sections (skill-page-like
+  tagged arrays). SkillPage `skill_version` was located at 17887 by controlled
+  mutation.
+- 17869–18591 (~722 B): second skill-page-like tagged array.
+- 18978–19010 (32 B): tail.
+- 5 QuestProperty mission-flag bytes at 10241/10248/10251/10255/10258.
+
+These are preserved from `data/loadchar_template.bin` so the reply is byte-exact
+for the oracle DB state but those bytes do not yet track DB changes.
 
 ## C++ implementation shape
 
