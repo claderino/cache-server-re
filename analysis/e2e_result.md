@@ -1189,6 +1189,17 @@ LOGS       : CachePacketHandler.cpp 3189 / 3219 / 3246 / 3249 identical
 not added to the deterministic oracle batch because it mutates the DB.
 Failure variants remain covered (batch 49/49).
 
+## LeaveGuild banishMemberCount log field — investigation
+
+Direct `EXEC dbo.usp_LeaveGuild 6,171,7,8,... OUTPUT` returns
+`@BanishMemberCount = 1` (the proc resets the counter when the daily window is
+crossed) even though it raises `failed to leave guild` and returns 1. Through
+ODBC, `SQLExecute` returns SQL_ERROR on that RAISERROR and the OUTPUT parameter
+buffers are not populated, so the reconstruction logs `banishMemberCount:0`.
+The original daemon logs `1`, indicating it reads the counter from its in-memory
+guild state rather than from the failed call's outputs. Source not identified;
+single log field only — replies and DB state match.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
