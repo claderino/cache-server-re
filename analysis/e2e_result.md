@@ -1233,6 +1233,19 @@ Both byte-identical in the differential sweep; two oracle cases added (55/55).
 Also fixed the sweep scripts' daemon-stop path filter and switched them to
 PowerShell `Start-Process` so their results are reliable.
 
+## RestorePawn (cmd 49) invalid pawn entry
+
+With a structured payload the pawn entry is invalid (`economyServiceType=0`).
+The original logs `invalid parameter` with full entry details at
+`CachePacketHandler.cpp 1515`, then `failed to decompose packet` at 1506, and
+returns failReason 2. Updated the exact handler (previously reason 0x26 and
+different log sites). Reply and all seven log lines byte-identical; oracle case
+added (56/56).
+
+A reliable 53-command structured sweep found nine further mismatches
+(12/31/37/40/49/52/68/143/152/170); 12, 37 and 49 are now closed, the rest
+remain open.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

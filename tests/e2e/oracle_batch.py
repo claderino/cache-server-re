@@ -141,6 +141,8 @@ CASES = {
         '16002700020000000000000000000000000000000200'),
     'insert_cache_invalid': (12, lambda: struct.pack('<QQQQ', 2, 0, 0, 0),
         '1f000e000200000000000000000000000000000000000000f67f0000080000'),
+    'restore_pawn_invalid_entry': (49, lambda: struct.pack('<QQQQ', 2, 6, 171, 1),
+        '0e00330002000000000000000200'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

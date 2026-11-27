@@ -3,7 +3,10 @@
 import subprocess, socket, struct, sys, time
 
 BASE = r'C:\serverside_re\cache'
-CMDS = [7, 12, 19, 31, 43, 52, 65, 89, 92, 95, 113, 146]
+CMDS = [7, 10, 11, 12, 15, 16, 19, 22, 25, 28, 31, 37, 40, 43, 49, 52, 59,
+        65, 68, 74, 80, 83, 86, 89, 92, 95, 101, 104, 110, 113, 116, 119, 125,
+        131, 134, 137, 143, 146, 149, 152, 155, 158, 161, 164, 170, 173, 179,
+        182, 185, 188, 191, 194, 203]
 
 def frame(cmd, payload):
     b = struct.pack('<H', cmd) + payload
@@ -12,11 +15,12 @@ def frame(cmd, payload):
 def probe(exe, conf, wd, port, cmd):
     subprocess.run(['powershell', '-NoProfile', '-Command',
         "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | "
-        "Where-Object { $_.Path -like '" + BASE.replace('\\', '\\\\') + r"\*' } | "
+        "Where-Object { $_.Path -like '" + BASE + r"\*' } | "
         "Stop-Process -Force"], capture_output=True)
     time.sleep(0.3)
-    subprocess.Popen([exe, '--text', f'--conf={conf}'], cwd=wd,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(['powershell', '-NoProfile', '-Command',
+        "Start-Process -FilePath '" + exe + "' -ArgumentList @('--text','--conf=" + conf +
+        "') -WorkingDirectory '" + wd + "' -WindowStyle Hidden"], capture_output=True)
     time.sleep(7)
     try:
         s = socket.create_connection(('127.0.0.1', port), 2)

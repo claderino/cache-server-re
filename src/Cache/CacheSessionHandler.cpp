@@ -535,13 +535,16 @@ bool HandleGameRestorePawnExact(blood::Session* s, blood::Packet* packet) {
                         L"cache packet handler", fn, ret, gameTid, ownerPcId, (int)serviceType,
                         serviceId, (int)reason);
         } else {
-            LogLine(0, kGameFile, 0x5d0,
-                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
-                    L"cache packet handler", fn, gameTid, ownerPcId);
-            SendFmt(s, "hqE", 0x33, gameTid, 0x26);
+            LogLine(0, kGameFile, 0x5eb,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d",
+                    L"cache packet handler", fn, gameTid, ownerPcId,
+                    (int)serviceType, serviceId, (int)reason);
+            LogLine(0, kGameFile, 0x5e2,
+                    L"[%s], %s; failed to decompose packet", L"cache packet handler", fn);
+            SendFmt(s, "hqE", 0x33, gameTid, 2);
             LogLine(3, kGameFile, 0x603,
                     L"[%s], %s; sent pawn restoration failure ack, gameTid:0x%I64X, failReason:%d",
-                    L"cache packet handler", fn, gameTid, 0x26);
+                    L"cache packet handler", fn, gameTid, 2);
             LogLine(1, kGameFile, 0x605, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
             return true;
         }
