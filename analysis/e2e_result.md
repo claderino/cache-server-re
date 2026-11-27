@@ -1450,9 +1450,16 @@ The `SeasonContentsCombatRecord` row for pcId 171 (season 1, type 1,
 (count `02 00`) with variable-length wide strings, so it needs the
 `RepeatPacketComposer` string handling rather than the fixed-layout mapper.
 
-**Total proven byte-exact: 13,287 of 19,010 bytes (~70%)**, plus the
+`analysis/compose_jobs.py` now composes the **entire job region byte-exactly**
+from live DB data — **387/387 bytes, 0 diffs**:
+
+- season combat: `c`, `h`, 8 × `i` (35 B/record, 1 row)
+- time attack: `c`, `h`, `h`, `i`, `h`, `i`, `s` with wide strings (2 rows)
+- duel bot: `u16 season`, `u16 dungeon`, 20 × `u8` (24 B/record, 7 rows)
+
+**Total proven byte-exact: 13,674 of 19,010 bytes (~72%)**, plus the
 near-exact QuestProperty section (3,021/3,026) brings characterized coverage
-to ~85%. The recurring wire
+to ~88%. The recurring wire
 pattern is: `[u16 worldId=7801][u16 type][u16 count]` per record, DB values
 patched at auto-discovered fixed offsets, a u16 next-key pointer (low 16 bits
 of the next record's `id`, ascending `id` order), and a last-record sentinel.
