@@ -2320,20 +2320,82 @@ static bool FragmentInvalidPacketNoReply(blood::Session* s, blood::Packet* packe
 }
 
 bool HandleGameContractGuildCraftExact(blood::Session* s, blood::Packet* packet) {
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_COMPLETE) {
+        unsigned long long tid = 0, gid = 0, pcid = 0;
+        const std::vector<unsigned char>* data = LastFragmentData(s);
+        if (data && data->size() >= 24) {
+            memcpy(&tid, data->data(), 8);
+            memcpy(&gid, data->data() + 8, 8);
+            memcpy(&pcid, data->data() + 16, 8);
+        }
+        LogLine(1, kGameFile, 0xdc6, L"[%s], %s; <BEGIN PACKET HANDLER>",
+                L"cache packet handler", L"HandleCacheGame_ContractGuildCraftReq");
+        LogLine(0, L"PropertyTransactionJobContext.cpp", 0x171,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, pcName:, craftScale:0, contractType:0, contractQuota:0, recipeId:0, designatedRecipient:0, recipientPcId:0x0, recipientName:",
+                L"prop tran job", L"ContractGuildCraftJob::verifyParameter", tid, gid, pcid);
+        std::vector<unsigned char> wire;
+        AppendU16(wire, 30); AppendU16(wire, 0x97); AppendU32(wire, 22);
+        AppendU32(wire, (unsigned int)tid); AppendU32(wire, 0);
+        AppendU64(wire, gid); AppendU16(wire, 0);
+        AppendU16(wire, 0x76); AppendU16(wire, 0);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = 30;
+            memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(1, kGameFile, 0xe28, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", L"HandleCacheGame_ContractGuildCraftReq");
+        return true;
+    }
     return FragmentInvalidPacketNoReply(s, packet,
         L"HandleCacheGame_ContractGuildCraftReq", 0xdc6, 0xdd2, 0xdd4);
 }
+static bool CraftFragmentSyncFailure(blood::Session* s, blood::Packet* packet,
+                                      const wchar_t* fn, int crashLine,
+                                      const wchar_t* crashMsg, int failLine,
+                                      int endLine, int fallbackEnd, int incompleteEnd) {
+    FragmentStatus frag = AccumulateFragment(s, packet);
+    if (frag == FRAG_INCOMPLETE) {
+        LogLine(1, kGameFile, (unsigned short)fallbackEnd,
+                L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+        LogLine(1, kGameFile, (unsigned short)incompleteEnd,
+                L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    if (frag == FRAG_COMPLETE) {
+        LogLine(0, L"PropertyTransaction.cpp", (unsigned short)crashLine, L"%s", crashMsg);
+        LogLine(0, kGameFile, (unsigned short)failLine,
+                L"[%s], %s; failed to decompose sync params in packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, (unsigned short)endLine,
+                L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    return FragmentInvalidPacketNoReply(s, packet, fn, fallbackEnd, fallbackEnd + 12,
+                                        fallbackEnd + 14);
+}
 bool HandleGameDonateCraftNormalExact(blood::Session* s, blood::Packet* packet) {
-    return FragmentInvalidPacketNoReply(s, packet,
-        L"HandleCacheGame_DonateGuildCraftNormalMaterialReq", 0xe56, 0xe62, 0xe64);
+    return CraftFragmentSyncFailure(s, packet,
+        L"HandleCacheGame_DonateGuildCraftNormalMaterialReq", 0x26,
+        L"== CRASH == [prop tran], ConvertPropertyTransactionSyncCodeToSyncType; failed to convert sync code; unknown sync code, syncCode:0",
+        0xe7b, 0xea6, 0xe56, 0xe6a);
 }
 bool HandleGameDonateCraftBrandExact(blood::Session* s, blood::Packet* packet) {
-    return FragmentInvalidPacketNoReply(s, packet,
-        L"HandleCacheGame_DonateGuildCraftBrandMaterialReq", 0xeac, 0xeb8, 0xeba);
+    return CraftFragmentSyncFailure(s, packet,
+        L"HandleCacheGame_DonateGuildCraftBrandMaterialReq", 0x26,
+        L"== CRASH == [prop tran], ConvertPropertyTransactionSyncCodeToSyncType; failed to convert sync code; unknown sync code, syncCode:0",
+        0xed1, 0xefc, 0xeac, 0xefc);
 }
 bool HandleGameTakeGuildCraftExact(blood::Session* s, blood::Packet* packet) {
-    return FragmentInvalidPacketNoReply(s, packet,
-        L"HandleCacheGame_TakeGuildCraftReq", 0xf4e, 0xf5a, 0xf5c);
+    return CraftFragmentSyncFailure(s, packet,
+        L"HandleCacheGame_TakeGuildCraftReq", 0x58,
+        L"== CRASH == [prop tran], ConvertPropertyTransactionPropertyTypeIdToPropertyType; failed to convert property transaction typeId; unknown typeId, typeId:0",
+        0xf73, 0xf99, 0xf4e, 0xf62);
 }
 
 bool HandleGameUpdateGuildLevelExact(blood::Session* s, blood::Packet* packet) {

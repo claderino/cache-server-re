@@ -74,6 +74,7 @@
 | UpdateSeasonGuildCombatRecord invalid | short repeat-format payload | no reply + identical logs |
 | UpdateGuildLevel invalid | structured differential payload | byte-identical 33-byte reply + logs |
 | Craft fragments 149/155/158/167 invalid | non-fragment payload | no reply + identical logs |
+| Craft fragments 149/155/158/167 valid | two-fragment 32-byte payload | byte-identical replies/no-replies + logs |
 | UpdateGuildLevel real payloads | anonymous/named/item variants | byte-identical replies + logs; 34-param proc bound with typed ODBC |
 | UpdateGuildLevel SUCCESS | reset bank, valid payment | byte-identical 55-byte reply + DB state (1000→900) + logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |

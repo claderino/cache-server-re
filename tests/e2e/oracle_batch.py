@@ -126,6 +126,16 @@ CASES = {
     'donate_craft_normal_invalid': (155, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
     'donate_craft_brand_invalid': (158, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
     'take_guild_craft_invalid': (167, lambda: struct.pack('<QQQQ', 2, 0, 0, 0), 'NONE'),
+    # Valid two-fragment payloads: 149 replies, the other three sync-fail silently.
+    'contract_guild_craft_frag': (149,
+        lambda: frag2_values(149, (2, 6, 171, 100)),
+        '1e0097001600000002000000000000000600000000000000000076000000'),
+    'donate_craft_normal_frag': (155,
+        lambda: frag2_values(155, (2, 6, 171, 100)), 'NONE'),
+    'donate_craft_brand_frag': (158,
+        lambda: frag2_values(158, (2, 6, 171, 100)), 'NONE'),
+    'take_guild_craft_frag': (167,
+        lambda: frag2_values(167, (2, 6, 171, 100)), 'NONE'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

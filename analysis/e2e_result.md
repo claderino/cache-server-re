@@ -1200,6 +1200,18 @@ The original daemon logs `1`, indicating it reads the counter from its in-memory
 guild state rather than from the failed call's outputs. Source not identified;
 single log field only — replies and DB state match.
 
+## Valid craft-fragment payloads (cmd 149/155/158/167)
+
+With a two-fragment 32-byte payload (`tid=2, guildId=6, pcId=171, quota=100`):
+- 149 replies with 30-byte cmd `0x97` failure frame (reason `0x76`) and logs
+  `PropertyTransactionJobContext.cpp 369`; echoed `pcId` in the log.
+- 155/158 send no reply and log the sync-code crash (`PropertyTransaction.cpp
+  38`) plus `failed to decompose sync params in packet` at 3707/3793.
+- 167 sends no reply and logs the typeId crash (`PropertyTransaction.cpp 88`)
+  plus `failed to decompose sync params in packet` at 3955.
+
+All replies and log lines byte-identical; four oracle cases added (batch 53/53).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
