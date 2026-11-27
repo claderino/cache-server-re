@@ -16,6 +16,9 @@ bool CacheDB_Init(const wchar_t* connectionString);
 // Output is the reassembled logical-stream prefix; caller fragments with command 0x1a.
 bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long guildId,
                                   std::vector<unsigned char>& out);
+struct CharFieldMap;
+bool CacheDB_ComposeChildSection(long long pcId, const CharFieldMap& map,
+                                 std::vector<unsigned char>& out);
 
 // Startup queries. Return 0 on success; the output is the value read from the procedure.
 int CacheDB_LoadWorldCluster();

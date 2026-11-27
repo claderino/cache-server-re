@@ -60,7 +60,18 @@ C++ composed 535 bytes; diffs: 0
 
 The composer binds all 145 columns via ODBC, applies the verified field map
 (95 + name + 40 typed tail fields), and handles the varbinary `survey` column.
-It is not yet wired into `g_gameHandlers[25]`.
+`CacheDB_ComposeChildSection()` (same file) is a generic fixed-layout composer
+driven by the auto-generated `src/Cache/CacheCharFieldMaps.h` (11 sections).
+It queries the table via ODBC, sorts rows by the map key (ascending, matching
+`std::map` iteration), patches mapped fields into the embedded record template,
+and writes the u16 next-key pointer + end sentinel. Verified:
+
+```
+C++ weapon 1203 bytes; diffs 0
+```
+
+Both composers are reachable via `--selftest-composer`; neither is yet wired
+into `g_gameHandlers[25]`.
 
 ## C++ implementation shape
 

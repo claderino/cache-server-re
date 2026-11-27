@@ -2,6 +2,7 @@
 // console the original takes service mode and skips the remaining CLI parse.
 #include "CacheDaemon.h"
 #include "CacheDB.h"
+#include "CacheCharFieldMaps.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -75,7 +76,13 @@ int DaemonMain(int argc, wchar_t** argv, wchar_t** envp) {
             if (!f) { fwprintf(stderr, L"selftest: cannot open output\n"); return 4; }
             fwrite(bytes.data(), 1, bytes.size(), f);
             fclose(f);
-            wprintf(L"selftest: wrote %zu bytes\n", bytes.size());
+            wprintf(L"selftest: wrote %zu base bytes\n", bytes.size());
+            std::vector<unsigned char> child;
+            if (CacheDB_ComposeChildSection(171, kMap_Weapon, child)) {
+                FILE* g = _wfopen(L"analysis/cpp_weapon.bin", L"wb");
+                if (g) { fwrite(child.data(), 1, child.size(), g); fclose(g); }
+                wprintf(L"selftest: wrote %zu weapon bytes\n", child.size());
+            }
             return 0;
         }
     }

@@ -1,6 +1,7 @@
 // Cache persistence layer: the original's ODBC pool (source\Db.cpp, 41 ids, 0x38 manager,
 // 0x28 transactions) plus the CacheDB::* stored procedure wrappers.
 #include "CacheDB.h"
+#include "CacheCharFieldMaps.h"
 #include "CacheDaemon.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -13,6 +14,8 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <algorithm>
+#include <string>
 #include <string.h>
 #include <time.h>
 
@@ -2121,6 +2124,93 @@ bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long g
             v = ((unsigned long long)swapped << 16) | 2;
         }
         for (int b = 0; b < f.width; ++b) out.push_back((unsigned char)(v >> (8 * b)));
+    }
+    return true;
+}
+
+// Generic fixed-layout child-section composer driven by analysis-generated field maps.
+bool CacheDB_ComposeChildSection(long long pcId, const CharFieldMap& map,
+                                 std::vector<unsigned char>& out) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    // The table has at most 145 columns; bind as strings and convert on use.
+    char cell[160][128];
+    SQLLEN ind[160];
+    memset(cell, 0, sizeof(cell));
+    memset(ind, 0, sizeof(ind));
+    char sql[256];
+    sprintf_s(sql, "SELECT * FROM dbo.%s WHERE pcid=?", map.table);
+    bool ok = false;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        for (int c = 0; c < 160; ++c)
+            SQLBindCol(tx->stmt, (SQLUSMALLINT)(c + 1), SQL_C_CHAR,
+                       cell[c], sizeof(cell[c]), &ind[c]);
+        ok = true;
+        tx->colsBound = true;
+    } while (false);
+    if (!ok) { ReleaseTransaction(tx); return false; }
+
+    std::vector<std::vector<std::string> > rows;
+    while (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+        std::vector<std::string> r;
+        for (int c = 0; c < 160; ++c) {
+            if (ind[c] == SQL_NULL_DATA) r.push_back("NULL");
+            else r.push_back(cell[c]);
+        }
+        rows.push_back(r);
+    }
+    ReleaseTransaction(tx);
+    if ((int)rows.size() < map.count) return false;
+
+    // PcCache iterates a std::map: records are emitted in ascending key order.
+    if (map.keyOrdinal > 0 && map.keyOrdinal <= (int)rows[0].size()) {
+        int ko = map.keyOrdinal - 1;
+        std::stable_sort(rows.begin(), rows.end(),
+            [ko](const std::vector<std::string>& a, const std::vector<std::string>& b) {
+                return CellInt(a[ko].c_str()) < CellInt(b[ko].c_str());
+            });
+    }
+    rows.resize(map.count);
+
+    out.clear();
+    out.insert(out.end(), map.header, map.header + map.headerLen);
+    for (int ri = 0; ri < map.count; ++ri) {
+        std::vector<unsigned char> rec(map.tmpl, map.tmpl + map.recordLen);
+        for (int fi = 0; fi < map.fieldCount; ++fi) {
+            int off = map.fields[fi * 3 + 0];
+            int width = map.fields[fi * 3 + 1];
+            int ordinal = map.fields[fi * 3 + 2];
+            if (ordinal <= 0 || ordinal > (int)rows[ri].size()) continue;
+            const char* text = rows[ri][ordinal - 1].c_str();
+            unsigned long long v = (unsigned long long)CellInt(text);
+            for (int b = 0; b < width && off + b < map.recordLen; ++b)
+                rec[off + b] = (unsigned char)(v >> (8 * b));
+        }
+        if (map.nextKeyOff >= 0) {
+            unsigned short low16 = 0;
+            if (ri + 1 < map.count && map.keyOrdinal > 0 &&
+                map.keyOrdinal <= (int)rows[ri + 1].size()) {
+                unsigned long long nextKey =
+                    (unsigned long long)CellInt(rows[ri + 1][map.keyOrdinal - 1].c_str());
+                low16 = (unsigned short)(nextKey & 0xFFFF);
+            } else {
+                low16 = (unsigned short)map.lastNext;
+            }
+            rec[map.nextKeyOff] = (unsigned char)(low16 & 0xFF);
+            rec[map.nextKeyOff + 1] = (unsigned char)(low16 >> 8);
+            if (ri + 1 == map.count && map.nextKeyOff + 4 < map.recordLen) {
+                rec[map.nextKeyOff + 3] = (unsigned char)(map.lastSentinel & 0xFF);
+                rec[map.nextKeyOff + 4] = (unsigned char)(map.lastSentinel >> 8);
+            }
+        }
+        out.insert(out.end(), rec.begin(), rec.end());
     }
     return true;
 }
