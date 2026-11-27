@@ -1641,7 +1641,7 @@ static long long DbTimestampToEpoch(const DbTimestamp& t) {
 
 bool HandleGameUpdateGuildFlagBearerExact(blood::Session* s, blood::Packet* packet) {
     blood::u16 cmd = 0;
-    unsigned char type = 0;
+    signed char type = 0;   // original treats seasonContentsType as signed
     blood::u64 guildId = 0, pcId = 0, current = 0, next = 0;
     blood::u32 duration = 0;
     const wchar_t* fn = L"HandleCacheGame_UpdateGuildFlagBearerReq";
