@@ -141,6 +141,10 @@ Raw output: `analysis/e2e_result.md`.
 
 ## Known scope limits
 
+- `LoadCharacter` (cmd 25) success with a valid pcId: original returns a ~4 KB
+  character-data blob, reconstruction only emits a failure ack. Unported.
+- `DetachPostAttachment` (68) and post Retrieve handlers (80/83/86): original
+  failure frames contain uninitialised qwords that vary per run.
 - Generated handlers reproduce dispatch, wire-format parsing, stored-procedure invocation
   and log lines, but not every application-level side effect of the original's async
   job graph (per-PC typed collections, delayed write-behind queues).

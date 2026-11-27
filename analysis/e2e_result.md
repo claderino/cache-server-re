@@ -1328,6 +1328,20 @@ fields (`0x00012083` and `0x7ff7`); exact frame added. Oracle case added
 differences, 12/188/200 were stale/startup artifacts, 59 is now fixed, and
 68/80/83/86 emit uninitialised qwords that vary per run.
 
+## Known major gap: cmd 25 (LoadCharacter) success reply
+
+With a valid `pcId` (171), the original returns a large character-data reply
+(declared length `0x0f7c` ≈ 3980 bytes: item/inventory/metadata arrays), while
+the reconstruction's exact handler only emits a 20-byte failure ack. Porting
+this requires reconstructing the full `CreatureProperty`-derived blob layout.
+Documented as unported; not added to the deterministic oracle batch.
+
+Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
+decompiled `usp_*` procedures are referenced in the source; the two unreferenced
+ones (`usp_InitializeSeasonContentsGuildCombatRecord` inside the cmd 4 schedule
+initializer, and `usp_LoadMileageDepositRetryList`) belong to handlers with no
+populated table entry in this build.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
