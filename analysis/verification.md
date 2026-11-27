@@ -147,6 +147,7 @@ Raw output: `analysis/e2e_result.md`.
 | MakeGuildCraft (161) partial decompose | `QQQQQ(2,6,171,1,100)` | byte-identical 24-byte `0xa3` ack |
 | UpdateGuildFlagBearer (110) signed type | `QQQQQ(2,6,171,1,100)` | byte-identical `0x70` reason-4 ack |
 | LeaveGuild (122) zero withdrawal reason | `QQQQQ(2,6,171,1,100)` | byte-identical `0x7c` reason-`0x67` ack |
+| AssentGuildCraft (152) invalid params | `QQQQQ(2,6,171,1,100)` | byte-identical 40-byte `0x9a` reason-`0x78` ack |
 
 ## Known scope limits
 

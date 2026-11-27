@@ -668,7 +668,9 @@ bool HandleGameAssentGuildCraftExact(blood::Session* s, blood::Packet* packet) {
         return true;
     }
     int ret = 0x78;
-    if (guildId > 0 && CacheDB_GuildExists((long long)guildId))
+    if (guildId > 0 && pcId > 0 && craftId > 0 &&
+        (signed char)c1 >= 1 && (signed char)c2 >= 1 &&
+        CacheDB_GuildExists((long long)guildId))
         ret = CacheDB_AssentGuildCraft((long long)pcId, (long long)craftId, name,
                                        (short)c1, (short)c2);
     if (ret == 0)
