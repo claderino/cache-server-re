@@ -152,6 +152,8 @@ CASES = {
     'retrieve_char_ok': (31,
         lambda: struct.pack('<Q', 2) + struct.pack('<H', 6) + 'Auriel'.encode('utf-16le') + struct.pack('<Q', 1),
         '2500200002000000000000000600410075007200690065006c0001ab00000000000000791e'),
+    'deposit_bank_by_manager_invalid': (143,
+        lambda: struct.pack('<QQQQ', 2, 6, 171, 1), 'NONE'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

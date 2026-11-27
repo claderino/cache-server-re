@@ -98,6 +98,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[149] = &HandleGameContractGuildCraftExact;
     g_gameHandlers[37] = &HandleGameRegisterPawnExact;
     g_gameHandlers[12] = &HandleGameInsertCacheExact;
+    g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
     g_gameHandlers[158] = &HandleGameDonateCraftBrandExact;
     g_gameHandlers[167] = &HandleGameTakeGuildCraftExact;
@@ -2355,6 +2356,18 @@ bool HandleGameInsertCacheExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; sent insert cache failure ack, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0, failReason:8",
             L"cache packet handler", fn, pcId);
     (void)detail;
+    return true;
+}
+
+bool HandleGameDepositGuildBankByManagerExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_DepositInGuildBankByManagerReq";
+    LogLine(1, kGameFile, 0xd81, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    LogLine(0, kGameFile, 0xd8f, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0xd9e, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s; (void)packet;
     return true;
 }
 

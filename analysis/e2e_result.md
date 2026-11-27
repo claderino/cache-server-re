@@ -1256,6 +1256,15 @@ failure log level from error to notice (matching `CachePacketHandler.cpp 1136`).
 Three variants byte-identical (invalid, unknown, valid `Auriel`); oracle batch
 59/59.
 
+## DepositInGuildBankByManager (cmd 143) no-reply path
+
+Our previously generated handler sent a failure frame where the original logs
+BEGIN 3457 / "failed to decompose packet" 3471 / END 3486 and sends nothing.
+Exact handler added; reply and all three log lines byte-identical. Oracle case
+added (60/60).
+
+Remaining structured-sweep mismatches: 40, 52, 68, 152, 170.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
