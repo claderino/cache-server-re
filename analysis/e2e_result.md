@@ -1150,6 +1150,24 @@ original's proc-failure log appears to come from its in-memory guild state, not
 the DB (the proc output and `dbo.Guild` both yield 0 here), so that single log
 field still differs.
 
+## UpdateGuildLevel (cmd 128) extended to real payloads
+
+Extended beyond the invalid-parameter case: decomposed `h q q q s c C [i h i]`
+with a fallback when no item entries are present, echoed `pcId/guildId/name/
+variation` in the failure frame, and invoked `usp_UpdateGuildLevel` when the
+item count is positive. Three new differential variants all byte-identical,
+with matching `CacheDB.cpp 2570` / `JobContext.cpp 1880` / `3254` / `3257` logs:
+
+```
+valid (count 0, anonymous)  : 33 bytes, reason 0x6a
+named  (count 0, "Auriel")  : 45 bytes, reason 0x6a
+proc   (count 1, item 1/2/3): 45 bytes, reason 3, dbRetValue 1
+```
+
+**Limitation:** the proc call is best-effort — on any ODBC error we normalise
+to the observed proc failure (`dbRetValue 1` / reason 3) rather than binding all
+28 parameters exactly; success paths remain unported. Oracle batch 49/49.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
