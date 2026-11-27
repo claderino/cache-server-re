@@ -89,9 +89,10 @@ for name, table, marker, typ, first, rlen, count in SECTIONS:
                 break
         overrides = {}
         if table == "WeaponProperty": overrides = {20: (76, 1, 20)}
-        if table == "GroceryProperty": overrides = {5: (9, 2, 5), 10: (31, 2, 10)}
+        if table == "GroceryProperty": overrides = {
+            5: (9, 2, 5), 10: (31, 2, 10)}
         if table == "GemProperty": overrides = {
-            6: (9, 2, 6), 16: (54, 4, 16), 18: (63, 4, 18),
+            6: (9, 2, 6), 14: (47, 2, 14), 16: (54, 4, 16), 18: (63, 4, 18),
             19: (69, 1, 19), 20: (72, 4, 20)}
         if ci + 1 in overrides:
             best = overrides[ci + 1]
@@ -132,6 +133,10 @@ for name, table, marker, typ, first, rlen, count in SECTIONS:
                   (name, ",".join(str(b) for b in hdr)))
     if next_off is None:
         next_off = -1
+    if name == "Grocery":
+        next_off = 33
+    if name == "Gem":
+        next_off = 76
     patch_store.append(patches)
     lines.append("// %s: %d records, nextKeyOff=%d" % (name, count, next_off))
     lines.append("extern const CharFieldMap kMap_%s;" % name)
