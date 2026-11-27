@@ -1397,13 +1397,21 @@ durability @60(u8)  appearance_item_data_id @70(u32)
 appearance_item_level @76(u8)  gem_1..gem_5 @79/85/91/97/103(u32)
 ```
 
-**Remaining complication**: the original emits records in a different order
-than `usp_LoadWeaponProperty` returns them (blob data_ids
-627048/623304/620279/623374/626719/623402/623248/626587/626484/623626 vs
-proc order 627048/623304/626719/620279/626484/...). It likely iterates a
-`PcCache` hash container, so reproducing the order requires the original's
-container/hash semantics — not just the SQL query. `analysis/map_weapon2.py`
-and `analysis/map_weapon3.py` record the framing/order findings.
+**Ordering solved**: `PcCache__FetchGameSyncPcData` iterates a `std::map`
+(red-black tree — note the colour flag at node `+0x29` and left/right children
+at `[1]`/`[2]` in the decomp), so records are emitted in ascending **map key**.
+Checking all DB columns against blob order (`analysis/find_key.py`) showed the
+key is the bigint `id` column: blob order is strictly ascending by `id`.
+A C++ port can therefore query `usp_LoadWeaponProperty` and `ORDER BY id`.
+
+`analysis/compose_weapon.py` composes the whole 1203-byte WeaponProperty
+section from the DB: 13 framing bytes + 10 records, each built by patching the
+mapped fields into a structural template. Result: **1183 of 1203 bytes
+byte-exact**; the only remaining mismatch is one unmodeled u16 at record offset
+113 (per-record values 7685/8003/8576/8723/14572/15586/15591/15592/18567/5636)
+which does not correspond to any `WeaponProperty` column — likely a
+cache-computed derived value. All earlier analysis scripts remain in
+`analysis/` as evidence.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
