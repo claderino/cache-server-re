@@ -1170,6 +1170,25 @@ tinyint, then `i/h/i` triples with NULLs for unused items). The proc now
 returns `dbRetValue=1` naturally, matching the original — no normalisation
 remains. Success paths are still unported. Oracle batch 49/49.
 
+## UpdateGuildLevel (cmd 128) real SUCCESS path — now ported
+
+Found a valid payment (`itemDataId=810603, level=1, amount=100`) with enough
+guild-bank balance. Corrected the decompose format to `hqqqscCihi` and bound
+all 34 proc arguments with the first `i/h/i` triple from the request and the
+other nine as SQL NULL (the driver needed a valid indicator array of 36
+entries). The proc now returns 0 naturally and emits the success reply cmd
+`0x81` with the echoed item list.
+
+```
+orig/ours  : 55 370081000200000000000000ab0000000000000006000000000000000600410075007200690065006c000101006b5e0c00010064000000
+DB state   : GuildBank item 810603 = 900 (1000 - 100) for both
+LOGS       : CachePacketHandler.cpp 3189 / 3219 / 3246 / 3249 identical
+```
+
+`tests/e2e/guildlevel_success.py` resets bank state and compares both daemons;
+not added to the deterministic oracle batch because it mutates the DB.
+Failure variants remain covered (batch 49/49).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

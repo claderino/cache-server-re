@@ -1219,14 +1219,14 @@ int CacheDB_UpdateGuildLevel(long long pcId, int transactionType, long long guil
     SQLLEN retInd = 0;
     do {
         SQLRETURN rc = SQLPrepareA(tx->stmt,
-            (SQLCHAR*)"{?=CALL dbo.usp_UpdateGuildLevel(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}",
+            (SQLCHAR*)"{?=CALL dbo.usp_UpdateGuildLevel(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}",
             SQL_NTS);
         if (!RcOk(rc)) break;
         tx->prepared = true;
         rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
                               sizeof(ret), 0, &ret, sizeof(ret), &retInd);
         if (!RcOk(rc)) break;
-        SQLLEN ind[29] = {0};
+        SQLLEN ind[36] = {0};
         long long p0 = pcId;
         int ttype = transactionType;
         long long gid = guildId;
@@ -1253,15 +1253,16 @@ int CacheDB_UpdateGuildLevel(long long pcId, int transactionType, long long guil
         rc = SQLBindParameter(tx->stmt, 8, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
                               sizeof(amt), 0, &amt, sizeof(amt), &ind[7]);
         if (!RcOk(rc)) break;
-        for (int pos = 9; pos <= 29; ++pos) {
+        for (int pos = 9; pos <= 35; ++pos) {
             ind[pos - 1] = SQL_NULL_DATA;
             rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)pos, SQL_PARAM_INPUT,
-                                  SQL_C_SLONG, SQL_INTEGER, 0, 0, NULL, 0, &ind[pos - 1]);
+                                  SQL_C_SLONG, SQL_INTEGER, 0, 0,
+                                  NULL, 0, &ind[pos - 1]);
             if (!RcOk(rc)) break;
         }
         if (!RcOk(rc)) break;
         rc = SQLExecute(tx->stmt);
-        if (!RcOk(rc)) break;
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"UpdateGuildLevel SQLExecute()", 0x1); break; }
     } while (false);
     ReleaseTransaction(tx);
     return ret;
