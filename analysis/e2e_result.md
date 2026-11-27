@@ -1379,9 +1379,16 @@ reassembled reply byte-for-byte from `CreatureProperty` (pcId 171) with
   types (e.g. `level` is `smallint` in DB but 1 byte on the wire).
   `survey` is carried as count `2` followed by its byte-swapped value.
 
-The child-table sections begin at offset ~540 (e.g. a `WeaponProperty`
-record header `79 1e 6d 00 01 00` = worldId 7801 / type 109 / count 1) and
-remain to be mapped.
+The child-table sections begin at offset ~540 and are **per-record framed**:
+each record starts with `[u16 worldId=7801][u16 typeId][u16 count=1]`. Type
+109 (`WeaponProperty`) has 10 records at logical offsets 553/672/791/910/
+1029/1148/1267/1386/1505/1624 — 119 bytes per record (113 bytes after the
+header). Type 64 (`CostumeProperty`) records begin at 1746/1820/1894/1968
+(74 bytes each). Type 29 (`AccessoryProperty`) records begin at 3377 and
+continue every 39 bytes. The per-record payload uses a compact tagged field
+encoding (not a flat column copy — byte-offset correlation against the DB
+rows only matched the all-ones fields), so mapping it requires decoding the
+tag grammar. `analysis/map_weapon2.py` records the framing findings.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
