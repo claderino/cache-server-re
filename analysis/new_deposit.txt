@@ -1,0 +1,49 @@
+bool HandleGameDepositGuildBankByManagerExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_DepositInGuildBankByManagerReq";
+    LogLine(1, kGameFile, 0xd81, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    blood::u16 cmd = 0, itemLevel = 0;
+    blood::u64 tid = 0, guildId = 0, amount = 0, amountLimit = 0;
+    blood::u32 itemDataId = 0;
+    if (!blood::Packet_Decompose(packet, "hqqihqq", &cmd, &tid, &guildId,
+                                 &itemDataId, &itemLevel, &amount, &amountLimit)) {
+        LogLine(0, kGameFile, 0xd8f, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0xd9e, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xd92,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d",
+            L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel,
+            amount, amountLimit);
+    std::vector<unsigned char> wire;
+    bool ok = guildId > 0 && amount > 0 && amountLimit > 0 &&
+              (int)itemDataId >= 0 && (int)itemLevel >= 0;
+    int ret = ok ? CacheDB_DepositGuildBank(guildId, 1, itemDataId, itemLevel,
+                                            amount, amountLimit) : 1;
+    unsigned short replyCmd = ok && ret == 0 ? 0x90 : 0x91;
+    unsigned short reason = ok && ret == 0 ? 0 : 3;
+    AppendU16(wire, replyCmd == 0x90 ? 18 : 22);
+    AppendU16(wire, replyCmd);
+    AppendU32(wire, (unsigned int)tid);
+    AppendU32(wire, 0);
+    AppendU64Value(wire, guildId);
+    if (replyCmd == 0x91) AppendU16(wire, reason);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = (blood::u16)wire.size();
+        memcpy(buf->Fields(), wire.data() + 2, wire.size() - 2);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, replyCmd == 0x90 ? 0xd96 : 0xd9a,
+            L"[%s], %s; sent deposit in guild bank by manager %s ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d, failReason:%d",
+            L"cache packet handler", fn, replyCmd == 0x90 ? L"success" : L"failure",
+            tid, guildId, (int)itemDataId, (int)itemLevel, amount, amountLimit, reason);
+    LogLine(1, kGameFile, 0xd9e, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    return true;
+}
