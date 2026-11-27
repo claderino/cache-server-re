@@ -147,9 +147,11 @@ Raw output: `analysis/e2e_result.md`.
   fragmentation and header and was used to verify a controlled DB mutation
   (`CreatureProperty.name` ↔ wide string + length field).
   `analysis/compose_base.py` reconstructs the first **535 bytes byte-exactly**
-  (0 diffs) from `CreatureProperty`: header, 95 appearance/race/sex/job triples,
-  name, and typed tail. Full port still requires mapping the ~25 child-table
-  sections and 9 job-append sections.
+  (0 diffs) from `CreatureProperty`. The generic `analysis/compose_child.py`
+  adds four byte-exact child sections (WeaponProperty, CostumeProperty,
+  GroceryProperty, GemProperty): **7,121 of 19,010 reply bytes (~37%) are
+  proven byte-exact from the DB**. Full port still requires the remaining
+  child sections and 9 job-append sections.
 - `DetachPostAttachment` (68) and post Retrieve handlers (80/83/86): original
   failure frames contain uninitialised qwords that vary per run.
 - Generated handlers reproduce dispatch, wire-format parsing, stored-procedure invocation

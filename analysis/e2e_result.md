@@ -1412,10 +1412,24 @@ mapped fields into a structural template. **Result: 1203/1203 bytes byte-exact
 an intrusive next-key pointer from the `std::map` node layout; the final record
 carries the end sentinel (`0x1604` at 113, `0x1C5D` at 116).
 
-So the proven byte-exact portion of cmd 25 is now **535 + 1203 = 1738 bytes**
-(the base section and the complete WeaponProperty child section). The same
-template+DB-patch method applies to the remaining child types. All analysis
-scripts remain in `analysis/` as evidence.
+The generic composer `analysis/compose_child.py` auto-maps any child table's
+fixed-layout fields by value correlation, derives the next-key pointer offset,
+and reproduces the last-record sentinel. Verified byte-exact sections:
+
+| Section | Records | Bytes | Result |
+|---|---|---|---|
+| Base (`CreatureProperty`) | 1 | 535 | 0 diffs |
+| `WeaponProperty` (wire type 109) | 10 | 1203 | 0 diffs |
+| `CostumeProperty` (wire type 64) | 4 | 309 | 0 diffs |
+| `GroceryProperty` (wire type 29) | 100 | 3913 | 0 diffs |
+| `GemProperty` (wire type 72) | 14 | 1161 | 0 diffs |
+
+**Total proven byte-exact: 7,121 of 19,010 bytes (~37%).** The recurring wire
+pattern is: `[u16 worldId=7801][u16 type][u16 count]` per record, DB values
+patched at auto-discovered fixed offsets, a u16 next-key pointer (low 16 bits
+of the next record's `id`, ascending `id` order), and a last-record sentinel.
+Sections at other offsets use different format families and remain unmapped.
+All analysis scripts remain in `analysis/` as evidence.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
