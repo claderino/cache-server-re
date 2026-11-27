@@ -7,7 +7,7 @@ namespace cached {
 struct CharFieldMap { const char* table; int marker; int type; int recordLen; int count;
   int nextKeyOff; int fieldCount; const int* fields; const unsigned char* tmpl;
   const unsigned char* header; int headerLen; int keyOrdinal; int dataIdOrdinal;
-  int lastNext; int lastSentinel; };
+  int lastNext; int lastSentinel; const unsigned int* wireIds; };
 }
 
 namespace cached {
@@ -15,56 +15,64 @@ namespace cached {
 static const int kFields_Weapon[] = { 6,1,6,9,2,7,13,4,8,4,2,9,4,2,11,4,2,15,60,2,17,70,4,19,76,1,20,79,4,21,85,4,22,91,4,23,97,4,24,103,4,25 };
 static const unsigned char kTmpl_Weapon[119] = { 121,30,109,0,1,0,2,2,0,3,0,3,0,104,145,9,0,4,0,1,5,0,0,0,0,0,6,0,1,7,0,0,8,0,0,9,0,0,0,0,0,0,0,0,0,10,0,1,11,0,0,0,0,0,0,0,0,0,12,0,85,0,13,0,0,0,0,0,14,0,0,0,0,0,15,0,0,16,0,243,253,0,0,17,0,243,253,0,0,18,0,0,0,0,0,19,0,0,0,0,0,20,0,0,0,0,0,21,0,0,0,0,0,5,30,0,0,0,0 };
 static const unsigned char kHdr_Weapon[13] = { 0,0,24,0,3,10,0,238,29,0,0,0,0 };
-static const CharFieldMap kMap_Weapon = {"WeaponProperty",7801,109,119,10,113,14,kFields_Weapon,kTmpl_Weapon,kHdr_Weapon,13,4,8,5636,7261};
+static const unsigned int kIds_Weapon[10] = { 627048,623304,620279,623374,626719,623402,623248,626484,626587,623626 };
+static const CharFieldMap kMap_Weapon = {"WeaponProperty",7801,109,119,10,113,14,kFields_Weapon,kTmpl_Weapon,kHdr_Weapon,13,4,8,5636,7261,kIds_Weapon};
 
 static const int kFields_CostumeA[] = { 6,1,6,9,2,7,13,4,8,4,2,9,4,2,11,4,2,15 };
 static const unsigned char kTmpl_CostumeA[74] = { 121,30,64,0,1,0,2,2,0,12,0,3,0,229,226,13,0,4,0,1,5,0,0,0,0,0,6,0,1,7,0,0,8,0,0,9,0,0,0,0,0,0,0,0,0,10,0,1,11,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,210,29,0,0,0,0 };
 static const unsigned char kHdr_CostumeA[13] = { 0,0,0,0,4,22,0,93,28,0,0,0,0 };
-static const CharFieldMap kMap_CostumeA = {"CostumeProperty",7801,64,74,4,68,6,kFields_CostumeA,kTmpl_CostumeA,kHdr_CostumeA,13,4,8,40379,0};
+static const unsigned int kIds_CostumeA[4] = { 910053,910403,910426,910405 };
+static const CharFieldMap kMap_CostumeA = {"CostumeProperty",7801,64,74,4,68,6,kFields_CostumeA,kTmpl_CostumeA,kHdr_CostumeA,13,4,8,40379,0,kIds_CostumeA};
 
 static const int kFields_CostumeB[] = { 6,1,6,9,2,7,13,4,8,4,2,9,4,2,11,4,2,15 };
 static const unsigned char kTmpl_CostumeB[74] = { 86,39,64,0,1,0,6,2,0,21,0,3,0,80,96,1,0,4,0,1,5,0,0,0,0,0,6,0,1,7,0,0,8,0,0,9,0,0,0,0,0,0,0,0,0,10,0,1,11,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,191,157,0,0,0,0 };
 static const unsigned char kHdr_CostumeB[13] = { 0,0,0,0,0,0,0,187,157,0,0,0,0 };
-static const CharFieldMap kMap_CostumeB = {"CostumeProperty",10070,64,74,18,68,6,kFields_CostumeB,kTmpl_CostumeB,kHdr_CostumeB,13,4,8,26117,7251};
+static const unsigned int kIds_CostumeB[18] = { 90192,90290,90365,90328,90270,90263,910055,90515,90402,90314,90535,90405,90166,90369,90303,90235,90452,90409 };
+static const CharFieldMap kMap_CostumeB = {"CostumeProperty",10070,64,74,18,68,6,kFields_CostumeB,kTmpl_CostumeB,kHdr_CostumeB,13,4,8,26117,7251,kIds_CostumeB};
 
-static const int kFields_Grocery[] = { 6,1,4,13,4,6,4,2,7 };
+static const int kFields_Grocery[] = { 6,1,4,9,2,5,13,4,6,4,2,7,31,2,10 };
 static const unsigned char kTmpl_Grocery[39] = { 121,30,29,0,1,0,2,2,0,25,0,3,0,96,148,12,0,4,0,1,5,0,0,0,0,0,6,0,0,7,0,182,2,84,28,0,0,0,0 };
 static const unsigned char kHdr_Grocery[13] = { 0,0,0,0,5,102,0,83,28,0,0,0,0 };
-static const CharFieldMap kMap_Grocery = {"GroceryProperty",7801,29,39,100,-1,3,kFields_Grocery,kTmpl_Grocery,kHdr_Grocery,13,2,6,0,0};
+static const unsigned int kIds_Grocery[100] = { 824416,827320,824417,827322,827319,830439,815643,830447,822094,811536,80475,827831,820004,829830,829748,829749,829776,828699,825247,820378,820005,830011,823499,823488,829777,829763,829764,816262,815915,80515,80997,827513,824411,821597,80224,827250,825277,829832,825326,830017,810603,80972,827273,830703,828428,821909,816270,821625,827514,820628,827245,827246,830702,830026,80739,829817,827247,811537,80511,822707,823504,827832,815645,825245,827380,827257,827274,821641,828813,80678,800259,823888,800260,80472,828454,80690,828455,830028,823410,827465,829822,830016,828092,829778,829770,828383,829775,827248,816828,827384,827963,815643,828433,827321,828507,827459,827381,827382,823498,829819 };
+static const CharFieldMap kMap_Grocery = {"GroceryProperty",7801,29,39,100,-1,5,kFields_Grocery,kTmpl_Grocery,kHdr_Grocery,13,2,6,0,0,kIds_Grocery};
 
 static const int kFields_Grocery2[] = { 7,2,4,9,2,5,13,4,6,4,2,7,31,2,10 };
 static const unsigned char kTmpl_Grocery2[39] = { 86,39,29,0,1,0,2,2,0,49,0,3,0,28,114,12,0,4,0,1,5,0,0,0,0,0,6,0,0,7,0,86,3,86,160,0,0,0,0 };
 static const unsigned char kHdr_Grocery2[13] = { 6,0,0,7,0,1,0,22,158,0,0,0,0 };
-static const CharFieldMap kMap_Grocery2 = {"GroceryProperty",10070,29,39,2,33,5,kFields_Grocery2,kTmpl_Grocery2,kHdr_Grocery2,13,2,6,3595,8878};
+static const unsigned int kIds_Grocery2[2] = { 815644,80501 };
+static const CharFieldMap kMap_Grocery2 = {"GroceryProperty",10070,29,39,2,33,5,kFields_Grocery2,kTmpl_Grocery2,kHdr_Grocery2,13,2,6,3595,8878,kIds_Grocery2};
 
-static const int kFields_Gem[] = { 6,1,5,13,4,7,4,2,8,4,2,10,51,1,15,60,1,17 };
+static const int kFields_Gem[] = { 6,1,5,9,2,6,13,4,7,4,2,8,4,2,10,51,1,15,54,4,16,60,1,17,63,4,18,69,1,19,72,4,20 };
 static const unsigned char kTmpl_Gem[82] = { 121,30,72,0,1,0,1,2,0,23,0,3,0,214,34,11,0,4,0,1,5,0,0,0,0,0,6,0,1,7,0,0,8,0,0,9,0,0,0,0,0,0,0,0,0,10,0,0,0,11,0,26,12,0,123,63,5,0,13,0,2,14,0,31,151,3,0,15,0,26,16,0,244,212,6,0,11,35,0,0,0,0 };
 static const unsigned char kHdr_Gem[13] = { 7,0,9,0,11,14,0,174,34,0,0,0,0 };
-static const CharFieldMap kMap_Gem = {"GemProperty",7801,72,82,14,-1,6,kFields_Gem,kTmpl_Gem,kHdr_Gem,13,3,7,0,0};
+static const unsigned int kIds_Gem[14] = { 729814,729278,729279,729281,729816,729280,81327,729279,729281,81351,729283,729789,729788,729786 };
+static const CharFieldMap kMap_Gem = {"GemProperty",7801,72,82,14,-1,11,kFields_Gem,kTmpl_Gem,kHdr_Gem,13,3,7,0,0,kIds_Gem};
 
 static const int kFields_Quest[] = { 6,1,3,9,1,4,12,1,5,15,1,6,18,2,7,22,1,8,25,2,9,32,2,10,32,2,11,32,2,12,32,2,13,32,2,14,32,2,15 };
 static const unsigned char kTmpl_Quest[131] = { 0,0,121,0,1,0,1,2,0,1,3,0,1,4,0,0,5,0,0,0,6,0,0,7,0,0,0,8,0,0,9,0,0,0,10,0,0,11,0,0,0,12,0,0,13,0,0,0,14,0,0,15,0,0,0,16,0,0,17,0,0,0,18,0,0,19,0,0,0,20,0,0,21,0,0,0,22,0,0,23,0,0,0,24,0,0,25,0,0,0,26,0,0,27,0,0,0,28,0,0,29,0,0,0,30,0,0,31,0,0,0,32,0,0,33,0,0,0,34,0,0,35,0,0,0,6,5,0,0,0,0 };
 static const unsigned char kHdr_Quest[13] = { 77,4,14,0,7,23,0,188,4,0,0,0,0 };
-static const CharFieldMap kMap_Quest = {"QuestProperty",0,121,131,23,125,13,kFields_Quest,kTmpl_Quest,kHdr_Quest,13,2,2,9,522};
+static const CharFieldMap kMap_Quest = {"QuestProperty",0,121,131,23,125,13,kFields_Quest,kTmpl_Quest,kHdr_Quest,13,2,2,9,522,NULL};
 
 static const int kFields_AccessoryA[] = { 6,1,6,9,2,7,13,4,8,4,2,9,4,2,11,4,2,15 };
 static const unsigned char kTmpl_AccessoryA[74] = { 121,30,64,0,1,0,6,2,0,17,0,3,0,91,228,13,0,4,0,1,5,0,0,0,0,0,6,0,1,7,0,0,8,0,0,9,0,0,0,0,0,0,0,0,0,10,0,1,11,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,242,29,0,0,0,0 };
 static const unsigned char kHdr_AccessoryA[13] = { 2,0,0,0,15,46,0,234,29,0,0,0,0 };
-static const CharFieldMap kMap_AccessoryA = {"AccessoryProperty",7801,64,74,27,68,6,kFields_AccessoryA,kTmpl_AccessoryA,kHdr_AccessoryA,13,4,8,40380,0};
+static const unsigned int kIds_AccessoryA[27] = { 910427,910429,910428,850349,825227,825177,825154,850419,850391,850363,850453,850447,825188,850360,825228,850123,910406,850095,821970,850395,850361,850359,850394,825111,910206,850367,850583 };
+static const CharFieldMap kMap_AccessoryA = {"AccessoryProperty",7801,64,74,27,68,6,kFields_AccessoryA,kTmpl_AccessoryA,kHdr_AccessoryA,13,4,8,40380,0,kIds_AccessoryA};
 
 static const int kFields_AccessoryB[] = { 6,1,6,9,2,7,13,4,8,4,2,9,4,2,11,4,2,15 };
 static const unsigned char kTmpl_AccessoryB[74] = { 86,39,64,0,1,0,6,2,0,28,0,3,0,81,96,1,0,4,0,1,5,0,0,0,0,0,6,0,1,7,0,0,8,0,0,9,0,0,0,0,0,0,0,0,0,10,0,1,11,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,192,157,0,0,0,0 };
 static const unsigned char kHdr_AccessoryB[13] = { 0,0,0,0,0,0,0,188,157,0,0,0,0 };
-static const CharFieldMap kMap_AccessoryB = {"AccessoryProperty",10070,64,74,19,68,6,kFields_AccessoryB,kTmpl_AccessoryB,kHdr_AccessoryB,13,4,8,272,1};
+static const unsigned int kIds_AccessoryB[19] = { 90193,90291,90366,90329,90330,90502,910408,90519,90403,90315,90536,90537,90406,90066,90453,90454,90395,90396,90410 };
+static const CharFieldMap kMap_AccessoryB = {"AccessoryProperty",10070,64,74,19,68,6,kFields_AccessoryB,kTmpl_AccessoryB,kHdr_AccessoryB,13,4,8,272,1,kIds_AccessoryB};
 
 static const int kFields_Skill1[] = { 6,1,3 };
 static const unsigned char kTmpl_Skill1[13] = { 0,0,3,0,1,0,11,245,101,0,0,0,0 };
 static const unsigned char kHdr_Skill1[13] = { 0,0,0,0,21,41,0,144,101,0,0,0,0 };
-static const CharFieldMap kMap_Skill1 = {"AcquiredSkill1",0,3,13,41,7,1,kFields_Skill1,kTmpl_Skill1,kHdr_Skill1,13,2,2,14614,26000};
+static const CharFieldMap kMap_Skill1 = {"AcquiredSkill1",0,3,13,41,7,1,kFields_Skill1,kTmpl_Skill1,kHdr_Skill1,13,2,2,14614,26000,NULL};
 
 static const int kFields_Skill2[] = { 6,1,3 };
 static const unsigned char kTmpl_Skill2[13] = { 0,0,3,0,1,0,21,244,101,0,0,0,0 };
 static const unsigned char kHdr_Skill2[13] = { 0,1,0,11,22,57,0,144,101,0,0,0,0 };
-static const CharFieldMap kMap_Skill2 = {"AcquiredSkill2",0,3,13,57,7,1,kFields_Skill2,kTmpl_Skill2,kHdr_Skill2,13,2,2,23,24};
+static const CharFieldMap kMap_Skill2 = {"AcquiredSkill2",0,3,13,57,7,1,kFields_Skill2,kTmpl_Skill2,kHdr_Skill2,13,2,2,23,24,NULL};
 
 } // namespace cached

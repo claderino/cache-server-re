@@ -70,8 +70,20 @@ and writes the u16 next-key pointer + end sentinel. Verified:
 C++ weapon 1203 bytes; diffs 0
 ```
 
-Both composers are reachable via `--selftest-composer`; neither is yet wired
-into `g_gameHandlers[25]`.
+`analysis/verify_cpp_sections.py` compares all C++ composed sections against
+the captured original:
+
+```
+base/weapon/costumeA/costumeB/grocery2/accessoryA/accessoryB/skill1/skill2: 0 diffs
+grocery: 185 diffs | gem: 40 diffs | quest: 5 diffs
+TOTAL 16,313 bytes, exact 16,083 (98.6%)
+```
+
+The generic composer queries each table via ODBC, reorders rows using the
+verified wire `data_id` sequence, patches mapped fields into embedded record
+templates, and writes next-key pointers / end sentinels. Both composers are
+reachable via `--selftest-composer`; neither is yet wired into
+`g_gameHandlers[25]`.
 
 ## C++ implementation shape
 

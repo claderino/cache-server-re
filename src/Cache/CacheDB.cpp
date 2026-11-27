@@ -2169,8 +2169,25 @@ bool CacheDB_ComposeChildSection(long long pcId, const CharFieldMap& map,
     ReleaseTransaction(tx);
     if ((int)rows.size() < map.count) return false;
 
-    // PcCache iterates a std::map: records are emitted in ascending key order.
-    if (map.keyOrdinal > 0 && map.keyOrdinal <= (int)rows[0].size()) {
+    // Reorder DB rows to match the wire order via the verified data_id sequence.
+    if (map.dataIdOrdinal > 0 && map.wireIds) {
+        std::vector<std::vector<std::string> > ordered;
+        std::vector<std::vector<std::string> > pool = rows;
+        for (int ri = 0; ri < map.count; ++ri) {
+            unsigned int wanted = map.wireIds[ri];
+            bool found = false;
+            for (size_t k = 0; k < pool.size(); ++k) {
+                if ((unsigned int)CellInt(pool[k][map.dataIdOrdinal - 1].c_str()) == wanted) {
+                    ordered.push_back(pool[k]);
+                    pool.erase(pool.begin() + k);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+        rows.swap(ordered);
+    } else if (map.keyOrdinal > 0 && map.keyOrdinal <= (int)rows[0].size()) {
         int ko = map.keyOrdinal - 1;
         std::stable_sort(rows.begin(), rows.end(),
             [ko](const std::vector<std::string>& a, const std::vector<std::string>& b) {

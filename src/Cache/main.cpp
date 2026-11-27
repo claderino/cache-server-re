@@ -77,11 +77,26 @@ int DaemonMain(int argc, wchar_t** argv, wchar_t** envp) {
             fwrite(bytes.data(), 1, bytes.size(), f);
             fclose(f);
             wprintf(L"selftest: wrote %zu base bytes\n", bytes.size());
-            std::vector<unsigned char> child;
-            if (CacheDB_ComposeChildSection(171, kMap_Weapon, child)) {
-                FILE* g = _wfopen(L"analysis/cpp_weapon.bin", L"wb");
+            struct Section { const CharFieldMap* map; const wchar_t* name; };
+            static const Section sections[] = {
+                {&kMap_Weapon, L"weapon"}, {&kMap_CostumeA, L"costumeA"},
+                {&kMap_CostumeB, L"costumeB"}, {&kMap_Grocery, L"grocery"},
+                {&kMap_Grocery2, L"grocery2"}, {&kMap_Gem, L"gem"},
+                {&kMap_Quest, L"quest"}, {&kMap_AccessoryA, L"accessoryA"},
+                {&kMap_AccessoryB, L"accessoryB"}, {&kMap_Skill1, L"skill1"},
+                {&kMap_Skill2, L"skill2"},
+            };
+            for (size_t s = 0; s < sizeof(sections) / sizeof(sections[0]); ++s) {
+                std::vector<unsigned char> child;
+                if (!CacheDB_ComposeChildSection(171, *sections[s].map, child)) {
+                    wprintf(L"selftest: section %s FAILED\n", sections[s].name);
+                    continue;
+                }
+                wchar_t path[256];
+                swprintf_s(path, L"analysis/cpp_%s.bin", sections[s].name);
+                FILE* g = _wfopen(path, L"wb");
                 if (g) { fwrite(child.data(), 1, child.size(), g); fclose(g); }
-                wprintf(L"selftest: wrote %zu weapon bytes\n", child.size());
+                wprintf(L"selftest: wrote %zu %s bytes\n", child.size(), sections[s].name);
             }
             return 0;
         }
