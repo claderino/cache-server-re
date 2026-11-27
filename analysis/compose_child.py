@@ -48,8 +48,10 @@ print("marks", marks)
 cols = [l.strip() for l in q("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
                              "WHERE TABLE_NAME='%s' ORDER BY ORDINAL_POSITION" % table
                              ).strip().splitlines() if l.strip() and "rows affected" not in l]
+order_col = "id" if "id" in cols else ("data_id" if "data_id" in cols else None)
+order_sql = " ORDER BY %s" % order_col if order_col else ""
 raw = [l.split() for l in q("SET QUOTED_IDENTIFIER ON; SELECT * FROM dbo.%s "
-                            "WHERE pcid=171 ORDER BY id" % table).strip().splitlines()]
+                            "WHERE pcid=171%s" % (table, order_sql)).strip().splitlines()]
 rows = [dict(zip(cols, r)) for r in raw if len(r) == len(cols) and r[cols.index("pcid")] == "171"][:count]
 print("rows", len(rows), "cols", len(cols))
 
@@ -88,8 +90,9 @@ print("patches", patches)
 # next-key pointer: find u16 field equal to low16 of next row's id
 next_off = None
 for off_i in range(rlen - 1):
+    keycol = "id" if "id" in cols else "data_id"
     if all(struct.unpack_from("<H", rec, off_i)[0] ==
-           (int(rows[k + 1]["id"]) & 0xFFFF if k + 1 < len(rows) else
+           (int(rows[k + 1][keycol]) & 0xFFFF if k + 1 < len(rows) else
             struct.unpack_from("<H", rec, off_i)[0])
            for k, rec in enumerate(recs[:-1])):
         next_off = off_i
@@ -104,7 +107,7 @@ for k, row in enumerate(rows):
         v = asint(row[name]) or 0
         rec[off_i:off_i + width] = (v & ((1 << (8 * width)) - 1)).to_bytes(width, "little")
     if next_off is not None:
-        nk = int(rows[k + 1]["id"]) & 0xFFFF if k + 1 < len(rows) else \
+        nk = int(rows[k + 1][keycol]) & 0xFFFF if k + 1 < len(rows) else \
             struct.unpack_from("<H", recs[-1], next_off)[0]
         rec[next_off:next_off + 2] = struct.pack("<H", nk)
         if k + 1 == len(rows):
@@ -114,3 +117,6 @@ want = out[marks[0] - 13:marks[0] + rlen * len(rows)]
 diffs = [i for i in range(min(len(composed), len(want))) if composed[i] != want[i]]
 print("composed %d want %d diffs %d first %s" %
       (len(composed), len(want), len(diffs), diffs[:16]))
+for i in diffs[:8]:
+    lo = max(0, i - 3)
+    print("  diff %d got=%s want=%s" % (i, composed[lo:i + 6].hex(), want[lo:i + 6].hex()))

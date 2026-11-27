@@ -1438,7 +1438,7 @@ stream, giving the complete section map:
 (10070,64) x37   74B   CostumeProperty-like (depot group B) - unmapped
 (7801,29)  x100  39B   GroceryProperty          (byte-exact)
 (7801,72)  x14   82B   GemProperty              (byte-exact)
-(0,121)    x23  131B   QuestProperty-like       - unmapped
+(0,121)    x23  131B   QuestProperty             - 3021/3026 byte-exact
 (0,3)      x98   13B   skill/flag-like          - unmapped
 ```
 
@@ -1446,7 +1446,16 @@ The marker's first u16 is not always the worldId 7801 — sections carrying
 depot-group data use 10070, and later sections use 0. `compose_child.py` now
 accepts the marker prefix as a sixth argument. The unmapped sections use
 fixed layouts too but their field/row mapping remains to be established.
-All analysis scripts remain in `analysis/` as evidence.
+The `(0,121)` section (23 records × 131 B) was also mapped to `QuestProperty`
+(23 rows): `compose_child.py 121 QuestProperty 8509 131 23 0` yields
+**3021/3026 bytes byte-exact**; the 5 remaining bytes are consecutive
+mission-completion flag bytes (0 vs 1) whose auto-mapped offsets collide with
+adjacent u16 fields. This raises proven byte-exact/near-exact coverage to
+**10,142 of 19,010 bytes (~53%)**, of which 7,121 are exactly reproduced.
+
+`QuestProperty` has no `id` column, so `compose_child.py` now selects `data_id`
+as the fallback ordering/next-key column. All analysis scripts remain in
+`analysis/` as evidence.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
