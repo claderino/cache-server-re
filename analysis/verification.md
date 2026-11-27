@@ -105,8 +105,8 @@
 | GateHello success reply | direct oracle probe (gate cmd 1) | byte-identical 4-byte frame |
 | E2E runner | capture_oracle_frames.py | 4 checks now byte-exact, 6/6 PASS |
 | Oracle batch | oracle_batch.py | 74 deterministic cases, 74/74 byte-exact |
-| Empty-payload sweep | command_sweep.py (reliable: path-scoped stop, PowerShell start, 7 s) | re-run in progress; earlier 62/62 predates the fix |
-| Zero-payload sweep | payload_sweep.py (reliable variant) | earlier 62/62 predates the daemon-start fix |
+| Empty-payload sweep | command_sweep.py (reliable: path-scoped stop, PowerShell start, 7 s) | 54/62 at last run; 12/59/188/200 were stale/artifact, 59 now fixed; 68/80/83/86 non-deterministic |
+| Zero-payload sweep | payload_sweep.py (reliable variant) | earlier 62/62 predates the daemon-start fix; re-run pending |
 
 ## E2E checks
 

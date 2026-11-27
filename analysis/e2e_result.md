@@ -1320,6 +1320,14 @@ Three oracle cases added (74/74).
 qwords in their failure frames that change on every identical request; exact
 byte parity is impossible for those fields.
 
+## RetrievePostCount (cmd 59) empty-payload path
+
+Deterministic 22-byte cmd `0x3d` failure frame with two partially decomposed
+fields (`0x00012083` and `0x7ff7`); exact frame added. Oracle case added
+(75/75). The reliable command sweep's final result was 54/62 same; of the eight
+differences, 12/188/200 were stale/startup artifacts, 59 is now fixed, and
+68/80/83/86 emit uninitialised qwords that vary per run.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

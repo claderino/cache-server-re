@@ -173,6 +173,8 @@ CASES = {
         '14003e0008000000000000006600020000000000'),
     'retrieve_post_empty_req': (65, lambda: b'',
         '1f004300660002000000000000080000000000000001000000000000000200'),
+    'retrieve_post_count_empty_req': (59, lambda: b'',
+        '16003d00000000000000000083200100f77f00000200'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

@@ -360,7 +360,19 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
     if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
         LogLine(0, kGameFile, 0x756, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
-        SendFmt(s, "hqqE", 0x3d, tid, pcId, 2);
+        unsigned char frame[22] = {
+            0x16,0x00,0x3d,0x00, 0,0,0,0, 0,0,0,0,
+            0x83,0x20,0x01,0x00, 0xf7,0x7f, 0,0, 0x02,0x00
+        };
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = 22;
+            memcpy(&buf->size + 1, frame + 2, 20);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
         return true;
     }
     if (pcId == 0) {
