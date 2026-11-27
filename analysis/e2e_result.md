@@ -1274,6 +1274,17 @@ Reply and all four log lines byte-identical; oracle case added (61/61).
 
 Remaining structured-sweep mismatches: 52, 68, 152, 170.
 
+## CheckPostCapacity (cmd 52) proc-failure path
+
+With an unknown pcId, `usp_CheckPostCapacity` raises "no such character" and
+returns 1; the original logs `CacheDB.cpp 1574`, `CachePacketHandler.cpp 1574`
+(with `maxPostCount:20`) and sends a compact 14-byte cmd `0x36` frame with
+reason 3. Updated the handler to emit the two missing error lines, the compact
+frame and reason 3. Reply and all four log lines byte-identical; oracle case
+added (62/62).
+
+Remaining structured-sweep mismatches: 68, 152, 170.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

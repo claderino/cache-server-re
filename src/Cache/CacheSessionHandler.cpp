@@ -2999,10 +2999,28 @@ bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) 
                 L"[%s], %s; sent post capacity check success ack, gameTid:0x%I64X, pcId:0x%I64X",
                 L"cache packet handler", fn, tid, pcId);
     } else {
-        SendFmt(s, "hqqE", 0x36, tid, pcId, 31);
+        LogLine(0, L"CacheDB.cpp", 0x626,
+                L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                L"cache db", L"CacheDB::CheckPostCapacity", ret);
+        LogLine(0, kGameFile, 0x626,
+                L"[%s], %s; failed to check post capacity, dbRetValue:%d, gameTid:0x%I64X, pcId:0x%I64X, maxPostCount:%d",
+                L"cache packet handler", fn, ret, tid, pcId, g_maxPostCount);
+        std::vector<unsigned char> wire;
+        AppendU16(wire, 14); AppendU16(wire, 0x36);
+        AppendU32(wire, (unsigned int)tid);
+        AppendU32(wire, 0); AppendU16(wire, 3);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = 14;
+            memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
         LogLine(3, kGameFile, 0x63d,
                 L"[%s], %s; sent post capacity check failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
-                L"cache packet handler", fn, tid, pcId, ret);
+                L"cache packet handler", fn, tid, pcId, 3);
     }
     LogLine(1, kGameFile, 0x63f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
