@@ -37,19 +37,27 @@ PATCH = [(6, 1, "depot"), (9, 1, "pos"), (13, 4, "data_id"), (4, 1, "level"),
          (76, 1, "appearance_item_level"), (79, 4, "gem_1"), (85, 4, "gem_2"),
          (91, 4, "gem_3"), (97, 4, "gem_4"), (103, 4, "gem_5")]
 
+# record offset 113 holds low16 of the NEXT record's id (map next-key pointer)
+NEXT_KEY_OFF = 113
+LAST_NEXT_KEY = 5636  # end-sentinel for this cache container
 
-def compose_record(row):
+
+def compose_record(index, row):
     rec = bytearray(tmpl)
     for offset, width, col in PATCH:
         raw = row[col]
         v = 0 if raw == "NULL" else (int(raw, 0) if raw.lower().startswith("0x") else int(raw))
         rec[offset:offset + width] = (v & ((1 << (8 * width)) - 1)).to_bytes(width, "little")
+    next_key = int(rows[index + 1]["id"]) & 0xFFFF if index + 1 < len(rows) else LAST_NEXT_KEY
+    rec[NEXT_KEY_OFF:NEXT_KEY_OFF + 2] = struct.pack("<H", next_key)
+    if index + 1 == len(rows):
+        rec[116:118] = struct.pack("<H", 0x1C5D)  # end-of-list sentinel
     return bytes(rec)
 
 
 composed = bytearray(header)
-for row in rows:
-    composed += compose_record(row)
+for i, row in enumerate(rows):
+    composed += compose_record(i, row)
 
 want = out[540:first + 119 * len(rows)]
 n = min(len(composed), len(want))

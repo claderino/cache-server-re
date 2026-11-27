@@ -1406,12 +1406,16 @@ A C++ port can therefore query `usp_LoadWeaponProperty` and `ORDER BY id`.
 
 `analysis/compose_weapon.py` composes the whole 1203-byte WeaponProperty
 section from the DB: 13 framing bytes + 10 records, each built by patching the
-mapped fields into a structural template. Result: **1183 of 1203 bytes
-byte-exact**; the only remaining mismatch is one unmodeled u16 at record offset
-113 (per-record values 7685/8003/8576/8723/14572/15586/15591/15592/18567/5636)
-which does not correspond to any `WeaponProperty` column — likely a
-cache-computed derived value. All earlier analysis scripts remain in
-`analysis/` as evidence.
+mapped fields into a structural template. **Result: 1203/1203 bytes byte-exact
+(0 diffs).** The previously unmodeled u16 at record offset 113 was identified
+(`analysis/find_u16.py`) as the **low 16 bits of the next record's `id`** —
+an intrusive next-key pointer from the `std::map` node layout; the final record
+carries the end sentinel (`0x1604` at 113, `0x1C5D` at 116).
+
+So the proven byte-exact portion of cmd 25 is now **535 + 1203 = 1738 bytes**
+(the base section and the complete WeaponProperty child section). The same
+template+DB-patch method applies to the remaining child types. All analysis
+scripts remain in `analysis/` as evidence.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
