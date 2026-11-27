@@ -68,7 +68,7 @@
 | LoadGuildList populated | existing guilds 4/5/6 + bank items | byte-identical 569/422/207-byte replies + logs |
 | Multi-fragment reassembly 55/140/176/197/200 | two-fragment zero payload | byte-identical complete replies + logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |
-| LoadGuildContentsList populated | guild 6 (craft/assent/materials) | byte-identical 247-byte reply + logs |
+| LoadGuildContentsList populated | guild 6 (craft/assent/materials/product) | byte-identical 247-byte reply + logs; product mutations also agree |
 | DeliverPost single-fragment | fragment probe | byte-identical reply + logs |
 | Fragment paths 140/176/200 | single-fragment probes | byte-identical no-reply + logs |
 | IncreaseGuildUniformQuota no-reply | direct oracle probe (197) | no reply + identical logs |

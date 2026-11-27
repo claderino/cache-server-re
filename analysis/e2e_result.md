@@ -1038,9 +1038,12 @@ states 2/3: byte-identical; state 1: empty ack, byte-identical
 LOGS: CachePacketHandler.cpp 2831 / 2865 / 2875 identical
 ```
 
-One field (`0x000c9095` at craft offset +50) could not be mapped to a DB
-column; it is currently a constant. Probe/proof tools: `craft_diff.ps1`,
-`parse_craft95.py`, `contents_diff.py`.
+The remaining four fields were resolved to `GuildCraftProduct`
+(`ItemDataID` u32, `ItemLevel` u16, `ItemAmount` u16, `RemainingAmount` u16)
+via `product_diff.ps1`; the initial `0x0c9095` byte pattern was `ItemDataID`
+823445, not a constant. With product fields mutated to 823999/7/9/5 the two
+daemons still agree byte-for-byte. Probe/proof tools: `craft_diff.ps1`,
+`product_diff.ps1`, `parse_craft95.py`, `contents_diff.py`.
 
 ## Full command coverage
 

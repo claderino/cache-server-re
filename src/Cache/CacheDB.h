@@ -74,6 +74,7 @@ struct GuildCraftRow {
     unsigned char state, scale, contractType, designated;
     short recipeId, recipientPcid;
     long long registrationEpoch, startEpoch, endEpoch;
+    int productDataId, productLevel, productAmount, productRemaining;
     std::vector<CraftAssentRow> assents;
     std::vector<CraftMaterialRow> materials;
 };

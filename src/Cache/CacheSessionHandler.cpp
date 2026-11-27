@@ -1768,10 +1768,11 @@ bool HandleGameLoadGuildContentsListExact(blood::Session* s, blood::Packet* pack
         AppendU32(content, 0);
         AppendU32(content, (unsigned int)r.endEpoch);
         AppendU32(content, 0);
-        AppendU32(content, 0x000c9095U);
-        AppendU16(content, 1);
-        AppendU16(content, (unsigned short)r.materials.size());
-        AppendU32(content, 0);
+        AppendU32(content, (unsigned int)r.productDataId);
+        AppendU16(content, (unsigned short)r.productLevel);
+        AppendU16(content, (unsigned short)r.productAmount);
+        AppendU16(content, 0);
+        AppendU16(content, (unsigned short)r.productRemaining);
         AppendU16(content, 0);
         AppendU16(content, (unsigned short)r.assents.size());
         for (size_t ai = 0; ai < r.assents.size(); ++ai) {

@@ -1258,6 +1258,8 @@ int CacheDB_LoadGuildCraftContents(long long guildId, std::vector<GuildCraftRow>
             r.registrationEpoch = (b[9] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(regT);
             r.startEpoch = (b[7] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(startT);
             r.endEpoch = (b[8] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(endT);
+            r.productDataId = 0; r.productLevel = 0;
+            r.productAmount = 0; r.productRemaining = 0;
             out.push_back(r);
         }
         tx->colsBound = true;
@@ -1296,6 +1298,33 @@ int CacheDB_LoadGuildCraftContents(long long guildId, std::vector<GuildCraftRow>
                 atx->colsBound = true;
             } while (false);
             ReleaseTransaction(atx);
+        }
+        DbTransaction* ptx = GetTransaction(1);
+        if (ptx) {
+            SQLLEN pind = 0;
+            do {
+                SQLRETURN rc = SQLPrepareA(ptx->stmt,
+                    (SQLCHAR*)"SELECT ItemDataID,ItemLevel,ItemAmount,RemainingAmount "
+                              "FROM dbo.GuildCraftProduct WHERE CraftID=?", SQL_NTS);
+                if (!RcOk(rc)) break;
+                SQLBindParameter(ptx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                                 sizeof(out[i].craftId), 0, &out[i].craftId,
+                                 sizeof(out[i].craftId), &pind);
+                rc = SQLExecute(ptx->stmt);
+                if (!RcOk(rc)) break;
+                int id = 0, level = 0, amount = 0, remaining = 0;
+                SQLLEN p1=0,p2=0,p3=0,p4=0;
+                SQLBindCol(ptx->stmt, 1, SQL_C_SLONG, &id, sizeof(id), &p1);
+                SQLBindCol(ptx->stmt, 2, SQL_C_SLONG, &level, sizeof(level), &p2);
+                SQLBindCol(ptx->stmt, 3, SQL_C_SLONG, &amount, sizeof(amount), &p3);
+                SQLBindCol(ptx->stmt, 4, SQL_C_SLONG, &remaining, sizeof(remaining), &p4);
+                if (SQLFetch(ptx->stmt) == SQL_SUCCESS) {
+                    out[i].productDataId = id; out[i].productLevel = level;
+                    out[i].productAmount = amount; out[i].productRemaining = remaining;
+                }
+                ptx->colsBound = true;
+            } while (false);
+            ReleaseTransaction(ptx);
         }
         DbTransaction* mtx = GetTransaction(1);
         if (mtx) {
