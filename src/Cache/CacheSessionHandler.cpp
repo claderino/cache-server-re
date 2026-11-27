@@ -461,8 +461,10 @@ bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
         LogLine(0, kGameFile, 0x523, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         unsigned long long echoed = 0, loggedPawn = 0, loggedOwner = 0;
-        if (packet && packet->current && packet->current->size >= 34) {
+        if (packet && packet->current && packet->current->size >= 18) {
             memcpy(&echoed, packet->current->fields + 10, 8);
+        }
+        if (packet && packet->current && packet->current->size >= 34) {
             memcpy(&loggedPawn, packet->current->fields + 18, 8);
             memcpy(&loggedOwner, packet->current->fields + 26, 8);
         }
@@ -2466,7 +2468,11 @@ bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
     std::vector<unsigned char> wire;
     AppendU16(wire, 22); AppendU16(wire, 0x27);
     AppendU32(wire, (unsigned int)tid);
-    for (int i = 0; i < 12; ++i) wire.push_back(0);
+    unsigned long long echoed = 0;
+    if (packet && packet->current && packet->current->size >= 18)
+        memcpy(&echoed, packet->current->fields + 10, 8);
+    for (int i = 0; i < 4; ++i) wire.push_back(0);
+    for (int b = 0; b < 8; ++b) wire.push_back((unsigned char)(echoed >> (8 * b)));
     AppendU16(wire, 2);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
     if (buf) {

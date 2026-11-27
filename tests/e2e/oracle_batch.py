@@ -168,6 +168,11 @@ CASES = {
     'abandon_uniform_empty_req': (179, lambda: b'', 'NONE'),
     'make_uniform_empty_req': (182, lambda: b'', 'NONE'),
     'finish_uniform_empty_req': (185, lambda: b'', 'NONE'),
+    # Short-payload echo paths: the original echoes the second qword.
+    'register_pawn_short_echo': (37, lambda: struct.pack('<QQ', 2, 171),
+        '160027000200000000000000ab000000000000000200'),
+    'cancel_pawn_short_echo': (40, lambda: struct.pack('<QQ', 2, 171),
+        '16002a000200000000000000ab000000000000000200'),
     'create_character_empty_req': (16, lambda: b'', 'NONE'),
     'retrieve_post_brief_empty_req': (62, lambda: b'',
         '14003e0008000000000000006600020000000000'),
