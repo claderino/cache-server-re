@@ -2070,6 +2070,12 @@ bool HandleGameMakeGuildCraftExact(blood::Session* s, blood::Packet* packet) {
                                  &productAmount)) {
         LogLine(0, kGameFile, 0xf0f, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
+        // Original falls back to a partial decomposition and sends a failure ack.
+        const unsigned char* rawFail = packet && packet->current ? packet->current->fields : NULL;
+        if (rawFail && packet->current->size >= 10) memcpy(&tid, rawFail + 2, 8);
+        if (rawFail && packet->current->size >= 32) memcpy(&craftId, rawFail + 24, 8);
+        pcName[0] = 0;
+        SendFmt(s, "hqsqE", 0xa3, tid, pcName, craftId, 0x7d);
         LogLine(1, kGameFile, 0xf28, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }

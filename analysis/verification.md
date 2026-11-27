@@ -144,6 +144,7 @@ Raw output: `analysis/e2e_result.md`.
 | CancelPawn (40) short echo | structured payload `QQ(2,171)` | byte-identical 22-byte ack |
 | RestorePawn (49) invalid owner / count | `QQ(2,0)` / `QQ(2,171)` | byte-identical acks (`0x26` / `0x27`) |
 | DepositGuildBankByManager (143) proc-fail | string-bearing structured payload | byte-identical 22-byte `0x91` ack |
+| MakeGuildCraft (161) partial decompose | `QQQQQ(2,6,171,1,100)` | byte-identical 24-byte `0xa3` ack |
 
 ## Known scope limits
 
