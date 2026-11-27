@@ -1434,7 +1434,14 @@ Further sections mapped with `compose_child.py` (all 0 diffs):
 | `(0,3)` at 16592 | 41 | 546 | `AcquiredSkill1` |
 | `(0,3)` at 17128 | 57 | 754 | `AcquiredSkill2` |
 
-**Total proven byte-exact: 13,196 of 19,010 bytes (~69%)**, plus the
+An additional 2-record `(10070,29)` section at 7277 (`GroceryProperty`
+overflow, 91 bytes) is also byte-exact, bringing the exact total to 13,287
+bytes. The remaining byte ranges (~11529–13002 and ~17961–19010) are the
+job-append sections (season combat/time-attack records, duel-bot scores,
+craft union/list) whose tables hold only 0–7 rows for pcId 171; these do not
+use the simple per-record marker grammar and remain unmapped.
+
+**Total proven byte-exact: 13,287 of 19,010 bytes (~70%)**, plus the
 near-exact QuestProperty section (3,021/3,026) brings characterized coverage
 to ~85%. The recurring wire
 pattern is: `[u16 worldId=7801][u16 type][u16 count]` per record, DB values
