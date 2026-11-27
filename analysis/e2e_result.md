@@ -1115,6 +1115,15 @@ logs `CachePacketHandler.cpp 2921`, `JobContext.cpp 5653` (step2 failure) and
 for the differential payload. **Limitation:** valid full payloads still take
 the failure path. Oracle batch 41/41.
 
+## UpdateGuildLevel (cmd 128) generated fallback replaced
+
+Request format `hqqqscCihi;`; with the differential payload the original logs
+BEGIN 3205 / decomposed 3219 / `UpdateGuildLevelJob::verifyParameter` at
+`JobContext.cpp 1859` / failure ack 3254 / END 3257 and sends a 33-byte cmd
+`0x82` frame with reason `0x6a` (106). Exact handler added; reply and all four
+log lines byte-identical. Oracle batch 42/42. **Limitation:** valid parameters
+still take the failure path.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

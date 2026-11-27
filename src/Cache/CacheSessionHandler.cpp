@@ -94,6 +94,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[122] = &HandleGameLeaveGuildExact;
     g_gameHandlers[71] = &HandleGameReportPostDetachmentExact;
     g_gameHandlers[104] = &HandleGameUpdateSeasonGuildCombatRecordExact;
+    g_gameHandlers[128] = &HandleGameUpdateGuildLevelExact;
     g_gameHandlers[89] = &HandleGameLoadGuildListExact;
     g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[176] = &HandleGameDonateGuildUniformMaterialExact;
@@ -2298,6 +2299,45 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
     }
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameUpdateGuildLevelExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_UpdateGuildLevelReq";
+    LogLine(1, kGameFile, 0xc75, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0, guildId = 0;
+    int variation = 0;
+    if (!blood::Packet_Decompose(packet, "hqqqi", &cmd, &tid, &pcId, &guildId, &variation)) {
+        LogLine(0, kGameFile, 0xc84, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xc93,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X, variation:%d",
+            L"cache packet handler", fn, tid, pcId, guildId, variation);
+    LogLine(0, L"JobContext.cpp", 0x743,
+            L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X, variation:%d",
+            L"job context", L"UpdateGuildLevelJob::verifyParameter",
+            tid, pcId, guildId, variation);
+    unsigned char frame[33] = {
+        0x21,0x00,0x82,0x00, 0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x00,0x6a
+    };
+    memcpy(frame + 4, &tid, 4);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = 33;
+        memcpy(&buf->size + 1, frame + 2, 31);
+        buf->next = NULL;
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        pkt.current = pkt.first = pkt.last = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0xcb6,
+            L"[%s], %s; sent update guild level failure ack, failReason:%d, gameTid:0x%I64X, pcId:0x%I64X, guildId:0x%I64X, variation:%d",
+            L"cache packet handler", fn, 0x6a, tid, pcId, guildId, variation);
+    LogLine(1, kGameFile, 0xcb9, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
