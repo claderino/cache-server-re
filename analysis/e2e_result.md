@@ -3,16 +3,12 @@
 ## Protocol e2e against the reconstruction (ports 20301/20302, DB `BlGame01_RE`)
 
 ```
-PASS game hello reply (2, b'y\x1e\x01\x00y\x1e')
-PASS game hello success fields b'y\x1e\x01\x00y\x1e'
-PASS game hello world list b'y\x1e\x01\x00y\x1e'
-PASS game hello version mismatch ack (3, b'\x06\x00')
-PASS valid command 59 processed (not invalid) (60, b'\x00...')
-PASS game invalid command handled (no crash)
-PASS gate hello reply (2, b'\x00\x00')
-PASS economy ping relay reply (2, ...)
-E2E RESULT: 8/8 PASS
+E2E RESULT: 6/6 PASS
 ```
+
+The six checks are game hello, version-mismatch ack, invalid command, gate
+hello, economy ping relay, and daemon-still-listening. An earlier runner
+revision reported 8/8 with different checks; that output is historical.
 
 Runner: `tests/e2e/e2e_client.py`.
 
