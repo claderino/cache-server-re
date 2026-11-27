@@ -69,7 +69,7 @@
 | Multi-fragment reassembly 55/140/176/197/200 | two-fragment zero payload | byte-identical complete replies + logs |
 | Non-degenerate fragments 140/176/197 | 32-byte u64 payload | byte-identical replies/no-replies + logs |
 | GuildRankingLogList populated | seeded PlayerType=2 row | byte-identical 128-byte reply + empty pagination + logs |
-| LeaveGuild failure paths | invalid params + proc failure | byte-identical 31-byte replies + logs |
+| LeaveGuild failure paths | invalid params + proc failure | byte-identical 31-byte replies + all log fields (OUTPUT params drained after SQL_ERROR) |
 | ReportPostDetachmentResult invalid | structured differential payload | byte-identical 39-byte reply + logs |
 | UpdateSeasonGuildCombatRecord invalid | short repeat-format payload | no reply + identical logs |
 | UpdateGuildLevel invalid | structured differential payload | byte-identical 33-byte reply + logs |

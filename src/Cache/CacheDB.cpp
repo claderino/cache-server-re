@@ -1304,7 +1304,10 @@ int CacheDB_LeaveGuild(long long guildId, long long pcId, unsigned char limit,
         SQLBindParameter(tx->stmt, 8, SQL_PARAM_OUTPUT, SQL_C_TIMESTAMP, SQL_TIMESTAMP,
                          sizeof(stamp), 0, &stamp, sizeof(stamp), &ind[7]);
         rc = SQLExecute(tx->stmt);
-        if (!RcOk(rc)) break;
+        if (!RcOk(rc)) {
+            // SQL Server may still expose OUTPUT parameters after a proc error.
+            while (SQLMoreResults(tx->stmt) == SQL_SUCCESS) { }
+        }
         if (flagBearer) *flagBearer = flag;
         if (banishCount) *banishCount = count;
         if (lastUpdate) memcpy(lastUpdate, &stamp, sizeof(*lastUpdate));

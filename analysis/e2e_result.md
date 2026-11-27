@@ -1212,6 +1212,14 @@ With a two-fragment 32-byte payload (`tid=2, guildId=6, pcId=171, quota=100`):
 
 All replies and log lines byte-identical; four oracle cases added (batch 53/53).
 
+## LeaveGuild banishMemberCount — RESOLVED
+
+The proc sets `@BanishMemberCount = 1` in its daily-reset branch before the
+later RAISERROR; `SQLExecute` returns SQL_ERROR but SQL Server still exposes
+the OUTPUT parameters. Added a `SQLMoreResults()` drain after the error before
+reading the bound OUTPUT buffers. Now the proc-failure log matches in full,
+including `banishMemberCount:1, lastUpdateTime:0x0`, with a byte-identical reply.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
