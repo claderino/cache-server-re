@@ -1441,6 +1441,15 @@ job-append sections (season combat/time-attack records, duel-bot scores,
 craft union/list) whose tables hold only 0–7 rows for pcId 171; these do not
 use the simple per-record marker grammar and remain unmapped.
 
+The first job section was located: `LoadSeasonContentsCombatRecordJob`
+(`FUN_7ff674100fe0` / `FUN_7ff674101220` in `analysis/decomp/unknown.c`)
+composes 10 fields per row — `c` (season id), `h` (type), 8 × `i` — 35 bytes.
+The `SeasonContentsCombatRecord` row for pcId 171 (season 1, type 1,
+17/0/17/0/0/1/130000/141934) matches the stream at logical offset 18593
+(count field `01 00` at 18583). The time-attack section follows at 18620
+(count `02 00`) with variable-length wide strings, so it needs the
+`RepeatPacketComposer` string handling rather than the fixed-layout mapper.
+
 **Total proven byte-exact: 13,287 of 19,010 bytes (~70%)**, plus the
 near-exact QuestProperty section (3,021/3,026) brings characterized coverage
 to ~85%. The recurring wire
