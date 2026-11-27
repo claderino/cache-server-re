@@ -160,6 +160,14 @@ CASES = {
         '0e00360002000000000000000300'),
     'assent_guild_craft_invalid': (152, lambda: struct.pack('<QQQQ', 2, 6, 171, 1), 'NONE'),
     'abandon_guild_craft_invalid': (170, lambda: struct.pack('<QQQQ', 2, 6, 171, 1), 'NONE'),
+    # Empty-payload decompose-failure paths from the reliable command sweep.
+    'load_guild_list_empty_req': (89, lambda: b'', '06005b000200'),
+    'load_guild_contents_empty_req': (95, lambda: b'', 'NONE'),
+    'withdraw_bank_empty_req': (146, lambda: b'', 'NONE'),
+    'finish_guild_craft_empty_req': (164, lambda: b'', 'NONE'),
+    'abandon_uniform_empty_req': (179, lambda: b'', 'NONE'),
+    'make_uniform_empty_req': (182, lambda: b'', 'NONE'),
+    'finish_uniform_empty_req': (185, lambda: b'', 'NONE'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

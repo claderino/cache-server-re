@@ -32,11 +32,15 @@ def recv_raw(sock, timeout=1.5):
         return None
 
 def probe(exe, conf, wd, cmd, port):
-    subprocess.run(['taskkill', '/F', '/IM', 'CacheDaemon.exe'], capture_output=True)
+    subprocess.run(['powershell', '-NoProfile', '-Command',
+        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | "
+        "Where-Object { $_.Path -like '" + BASE + r"\*' } | Stop-Process -Force"],
+        capture_output=True)
     time.sleep(0.3)
-    subprocess.Popen([exe, '--text', f'--conf={conf}'], cwd=wd,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(1.6)
+    subprocess.run(['powershell', '-NoProfile', '-Command',
+        "Start-Process -FilePath '" + exe + "' -ArgumentList @('--text','--conf=" + conf +
+        "') -WorkingDirectory '" + wd + "' -WindowStyle Hidden"], capture_output=True)
+    time.sleep(7)
     try:
         s = socket.create_connection(('127.0.0.1', port), 2)
         s.sendall(frame(cmd))

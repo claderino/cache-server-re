@@ -83,6 +83,7 @@
 | CheckPostCapacity (52) proc failure | unknown pcId | byte-identical compact frame + four log lines |
 | Assent/AbandonGuildCraft (152/170) invalid | structured payload | no reply + identical logs |
 | DetachPostAttachment (68) invalid | structured payload | NOT byte-exact: original emits uninitialised qword (varies per run) |
+| Empty-payload decompose gaps 52/89/95/146/164/179/182/185 | reliable command sweep | byte-identical replies/no-replies + logs |
 | UpdateGuildLevel real payloads | anonymous/named/item variants | byte-identical replies + logs; 34-param proc bound with typed ODBC |
 | UpdateGuildLevel SUCCESS | reset bank, valid payment | byte-identical 55-byte reply + DB state (1000→900) + logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |

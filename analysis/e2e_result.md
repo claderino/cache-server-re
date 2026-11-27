@@ -1299,6 +1299,17 @@ failure frame includes an uninitialised qword that changes on every run
 (observed `0x0374fb30`, `0x03e2f519`, `0x03c7fb11` for identical requests).
 Byte-exact parity is impossible for that field; our deterministic zero is kept.
 
+## Reliable empty-payload command sweep gaps closed
+
+After fixing `command_sweep.py` (path-scoped daemon stop + PowerShell
+`Start-Process` + 7 s startup), the sweep exposed 17 real gaps. Closed this
+turn: 52 (compact decompose-failure ack), 89 (cmd `0x5b` reason 2 ack +
+correct log lines), 95/146/164/179/182/185 (no reply + matching END logs).
+Seven oracle cases added (71/71).
+
+Remaining gaps from that sweep: 16, 59, 62, 65, 68 (non-deterministic), 80,
+83, 86.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
