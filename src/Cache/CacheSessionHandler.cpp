@@ -2320,7 +2320,41 @@ bool HandleGameLoadSeasonGuildRankingLogListExact(blood::Session* s, blood::Pack
                 L"[%s], %s; sent load season contents guild ranking log list failure ack, failReason:%d",
                 L"job context", L"LoadSeasonContentsGuildRankingLogListJob::ReplyFailure", 4);
     } else {
-        SendFmt(s, "hiC", 0x66, 2, 0);
+        std::vector<GuildRankingLogRow> rows;
+        CacheDB_LoadGuildRankingLogs((short)count, (long long)key, rows);
+        std::vector<unsigned char> content;
+        AppendU16(content, (unsigned short)rows.size());
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const GuildRankingLogRow& r = rows[i];
+            AppendU64(content, (unsigned long long)r.logId);
+            AppendU64(content, (unsigned long long)r.registrationEpoch);
+            content.push_back(r.seasonType);
+            AppendU16(content, (unsigned short)r.schedule);
+            AppendU64(content, (unsigned long long)r.guildId);
+            AppendWString(content, r.guildName);
+            AppendU64(content, (unsigned int)r.defaultScore);
+            AppendU64(content, (unsigned int)r.primaryScore);
+            AppendU64(content, (unsigned int)r.secondaryScore);
+            AppendU16(content, 0);
+            content.push_back(0);
+            AppendU64(content, (unsigned long long)r.guildId);
+            AppendWString(content, r.guildName);
+            AppendWString(content, r.summary);
+        }
+        std::vector<unsigned char> wire;
+        AppendU16(wire, (unsigned short)(content.size() + 8));
+        AppendU16(wire, 0x66);
+        AppendU32(wire, (unsigned int)content.size());
+        wire.insert(wire.end(), content.begin(), content.end());
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = (blood::u16)wire.size();
+            memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
         LogLine(3, L"JobContext.cpp", 0x11a1,
                 L"[%s], %s; sent load season contents guild ranking log list success ack",
                 L"job context", L"LoadSeasonContentsGuildRankingLogListJob::ReplySuccess");

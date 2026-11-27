@@ -68,6 +68,7 @@
 | LoadGuildList populated | existing guilds 4/5/6 + bank items | byte-identical 569/422/207-byte replies + logs |
 | Multi-fragment reassembly 55/140/176/197/200 | two-fragment zero payload | byte-identical complete replies + logs |
 | Non-degenerate fragments 140/176/197 | 32-byte u64 payload | byte-identical replies/no-replies + logs |
+| GuildRankingLogList populated | seeded PlayerType=2 row | byte-identical 128-byte reply + empty pagination + logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |
 | LoadGuildContentsList populated | guild 6 (craft/assent/materials/product) | byte-identical 247-byte reply + logs; product mutations also agree |
 | DeliverPost single-fragment | fragment probe | byte-identical reply + logs |

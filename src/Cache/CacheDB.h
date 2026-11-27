@@ -67,6 +67,15 @@ int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message);
 int CacheDB_UpdateGuildFlagBearer(long long guildId, long long oldPcid, long long newPcid,
                                   unsigned int duration, DbTimestamp* limitTime);
+struct GuildRankingLogRow {
+    long long logId, guildId, registrationEpoch;
+    unsigned char seasonType;
+    short schedule;
+    wchar_t guildName[128], summary[256];
+    int defaultScore, primaryScore, secondaryScore;
+};
+int CacheDB_LoadGuildRankingLogs(short searchCount, long long searchKey,
+                                 std::vector<GuildRankingLogRow>& out);
 struct CraftAssentRow { unsigned char unionType; long long pcid; wchar_t name[64]; };
 struct CraftMaterialRow { int itemDataId; short itemLevel; int itemAmount; };
 struct GuildCraftRow {

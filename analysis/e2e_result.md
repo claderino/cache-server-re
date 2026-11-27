@@ -1060,6 +1060,26 @@ Corrected the fragment payload offset from `fields+8` to `fields+6` (the
 `fields` array starts at the command word). Three deterministic oracle cases
 added; batch is 35/35.
 
+## LoadSeasonContentsGuildRankingLogList (cmd 101) populated reply — now ported
+
+The correct proc is `usp_LoadSeasonContentsGuildRankingLog(@SearchCount,
+@SearchKey)`, filtering `PlayerType = 2` and `SeasonContentsRankingLogID >
+@SearchKey`. (The earlier "in-memory" conclusion came from instrumenting the
+different `usp_LoadSeasonContentsRankingLog` proc.) Added
+`CacheDB_LoadGuildRankingLogs` and exact composition of the 14-field reply
+format `hiCqqchqsqqqhcqss;`.
+
+Seeded one deterministic `PlayerType=2` row for guild 6 with a fixed
+`RegistrationTime`. Verified reply, empty pagination (key == log ID) and logs:
+
+```
+count=100, key=0   : 128 bytes, byte-identical
+key=log ID         : 10-byte empty ack, byte-identical
+LOGS: CachePacketHandler.cpp 2901 / JobContext.cpp 4513 / 2915 identical
+```
+
+Two deterministic oracle cases added (batch 37/37).
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

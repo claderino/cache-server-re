@@ -87,6 +87,13 @@ CASES = {
         '0e005e0000000000000000006200'),
     'load_guild_contents_invalid': (95, lambda: u64q(0),
         '0e00610000000000000000006300'),
+    # cmd 101: count + searchKey; one deterministic guild ranking-log row seeded
+    # in BlGame01_RE (PlayerType=2, fixed RegistrationTime).
+    'guild_ranking_log_list': (101, lambda: struct.pack('<H', 100) + u64q(0),
+        '800066007800000001005e0100000000791e156f9365000000000102030600000000000000090054006500730074004700750069006c0064006400000000000000c80000000000000003000000000000000000000600000000000000090054006500730074004700750069006c0064000700730075006d006d00610072007900'),
+    'guild_ranking_log_empty': (101,
+        lambda: struct.pack('<H', 100) + u64q(2195786293319827806),
+        '0a006600020000000000'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.

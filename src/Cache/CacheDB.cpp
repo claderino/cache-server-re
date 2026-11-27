@@ -1212,6 +1212,72 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
 
 static long long TimestampToEpoch(const SQL_TIMESTAMP_STRUCT& t);
 
+int CacheDB_LoadGuildRankingLogs(short searchCount, long long searchKey,
+                                 std::vector<GuildRankingLogRow>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[2] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_LoadSeasonContentsGuildRankingLog(?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        int retValue = 0;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(retValue), 0, &retValue, sizeof(retValue), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(searchCount), 0, &searchCount, sizeof(searchCount), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(searchKey), 0, &searchKey, sizeof(searchKey), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+
+        long long logId = 0, guildId = 0;
+        short type = 0, schedule = 0;
+        SQLWCHAR gname[128], summary[256];
+        int def = 0, primary = 0, secondary = 0;
+        SQL_TIMESTAMP_STRUCT regT;
+        memset(&regT, 0, sizeof(regT));
+        SQLLEN b[10] = {0};
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &logId, sizeof(logId), &b[0]);
+        SQLBindCol(tx->stmt, 2, SQL_C_SSHORT, &type, sizeof(type), &b[1]);
+        SQLBindCol(tx->stmt, 3, SQL_C_SSHORT, &schedule, sizeof(schedule), &b[2]);
+        SQLBindCol(tx->stmt, 4, SQL_C_SBIGINT, &guildId, sizeof(guildId), &b[3]);
+        SQLBindCol(tx->stmt, 5, SQL_C_WCHAR, gname, sizeof(gname), &b[4]);
+        SQLBindCol(tx->stmt, 6, SQL_C_SLONG, &def, sizeof(def), &b[5]);
+        SQLBindCol(tx->stmt, 7, SQL_C_SLONG, &primary, sizeof(primary), &b[6]);
+        SQLBindCol(tx->stmt, 8, SQL_C_SLONG, &secondary, sizeof(secondary), &b[7]);
+        SQLBindCol(tx->stmt, 9, SQL_C_WCHAR, summary, sizeof(summary), &b[8]);
+        SQLBindCol(tx->stmt, 10, SQL_C_TIMESTAMP, &regT, sizeof(regT), &b[9]);
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            GuildRankingLogRow r;
+            memset(&r, 0, sizeof(r));
+            r.logId = logId; r.guildId = guildId;
+            r.seasonType = (unsigned char)type; r.schedule = schedule;
+            size_t n = 0;
+            while (n < 127 && gname[n]) { r.guildName[n] = (wchar_t)gname[n]; ++n; }
+            r.guildName[n] = 0;
+            n = 0;
+            while (n < 255 && summary[n]) { r.summary[n] = (wchar_t)summary[n]; ++n; }
+            r.summary[n] = 0;
+            r.defaultScore = def; r.primaryScore = primary; r.secondaryScore = secondary;
+            r.registrationEpoch = (b[9] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(regT);
+            out.push_back(r);
+        }
+        tx->colsBound = true;
+        ret = 0;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
+static long long TimestampToEpoch(const SQL_TIMESTAMP_STRUCT& t);
+
 int CacheDB_LoadGuildCraftContents(long long guildId, std::vector<GuildCraftRow>& out) {
     out.clear();
     DbTransaction* tx = GetTransaction(1);
