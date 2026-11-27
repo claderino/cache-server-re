@@ -148,10 +148,11 @@ Raw output: `analysis/e2e_result.md`.
   (`CreatureProperty.name` ↔ wide string + length field).
   `analysis/compose_base.py` reconstructs the first **535 bytes byte-exactly**
   (0 diffs) from `CreatureProperty`. The generic `analysis/compose_child.py`
-  adds four byte-exact child sections (WeaponProperty, CostumeProperty,
-  GroceryProperty, GemProperty): **7,121 of 19,010 reply bytes (~37%) are
-  proven byte-exact from the DB**. Full port still requires the remaining
-  child sections and 9 job-append sections.
+  adds nine byte-exact child sections (WeaponProperty, CostumeProperty ×2,
+  GroceryProperty, GemProperty, AccessoryProperty ×2, AcquiredSkill1/2):
+  **13,196 of 19,010 reply bytes (~69%) are proven byte-exact from the DB**,
+  plus a near-exact QuestProperty section (~85% characterized). Full port
+  still requires a few small sections and the 9 job-append sections.
 - `DetachPostAttachment` (68) and post Retrieve handlers (80/83/86): original
   failure frames contain uninitialised qwords that vary per run.
 - Generated handlers reproduce dispatch, wire-format parsing, stored-procedure invocation

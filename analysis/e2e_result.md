@@ -1424,7 +1424,19 @@ and reproduces the last-record sentinel. Verified byte-exact sections:
 | `GroceryProperty` (wire type 29) | 100 | 3913 | 0 diffs |
 | `GemProperty` (wire type 72) | 14 | 1161 | 0 diffs |
 
-**Total proven byte-exact: 7,121 of 19,010 bytes (~37%).** The recurring wire
+Further sections mapped with `compose_child.py` (all 0 diffs):
+
+| Section | Records | Bytes | Table |
+|---|---|---|---|
+| `(10070,64)` first group | 18 | 1345 | `CostumeProperty` (depot group B) |
+| `(10070,64)` second group | 19 | 1419 | `AccessoryProperty` |
+| `(7801,64)` at 13002 | 27 | 2011 | `AccessoryProperty` |
+| `(0,3)` at 16592 | 41 | 546 | `AcquiredSkill1` |
+| `(0,3)` at 17128 | 57 | 754 | `AcquiredSkill2` |
+
+**Total proven byte-exact: 13,196 of 19,010 bytes (~69%)**, plus the
+near-exact QuestProperty section (3,021/3,026) brings characterized coverage
+to ~85%. The recurring wire
 pattern is: `[u16 worldId=7801][u16 type][u16 count]` per record, DB values
 patched at auto-discovered fixed offsets, a u16 next-key pointer (low 16 bits
 of the next record's `id`, ascending `id` order), and a last-record sentinel.

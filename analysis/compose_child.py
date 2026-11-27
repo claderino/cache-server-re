@@ -52,10 +52,27 @@ order_col = "id" if "id" in cols else ("data_id" if "data_id" in cols else None)
 order_sql = " ORDER BY %s" % order_col if order_col else ""
 raw = [l.split() for l in q("SET QUOTED_IDENTIFIER ON; SELECT * FROM dbo.%s "
                             "WHERE pcid=171%s" % (table, order_sql)).strip().splitlines()]
-rows = [dict(zip(cols, r)) for r in raw if len(r) == len(cols) and r[cols.index("pcid")] == "171"][:count]
+allrows = [dict(zip(cols, r)) for r in raw if len(r) == len(cols) and r[cols.index("pcid")] == "171"]
+rows = allrows[:count]
+# remember all rows for later data_id-based selection
+DB_ROWS = allrows
 print("rows", len(rows), "cols", len(cols))
 
 recs = [out[m:m + rlen] for m in marks]
+
+# Discover data_id offset and select DB rows matching wire records exactly
+if len(rows) == count and "data_id" in cols:
+    did_off = None
+    for off_i in range(rlen - 3):
+        wire_dids = [int.from_bytes(rec[off_i:off_i + 4], "little") for rec in recs]
+        db_dids = {int(r["data_id"]) for r in DB_ROWS}
+        if all(d in db_dids for d in wire_dids):
+            did_off = off_i
+            break
+    if did_off is not None:
+        wire_dids = [int.from_bytes(rec[did_off:did_off + 4], "little") for rec in recs]
+        rows = [next(r for r in DB_ROWS if int(r["data_id"]) == did) for did in wire_dids]
+        print("matched %d wire data_ids at offset %d" % (len(rows), did_off))
 
 
 def asint(s):
@@ -98,6 +115,72 @@ for off_i in range(rlen - 1):
         next_off = off_i
         break
 print("next-key offset", next_off)
+
+# if data_id offset was mapped, select DB rows matching the wire records exactly
+did_patch = next((p for p in patches if p[2] == "data_id"), None)
+if did_patch and len(rows) == count:
+    wire_dids = [int.from_bytes(rec[did_patch[0]:did_patch[0] + did_patch[1]], "little")
+                 for rec in recs]
+    matched = []
+    for did in wire_dids:
+        row = next((r for r in DB_ROWS if int(r["data_id"]) == did), None)
+        if row is None:
+            matched = []
+            break
+        matched.append(row)
+    if matched:
+        print("matched all wire data_ids to DB rows")
+        rows = matched
+        # re-map patches against the corrected rows
+        patches = []
+        for name in cols:
+            vals = [asint(r[name]) for r in rows]
+            if any(v is None for v in vals):
+                continue
+            best = None
+            for width in (8, 4, 2, 1):
+                for off_i in range(rlen - width + 1):
+                    if all(int.from_bytes(rec[off_i:off_i + width], "little") ==
+                           (v & ((1 << (8 * width)) - 1)) for rec, v in zip(recs, vals)):
+                        if any(v != 0 for v in vals):
+                            best = (off_i, width, name)
+                            break
+                if best:
+                    break
+            if best:
+                patches.append(best)
+
+# Discover data_id offset: find u32 slot where every wire record matches some DB row
+if len(rows) == count and "data_id" in cols:
+    did_off = None
+    for off_i in range(rlen - 3):
+        wire_dids = [int.from_bytes(rec[off_i:off_i + 4], "little") for rec in recs]
+        db_dids = {int(r["data_id"]) for r in DB_ROWS}
+        if all(d in db_dids for d in wire_dids):
+            did_off = off_i
+            break
+    if did_off is not None:
+        wire_dids = [int.from_bytes(rec[did_off:did_off + 4], "little") for rec in recs]
+        matched = [next(r for r in DB_ROWS if int(r["data_id"]) == did) for did in wire_dids]
+        print("matched %d wire data_ids at offset %d" % (len(matched), did_off))
+        rows = matched
+        patches = []
+        for name in cols:
+            vals = [asint(r[name]) for r in rows]
+            if any(v is None for v in vals):
+                continue
+            best = None
+            for width in (8, 4, 2, 1):
+                for off_i in range(rlen - width + 1):
+                    if all(int.from_bytes(rec[off_i:off_i + width], "little") ==
+                           (v & ((1 << (8 * width)) - 1)) for rec, v in zip(recs, vals)):
+                        if any(v != 0 for v in vals):
+                            best = (off_i, width, name)
+                            break
+                if best:
+                    break
+            if best:
+                patches.append(best)
 
 tmpl = bytearray(recs[0])
 composed = bytearray(out[marks[0] - 13:marks[0]])
