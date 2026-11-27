@@ -1080,6 +1080,24 @@ LOGS: CachePacketHandler.cpp 2901 / JobContext.cpp 4513 / 2915 identical
 
 Two deterministic oracle cases added (batch 37/37).
 
+## LeaveGuild (cmd 122) generated fallback replaced
+
+`generated_diff.py` compared all 15 generated-only commands with a structured
+payload. Eight differed: 71, 104, 122, 128, 149, 155, 158, 167. Ported cmd 122
+first: request `hqqqccQ`, proc `usp_LeaveGuild`, failure reply
+`1f007c00...` (cmd 0x7c) with `u32 tid, u32 0, q guildId, q pcId, c reason,
+c failReason, c 0`.
+
+```
+invalid params : 31 bytes, byte-identical (failReason 0x67)
+proc failure   : 31 bytes, byte-identical (failReason 3, echoed values)
+LOGS: CachePacketHandler.cpp 3125/3139/3144/3146 and
+      JobContext.cpp 1761 identical (banishMemberCount log field apart)
+```
+
+Two deterministic oracle cases added (batch 39/39). The other seven generated
+gaps remain open.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

@@ -1210,6 +1210,28 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
     return ret;
 }
 
+int CacheDB_GetGuildBanishCount(long long guildId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return 0;
+    int count = 0;
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT BanishMemberCount FROM dbo.Guild WHERE GuildID=?", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(guildId), 0, &guildId, sizeof(guildId), &ind);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLLEN outInd = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SLONG, &count, sizeof(count), &outInd);
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) count = 0;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return count;
+}
+
 static long long TimestampToEpoch(const SQL_TIMESTAMP_STRUCT& t);
 
 int CacheDB_LoadGuildRankingLogs(short searchCount, long long searchKey,

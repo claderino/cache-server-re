@@ -69,6 +69,7 @@
 | Multi-fragment reassembly 55/140/176/197/200 | two-fragment zero payload | byte-identical complete replies + logs |
 | Non-degenerate fragments 140/176/197 | 32-byte u64 payload | byte-identical replies/no-replies + logs |
 | GuildRankingLogList populated | seeded PlayerType=2 row | byte-identical 128-byte reply + empty pagination + logs |
+| LeaveGuild failure paths | invalid params + proc failure | byte-identical 31-byte replies + logs |
 | LoadGuildMemberList populated | guild 6 (12 members) | byte-identical 472-byte reply + logs |
 | LoadGuildContentsList populated | guild 6 (craft/assent/materials/product) | byte-identical 247-byte reply + logs; product mutations also agree |
 | DeliverPost single-fragment | fragment probe | byte-identical reply + logs |

@@ -91,6 +91,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[55] = &HandleGameDeliverPostExact;
     g_gameHandlers[140] = &HandleGameDepositInGuildBankExact;
     g_gameHandlers[101] = &HandleGameLoadSeasonGuildRankingLogListExact;
+    g_gameHandlers[122] = &HandleGameLeaveGuildExact;
     g_gameHandlers[89] = &HandleGameLoadGuildListExact;
     g_gameHandlers[173] = &HandleGameContractGuildUniformExact;
     g_gameHandlers[176] = &HandleGameDonateGuildUniformMaterialExact;
@@ -2295,6 +2296,76 @@ bool HandleGameDepositInGuildBankExact(blood::Session* s, blood::Packet* packet)
     }
     LogLine(0, kGameFile, 0xd3b, L"[%s], %s; invalid packet from peer", L"cache packet handler", fn);
     LogLine(1, kGameFile, 0xd3d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameLeaveGuildExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_LeaveGuildReq";
+    LogLine(1, kGameFile, 0xc29, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, guildId = 0, pcId = 0, reason = 0;
+    unsigned char limit = 0, resetTime = 0;
+    if (!blood::Packet_Decompose(packet, "hqqqccQ", &cmd, &tid, &guildId, &pcId,
+                                 &limit, &resetTime, &reason)) {
+        LogLine(0, kGameFile, 0xc37, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, kGameFile, 0xc3b,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, banishMemberLimitCount:%d, banishMemberCountDailyResetTime:%d, withdrawalReason:%d",
+            L"cache packet handler", fn, tid, guildId, pcId, (int)limit, (int)resetTime, (int)reason);
+    int failReason = 0;
+    int banishCount = 0;
+    if (guildId < 1 || pcId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x6e1,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, banishMemberLimitCount:%d, banishMemberCountDailyResetTime:%d, withdrawalReason:%d",
+                L"job context", L"LeaveGuildJob::verifyParameter",
+                tid, guildId, pcId, (int)limit, (int)resetTime, (int)reason);
+        failReason = 0x67;
+    } else {
+        std::vector<DbParam> params;
+        DbParam p;
+        p.text = NULL;
+        p.kind = 0; p.num = (long long)guildId; params.push_back(p);
+        p.kind = 0; p.num = (long long)pcId; params.push_back(p);
+        p.kind = 0; p.num = (long long)limit; params.push_back(p);
+        p.kind = 0; p.num = (long long)resetTime; params.push_back(p);
+        p.kind = 0; p.num = (long long)reason; params.push_back(p);
+        p.kind = 0; p.num = 0; params.push_back(p);
+        p.kind = 0; p.num = 0; params.push_back(p);
+        int ret = CacheDB_CallProcGeneric(
+            "{?=CALL dbo.usp_LeaveGuild(?,?,?,?,?,?,?)}", params);
+        if (ret != 0) {
+            failReason = 3;
+            banishCount = CacheDB_GetGuildBanishCount((long long)guildId);
+        }
+    }
+    if (failReason != 0) {
+        std::vector<unsigned char> wire;
+        AppendU16(wire, 31);
+        AppendU16(wire, 0x7c);
+        AppendU32(wire, (unsigned int)tid);
+        AppendU32(wire, 0);
+        AppendU64(wire, (unsigned long long)guildId);
+        AppendU64(wire, (unsigned long long)pcId);
+        wire.push_back((unsigned char)reason);
+        wire.push_back((unsigned char)failReason);
+        wire.push_back(0);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = (blood::u16)wire.size();
+            memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(3, kGameFile, 0xc48,
+                L"[%s], %s; sent leave guild failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, banishMemberLimitCount:%d, banishMemberCountDailyResetTime:%d, withdrawalReason:%d, banishMemberCount:%d, lastUpdateTime:0x%I64d",
+                L"cache packet handler", fn, failReason, tid, guildId, pcId,
+                (int)limit, (int)resetTime, (int)reason, banishCount, 0ULL);
+    }
+    LogLine(1, kGameFile, 0xc4a, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
