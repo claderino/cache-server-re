@@ -142,6 +142,7 @@ Raw output: `analysis/e2e_result.md`.
 | LoadCharacter (25) success | `tests/e2e/loadchar_oracle.py 20301` | byte-exact: 19,030 B in 5 frames, SHA `353ebe78…` matches original |
 | RegisterPawn (37) short echo | structured payload `QQ(2,171)` | byte-identical 22-byte ack |
 | CancelPawn (40) short echo | structured payload `QQ(2,171)` | byte-identical 22-byte ack |
+| RestorePawn (49) invalid owner / count | `QQ(2,0)` / `QQ(2,171)` | byte-identical acks (`0x26` / `0x27`) |
 
 ## Known scope limits
 
