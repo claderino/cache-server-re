@@ -1,6 +1,7 @@
 // CacheDaemon process entry. --version is checked before any console handling; with no
 // console the original takes service mode and skips the remaining CLI parse.
 #include "CacheDaemon.h"
+#include "CacheDB.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -58,6 +59,23 @@ int DaemonMain(int argc, wchar_t** argv, wchar_t** envp) {
         if (_wcsicmp(argv[i], L"--version") == 0) {
             CacheDaemon probe;
             probe.PrintVersion();
+            return 0;
+        }
+        if (_wcsicmp(argv[i], L"--selftest-composer") == 0 && i + 1 < argc) {
+            // Developer-only: validate the C++ cmd 25 base composer against the Python oracle.
+            const wchar_t* conn = L"DRIVER={ODBC Driver 17 for SQL Server};"
+                                  L"SERVER=localhost\\SQLEXPRESS;"
+                                  L"DATABASE=BlGame01_RE;Trusted_Connection=yes;";
+            if (!CacheDB_Init(conn)) { fwprintf(stderr, L"selftest: db init failed\n"); return 2; }
+            std::vector<unsigned char> bytes;
+            if (!CacheDB_ComposeCharacterBase(171, 2, 6, bytes)) {
+                fwprintf(stderr, L"selftest: compose failed\n"); return 3;
+            }
+            FILE* f = _wfopen(argv[i + 1], L"wb");
+            if (!f) { fwprintf(stderr, L"selftest: cannot open output\n"); return 4; }
+            fwrite(bytes.data(), 1, bytes.size(), f);
+            fclose(f);
+            wprintf(L"selftest: wrote %zu bytes\n", bytes.size());
             return 0;
         }
     }

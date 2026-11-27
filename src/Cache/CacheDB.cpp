@@ -2020,4 +2020,109 @@ bool CacheDB_RepairPropertyTransaction() {
     return ret == 0;
 }
 
+// ---------------------------------------------------------------------------------------------
+// cmd 25 (LoadCharacter) base-section composer. Field map derived by differential testing
+// against the original on 20401 (see analysis/compose_base.py).
+// ---------------------------------------------------------------------------------------------
+namespace {
+inline void PutU16V(std::vector<unsigned char>& o, unsigned short v) {
+    o.push_back((unsigned char)(v & 0xFF));
+    o.push_back((unsigned char)(v >> 8));
+}
+inline void PutU32V(std::vector<unsigned char>& o, unsigned int v) {
+    for (int i = 0; i < 4; ++i) o.push_back((unsigned char)(v >> (8 * i)));
+}
+inline void PutU64V(std::vector<unsigned char>& o, unsigned long long v) {
+    for (int i = 0; i < 8; ++i) o.push_back((unsigned char)(v >> (8 * i)));
+}
+long long CellInt(const char* s) {
+    if (!s) return 0;
+    if (s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) return strtoll(s + 2, NULL, 16);
+    // Some ODBC conversions return varbinary as bare hex digits (e.g. "AA2A").
+    bool hexish = false;
+    for (const char* p = s; *p; ++p)
+        if ((*p >= 'a' && *p <= 'f') || (*p >= 'A' && *p <= 'F')) { hexish = true; break; }
+    if (hexish) return strtoll(s, NULL, 16);
+    return strtoll(s, NULL, 10);
+}
+struct TailField { unsigned short id; int width; int ordinal; };
+static const TailField kCharTail[] = {
+    {98,4,102},{99,2,103},{100,2,104},{101,2,105},{102,2,106},
+    {103,1,107},{104,4,108},{105,4,109},{106,1,110},{107,8,111},
+    {108,8,112},{109,8,113},{110,8,114},{111,8,115},{112,1,116},
+    {113,1,117},{116,4,118},{117,2,119},{118,2,120},{119,2,121},
+    {120,2,122},{142,4,123},{143,4,124},{144,1,125},{145,1,126},
+    {146,1,127},{147,1,128},{148,1,129},{149,1,130},{150,1,131},
+    {151,1,132},{152,2,133},{153,2,134},{154,2,135},{155,2,136},
+    {156,4,137},{163,4,138},{164,4,139},{165,4,140},{179,8,141},
+};
+} // namespace
+
+bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long guildId,
+                                  std::vector<unsigned char>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    char cell[145][128];
+    SQLLEN ind[145];
+    memset(cell, 0, sizeof(cell));
+    memset(ind, 0, sizeof(ind));
+    bool haveRow = false;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT * FROM dbo.CreatureProperty WHERE pcid=?", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        for (int c = 0; c < 145; ++c)
+            SQLBindCol(tx->stmt, (SQLUSMALLINT)(c + 1), SQL_C_CHAR,
+                       cell[c], sizeof(cell[c]), &ind[c]);
+        haveRow = SQLFetch(tx->stmt) == SQL_SUCCESS;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    if (!haveRow) return false;
+
+    out.reserve(540);
+    PutU64V(out, (unsigned long long)gameTid);
+    PutU64V(out, (unsigned long long)pcId);
+    PutU64V(out, (unsigned long long)guildId);
+    PutU16V(out, 516);  // sectionLength
+    PutU16V(out, 1);    // recordCount
+    PutU16V(out, 7801); // worldId
+
+    // ids 2..96 -> ordinals 6..100 (race, sex, job, appearance1..92)
+    for (int ordinal = 6; ordinal <= 100; ++ordinal) {
+        PutU16V(out, (unsigned short)(ordinal - 4));
+        out.push_back((unsigned char)(CellInt(cell[ordinal - 1]) & 0xFF));
+    }
+
+    // id 97: name as UTF-16LE
+    const char* name = cell[100];
+    size_t nlen = strlen(name);
+    PutU16V(out, 97);
+    PutU16V(out, (unsigned short)nlen);
+    for (size_t i = 0; i < nlen; ++i) {
+        out.push_back((unsigned char)name[i]);
+        out.push_back(0);
+    }
+
+    // typed tail
+    for (size_t i = 0; i < sizeof(kCharTail) / sizeof(kCharTail[0]); ++i) {
+        const TailField& f = kCharTail[i];
+        PutU16V(out, f.id);
+        unsigned long long v = (unsigned long long)CellInt(cell[f.ordinal - 1]);
+        if (f.ordinal == 137) { // survey: count 2 then byte-swapped value
+            unsigned short survey = (unsigned short)v;
+            unsigned short swapped = (unsigned short)(((survey & 0xFF) << 8) | ((survey >> 8) & 0xFF));
+            v = ((unsigned long long)swapped << 16) | 2;
+        }
+        for (int b = 0; b < f.width; ++b) out.push_back((unsigned char)(v >> (8 * b)));
+    }
+    return true;
+}
+
 } // namespace cached

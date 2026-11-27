@@ -12,6 +12,11 @@ namespace cached {
 
 bool CacheDB_Init(const wchar_t* connectionString);
 
+// Composes the cmd 25 (LoadCharacter) base section directly from CreatureProperty.
+// Output is the reassembled logical-stream prefix; caller fragments with command 0x1a.
+bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long guildId,
+                                  std::vector<unsigned char>& out);
+
 // Startup queries. Return 0 on success; the output is the value read from the procedure.
 int CacheDB_LoadWorldCluster();
 int CacheDB_LoadWorldList();

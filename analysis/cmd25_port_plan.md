@@ -47,6 +47,21 @@ already proven byte-exact from live `BlGame01_RE` data by the Python tools in
    have 0–2 rows each and use other format families.
 3. **~32-byte tail** at 18978.
 
+## C++ progress
+
+`CacheDB_ComposeCharacterBase()` in `src/Cache/CacheDB.cpp` now composes the
+535-byte base section from live `CreatureProperty` data. Verified with
+`CacheDaemon.exe --selftest-composer <out>` against the captured oracle:
+
+```
+selftest: wrote 535 bytes
+C++ composed 535 bytes; diffs: 0
+```
+
+The composer binds all 145 columns via ODBC, applies the verified field map
+(95 + name + 40 typed tail fields), and handles the varbinary `survey` column.
+It is not yet wired into `g_gameHandlers[25]`.
+
 ## C++ implementation shape
 
 - Add `CacheCharacterComposer` in `src/Cache/` using the existing `DbTransaction`
