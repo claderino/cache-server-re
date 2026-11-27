@@ -109,6 +109,13 @@ and groupid 10 at 11554; `ContentQuotaProperty.quantity` at 16565 and
 `last_update_time` at 16575 (located by searching DB values in the wire).
 All verified with `loadchar_oracle.py` PASS / 75/75 oracle batch.
 
+**Differential mutation proof**: changing `RecycleTimeProperty.time` (groupid 2)
+from 1685210471 to 1234567890 produced byte-identical replies from the
+original on 20401 and the reconstruction on 20301 — **0 differing bytes**,
+with the wire value at 11534 updated to 1234567890 in both. This demonstrates
+that the patched fields genuinely track DB state. The DB was restored and all
+tests pass again.
+
 Remaining template-backed byte ranges:
 
 - ~1,041 B of framing/tagged fields around the blobs in 11522–12989.
