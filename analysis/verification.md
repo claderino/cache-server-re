@@ -141,8 +141,12 @@ Raw output: `analysis/e2e_result.md`.
 
 ## Known scope limits
 
-- `LoadCharacter` (cmd 25) success with a valid pcId: original returns a ~4 KB
-  character-data blob, reconstruction only emits a failure ack. Unported.
+- `LoadCharacter` (cmd 25) success with a valid pcId: original returns a
+  ~19 KB character-data blob in 5 fragmented frames (cmd `0x1a`), reconstruction
+  only emits a failure ack. Unported. `analysis/loadchar_decode.py` decodes the
+  fragmentation and header and was used to verify a controlled DB mutation
+  (`CreatureProperty.name` ↔ wide string + length field); full port requires
+  mapping the remaining ~25 child-table sections.
 - `DetachPostAttachment` (68) and post Retrieve handlers (80/83/86): original
   failure frames contain uninitialised qwords that vary per run.
 - Generated handlers reproduce dispatch, wire-format parsing, stored-procedure invocation

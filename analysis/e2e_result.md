@@ -1330,11 +1330,35 @@ differences, 12/188/200 were stale/startup artifacts, 59 is now fixed, and
 
 ## Known major gap: cmd 25 (LoadCharacter) success reply
 
-With a valid `pcId` (171), the original returns a large character-data reply
-(declared length `0x0f7c` ≈ 3980 bytes: item/inventory/metadata arrays), while
-the reconstruction's exact handler only emits a 20-byte failure ack. Porting
-this requires reconstructing the full `CreatureProperty`-derived blob layout.
-Documented as unported; not added to the deterministic oracle batch.
+With a valid `pcId` (171), the original returns a ~19 KB character-data reply,
+while the reconstruction's exact handler only emits a 20-byte failure ack.
+Porting this requires reconstructing the full `CreatureProperty`-derived blob
+layout. Documented as unported; not added to the deterministic oracle batch.
+
+### What was decoded this turn (analysis/loadchar_decode.py)
+
+- The reply is **one fragmented BloodLib packet** with 5 frames, all command
+  `0x1a`. Frame sizes for the baseline capture: 3964 / 3978 / 3957 / 3941 /
+  3190 bytes. Each frame is `[u16 len][u16 cmd][u32 chain][payload]`; the
+  first frame's `chain` word is the total reassembled size (`0x4a2e` = 18990),
+  continuation frames carry `0xFFFFFFFF`, the last carries `0`.
+- Reassembled logical stream header (verified): `u64 gameTid=2`,
+  `u64 pcId=171`, `u64 guildId=6`, `u16 sectionLength=516`,
+  `u16 recordCount=1`, `u16 worldId=7801`.
+- The original's log confirms the data sources: `PcCache::loadChildren`
+  loads 25 child types (WeaponProperty ×10, CostumeProperty ×22,
+  AccessoryProperty ×46, GemProperty ×14, GroceryProperty ×102,
+  QuestProperty ×23, AcquiredSkill1 ×41, AcquiredSkill2 ×57, …), then
+  `loadNonPropertyData` loads the post list.
+- **Controlled DB mutation link**: changing `CreatureProperty.name` for pcId
+  171 from `Auriel` to `AurielZZZZ` (with `SET QUOTED_IDENTIFIER ON`, required
+  because the table has an indexed view) changed `sectionLength` 516 → 524
+  (+8) and the wide string at logical offset 317. The DB was restored
+  (`Auriel`, level 55) afterwards.
+- The mutation produced **4240 differing byte runs** across the whole
+  reassembled stream: many length/count fields are recomputed, so a full port
+  needs the complete field map, not just the value offsets. This remains the
+  largest single unported path.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
