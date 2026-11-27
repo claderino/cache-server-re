@@ -2787,7 +2787,7 @@ bool HandleGameLeaveGuildExact(blood::Session* s, blood::Packet* packet) {
             L"cache packet handler", fn, tid, guildId, pcId, (int)limit, (int)resetTime, (int)reason);
     int failReason = 0;
     int banishCount = 0;
-    if (guildId < 1 || pcId < 1) {
+    if (guildId < 1 || pcId < 1 || (reason & 0xFF) == 0) {
         LogLine(0, L"JobContext.cpp", 0x6e1,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, banishMemberLimitCount:%d, banishMemberCountDailyResetTime:%d, withdrawalReason:%d",
                 L"job context", L"LeaveGuildJob::verifyParameter",
