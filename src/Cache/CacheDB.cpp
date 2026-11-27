@@ -14,6 +14,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 namespace cached {
 
@@ -1199,6 +1200,131 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
         tx->colsBound = true;
     } while (false);
     ReleaseTransaction(tx);
+    return ret;
+}
+
+static long long TimestampToEpoch(const SQL_TIMESTAMP_STRUCT& t) {
+    if (t.year == 0 || t.month == 0 || t.day == 0) return 0;
+    struct tm tt; memset(&tt, 0, sizeof(tt));
+    tt.tm_year = (int)t.year - 1900;
+    tt.tm_mon = (int)t.month - 1;
+    tt.tm_mday = (int)t.day;
+    tt.tm_hour = (int)t.hour;
+    tt.tm_min = (int)t.minute;
+    tt.tm_sec = (int)t.second;
+    return (long long)_mkgmtime(&tt) - 3600;
+}
+
+int CacheDB_LoadGuildList(int searchCount, long long searchKey,
+                          std::vector<GuildListRow>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[2] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT TOP (?) g.GuildID,g.GuildType,g.Faction,g.GuildName,"
+                      "g.GuildLeaderPCID,g.GuildLevel,g.UniformID,g.EmblemType,g.EmblemID,"
+                      "g.NotificationMessage,g.StaffCaptainGradeAuthority,"
+                      "g.ElderGradeAuthority,g.GeneralGradeAuthority,g.LowerGradeAuthority,"
+                      "g.UniformUpdateLimitTime,c.IncreasedRegistrationQuota,"
+                      "g.PartyBattleFlagBearerPCID,g.PartyBattleFlagBearerChangeLimitTime,"
+                      "g.BanishMemberCount,g.BanishMemberCountLastUpdateTime "
+                      "FROM dbo.Guild g INNER JOIN dbo.GuildUniformCount c ON g.GuildID=c.GuildID "
+                      "WHERE g.GuildID > ? ORDER BY g.GuildID ASC", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                         sizeof(searchCount), 0, &searchCount, sizeof(searchCount), &ind[0]);
+        SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(searchKey), 0, &searchKey, sizeof(searchKey), &ind[1]);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) { LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xc0); break; }
+
+        long long gid = 0, leader = 0, uniform = 0, emblemId = 0, flag = 0;
+        short gtype = 0, faction = 0, level = 0, emblem = 0, banish = 0;
+        wchar_t name[64] = {0}, note[256] = {0};
+        int staff = 0, elder = 0, general = 0, lower = 0, quota = 0;
+        SQL_TIMESTAMP_STRUCT uniformTime, flagTime, banishTime;
+        memset(&uniformTime, 0, sizeof(uniformTime));
+        memset(&flagTime, 0, sizeof(flagTime));
+        memset(&banishTime, 0, sizeof(banishTime));
+        SQLLEN a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0,a8=0,a9=0,a10=0,
+               a11=0,a12=0,a13=0,a14=0,a15=0,a16=0,a17=0,a18=0,a19=0,a20=0;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &gid, sizeof(gid), &a1);
+        SQLBindCol(tx->stmt, 2, SQL_C_SSHORT, &gtype, sizeof(gtype), &a2);
+        SQLBindCol(tx->stmt, 3, SQL_C_SSHORT, &faction, sizeof(faction), &a3);
+        SQLBindCol(tx->stmt, 4, SQL_C_WCHAR, name, sizeof(name), &a4);
+        SQLBindCol(tx->stmt, 5, SQL_C_SBIGINT, &leader, sizeof(leader), &a5);
+        SQLBindCol(tx->stmt, 6, SQL_C_SSHORT, &level, sizeof(level), &a6);
+        SQLBindCol(tx->stmt, 7, SQL_C_SBIGINT, &uniform, sizeof(uniform), &a7);
+        SQLBindCol(tx->stmt, 8, SQL_C_SSHORT, &emblem, sizeof(emblem), &a8);
+        SQLBindCol(tx->stmt, 9, SQL_C_SBIGINT, &emblemId, sizeof(emblemId), &a9);
+        SQLBindCol(tx->stmt, 10, SQL_C_WCHAR, note, sizeof(note), &a10);
+        SQLBindCol(tx->stmt, 11, SQL_C_SLONG, &staff, sizeof(staff), &a11);
+        SQLBindCol(tx->stmt, 12, SQL_C_SLONG, &elder, sizeof(elder), &a12);
+        SQLBindCol(tx->stmt, 13, SQL_C_SLONG, &general, sizeof(general), &a13);
+        SQLBindCol(tx->stmt, 14, SQL_C_SLONG, &lower, sizeof(lower), &a14);
+        SQLBindCol(tx->stmt, 15, SQL_C_TIMESTAMP, &uniformTime, sizeof(uniformTime), &a15);
+        SQLBindCol(tx->stmt, 16, SQL_C_SLONG, &quota, sizeof(quota), &a16);
+        SQLBindCol(tx->stmt, 17, SQL_C_SBIGINT, &flag, sizeof(flag), &a17);
+        SQLBindCol(tx->stmt, 18, SQL_C_TIMESTAMP, &flagTime, sizeof(flagTime), &a18);
+        SQLBindCol(tx->stmt, 19, SQL_C_SSHORT, &banish, sizeof(banish), &a19);
+        SQLBindCol(tx->stmt, 20, SQL_C_TIMESTAMP, &banishTime, sizeof(banishTime), &a20);
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            GuildListRow r;
+            memset(&r, 0, sizeof(r));
+            r.guildId = gid; r.leaderPcid = leader; r.flagBearerPcid = flag;
+            r.uniformId = (a7 == SQL_NULL_DATA) ? 0 : uniform;
+            r.emblemId = (a9 == SQL_NULL_DATA) ? 0 : emblemId;
+            r.guildType = (unsigned char)gtype; r.faction = (unsigned char)faction;
+            r.level = (unsigned char)level;
+            r.emblemType = (a8 == SQL_NULL_DATA) ? 0 : (unsigned char)emblem;
+            r.banishCount = (unsigned char)banish;
+            wcsncpy_s(r.name, 64, name, _TRUNCATE);
+            wcsncpy_s(r.notification, 256, note, _TRUNCATE);
+            r.staff = staff; r.elder = elder; r.general = general; r.lower = lower;
+            r.increasedQuota = quota;
+            r.uniformUpdateEpoch = (a15 == SQL_NULL_DATA) ? 0 : TimestampToEpoch(uniformTime);
+            r.flagBearerChangeEpoch = (a18 == SQL_NULL_DATA) ? 0 : TimestampToEpoch(flagTime);
+            r.banishLastEpoch = (a20 == SQL_NULL_DATA) ? 0 : TimestampToEpoch(banishTime);
+            out.push_back(r);
+        }
+        tx->colsBound = true;
+        ret = 0;
+    } while (false);
+    ReleaseTransaction(tx);
+
+    if (ret == 0) {
+        for (size_t i = 0; i < out.size(); ++i) {
+            DbTransaction* btx = GetTransaction(1);
+            if (!btx) continue;
+            SQLLEN bind = 0;
+            do {
+                SQLRETURN rc = SQLPrepareA(btx->stmt,
+                    (SQLCHAR*)"SELECT ItemDataID,ItemLevel,ItemAmount FROM dbo.GuildBank "
+                              "WHERE GuildID=? ORDER BY ItemDataID", SQL_NTS);
+                if (!RcOk(rc)) break;
+                SQLBindParameter(btx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                                 sizeof(out[i].guildId), 0, &out[i].guildId,
+                                 sizeof(out[i].guildId), &bind);
+                rc = SQLExecute(btx->stmt);
+                if (!RcOk(rc)) break;
+                int dataId = 0; short itemLevel = 0; long long amount = 0;
+                SQLLEN b1=0,b2=0,b3=0;
+                SQLBindCol(btx->stmt, 1, SQL_C_SLONG, &dataId, sizeof(dataId), &b1);
+                SQLBindCol(btx->stmt, 2, SQL_C_SSHORT, &itemLevel, sizeof(itemLevel), &b2);
+                SQLBindCol(btx->stmt, 3, SQL_C_SBIGINT, &amount, sizeof(amount), &b3);
+                while (SQLFetch(btx->stmt) == SQL_SUCCESS) {
+                    GuildListBankItem item;
+                    item.itemDataId = dataId; item.itemLevel = itemLevel; item.itemAmount = amount;
+                    out[i].bank.push_back(item);
+                }
+                btx->colsBound = true;
+            } while (false);
+            ReleaseTransaction(btx);
+        }
+    }
     return ret;
 }
 

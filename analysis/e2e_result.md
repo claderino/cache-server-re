@@ -962,6 +962,27 @@ non-empty input. Result: `PAYLOAD SWEEP: 62/62 same, 0 differ`.
 Combined with the empty-payload sweep, all 62 named game commands agree on
 degenerate inputs of both sizes.
 
+## LoadGuildList (cmd 89) populated reply — now ported
+
+Recovered the full reply format from `handler.c`:
+`hiCqccsqqqcqcqcqsiiiiqhCihq;Cchiiiiii;;` with two repeat groups (bank items
+and an empty extra list). Each guild record maps to the 20 columns of
+`usp_LoadGuildList`, with `GuildID > searchKey` and bank items from `GuildBank`
+ordered by `ItemDataID`. Added `CacheDB_LoadGuildList` and exact reply
+composition. Field identities were confirmed by controlled DB updates
+(EmblemType/EmblemID/UniformID/BanishMemberCount each moved the expected wire
+field). Timestamps are unix seconds with the daemon's fixed -1h adjustment.
+
+```
+key=0   SAME len=569  (3 guilds, 6+6+5 bank items)
+key=4   SAME len=422  (2 guilds)
+key=5   SAME len=207  (1 guild)
+key=6   SAME len=10   (empty)
+key=7   SAME len=10   (empty)
+key=-1  SAME reply 06005b006100 and logs (CachePacketHandler.cpp 2763/2766,
+        JobContext.cpp 1309) — previously our reply log used wrong file/line
+```
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

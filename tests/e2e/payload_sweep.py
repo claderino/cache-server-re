@@ -28,7 +28,11 @@ def recv_raw(sock, timeout=1.5):
         return None
 
 def probe(exe, conf, wd, cmd, port):
-    subprocess.run(['taskkill', '/F', '/IM', 'CacheDaemon.exe'], capture_output=True)
+    # Only stop daemons under our own workspace; never touch the production service.
+    subprocess.run(['powershell', '-NoProfile', '-Command',
+                    "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | "
+                    "Where-Object { $_.Path -like '" + BASE.replace('\\', '\\\\') + r"\*' } | "
+                    "Stop-Process -Force"], capture_output=True)
     time.sleep(0.3)
     subprocess.Popen([exe, '--text', f'--conf={conf}'], cwd=wd,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

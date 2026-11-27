@@ -74,6 +74,9 @@ CASES = {
         '0e00610000000000000000006300'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
+    # LoadGuildList (89): no guilds above key, and invalid (negative) key.
+    'load_guild_list_empty': (89, lambda: u64q(990138),
+        '0a005a00020000000000'),
 }
 
 def recv_raw(sock, timeout=3):

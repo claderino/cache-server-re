@@ -2247,15 +2247,62 @@ bool HandleGameLoadGuildListExact(blood::Session* s, blood::Packet* packet) {
                 L"[%s], %s; invalid parameter, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
                 L"job context", L"LoadGuildListJob::verifyParameter", 5000, key, 0);
         SendFmt(s, "hE", 0x5b, 0x61);
-        LogLine(3, L"JobContext.cpp", 0x533,
+        LogLine(3, kGameFile, 0xacb,
                 L"[%s], %s; sent load guild list failure ack, failReason:%d, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
-                L"job context", L"LoadGuildListJob::ReplyFailure", 0x61, 5000, key, 0);
+                L"cache packet handler", fn, 0x61, 5000, key, 0);
         LogLine(1, kGameFile, 0xace, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
-        SendFmt(s, "hiC", 0x5a, 2, 0);
-        LogLine(3, L"JobContext.cpp", 0x52d,
+        std::vector<GuildListRow> rows;
+        CacheDB_LoadGuildList(5000, (long long)key, rows);
+        std::vector<unsigned char> content;
+        AppendU16(content, (unsigned short)rows.size());
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const GuildListRow& r = rows[i];
+            AppendU64(content, (unsigned long long)r.guildId);
+            content.push_back(r.guildType);
+            content.push_back(r.faction);
+            AppendWString(content, r.name);
+            AppendU64(content, (unsigned long long)r.leaderPcid);
+            AppendU64(content, (unsigned long long)r.flagBearerPcid);
+            AppendU64(content, (unsigned long long)r.flagBearerChangeEpoch);
+            content.push_back(r.banishCount);
+            AppendU64(content, (unsigned long long)r.banishLastEpoch);
+            content.push_back(r.level);
+            AppendU64(content, (unsigned long long)r.uniformId);
+            content.push_back(r.emblemType);
+            AppendU64(content, (unsigned long long)r.emblemId);
+            AppendWString(content, r.notification);
+            AppendU32(content, (unsigned int)r.staff);
+            AppendU32(content, (unsigned int)r.elder);
+            AppendU32(content, (unsigned int)r.general);
+            AppendU32(content, (unsigned int)r.lower);
+            AppendU64(content, (unsigned long long)r.increasedQuota);
+            AppendU16(content, 0);
+            AppendU16(content, (unsigned short)r.bank.size());
+            for (size_t j = 0; j < r.bank.size(); ++j) {
+                AppendU32(content, (unsigned int)r.bank[j].itemDataId);
+                AppendU16(content, (unsigned short)r.bank[j].itemLevel);
+                AppendU64(content, (unsigned long long)r.bank[j].itemAmount);
+            }
+            AppendU16(content, 0);
+        }
+        std::vector<unsigned char> wire;
+        AppendU16(wire, (unsigned short)(content.size() + 8));
+        AppendU16(wire, 0x5a);
+        AppendU32(wire, (unsigned int)content.size());
+        wire.insert(wire.end(), content.begin(), content.end());
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = (blood::u16)wire.size();
+            memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
+            buf->next = NULL;
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            pkt.current = pkt.first = pkt.last = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(3, kGameFile, 0xac3,
                 L"[%s], %s; sent load guild list success ack, searchCount:%d, searchKey:0x%I64X, loadedGuildCount:%d",
-                L"job context", L"LoadGuildListJob::ReplySuccess", 5000, key, 0);
+                L"cache packet handler", fn, 5000, key, (int)rows.size());
         LogLine(1, kGameFile, 0xac6, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
     return true;

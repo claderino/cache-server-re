@@ -65,6 +65,7 @@
 | RegisterGuildUniformWithDeletion success | seeded two uniforms | reply + DB state + logs match |
 | TakeRankingRewardForGuild success | seeded guild, identity reset | byte-identical reply + DB state + logs |
 | SeasonGuildRankingRewardList populated | seeded reward row | byte-identical list reply + logs |
+| LoadGuildList populated | existing guilds 4/5/6 + bank items | byte-identical 569/422/207-byte replies + logs |
 | DeliverPost single-fragment | fragment probe | byte-identical reply + logs |
 | Fragment paths 140/176/200 | single-fragment probes | byte-identical no-reply + logs |
 | IncreaseGuildUniformQuota no-reply | direct oracle probe (197) | no reply + identical logs |

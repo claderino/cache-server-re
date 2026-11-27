@@ -67,6 +67,17 @@ int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message);
 int CacheDB_UpdateGuildFlagBearer(long long guildId, long long oldPcid, long long newPcid,
                                   unsigned int duration, DbTimestamp* limitTime);
+struct GuildListBankItem { int itemDataId; short itemLevel; long long itemAmount; };
+struct GuildListRow {
+    long long guildId, leaderPcid, flagBearerPcid, uniformId, emblemId;
+    unsigned char guildType, faction, level, emblemType, banishCount;
+    wchar_t name[64], notification[256];
+    int staff, elder, general, lower, increasedQuota;
+    long long flagBearerChangeEpoch, banishLastEpoch, uniformUpdateEpoch;
+    std::vector<GuildListBankItem> bank;
+};
+int CacheDB_LoadGuildList(int searchCount, long long searchKey,
+                          std::vector<GuildListRow>& out);
 struct RankingRewardRow { long long guildId; int rewardDataId; };
 int CacheDB_LoadGuildRankingRewards(short type, short schedule, short ranking,
                                     long long startGuild, std::vector<RankingRewardRow>& out);
