@@ -1285,6 +1285,20 @@ added (62/62).
 
 Remaining structured-sweep mismatches: 68, 152, 170.
 
+## Craft assent/abandon (152/170) no-reply paths
+
+With the structured payload both original handlers log BEGIN / decompose
+failure / END and send no reply; our generated handlers were sending failure
+frames. Removed those replies and added the missing END log lines
+(`CachePacketHandler.cpp 3664` and `4028`), and corrected the abandon BEGIN
+line 3998 → 3999. Both reply behaviour and logs byte-identical; two oracle
+cases added (64/64).
+
+**cmd 68 is non-deterministic:** on the malformed payload the original's
+failure frame includes an uninitialised qword that changes on every run
+(observed `0x0374fb30`, `0x03e2f519`, `0x03c7fb11` for identical requests).
+Byte-exact parity is impossible for that field; our deterministic zero is kept.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

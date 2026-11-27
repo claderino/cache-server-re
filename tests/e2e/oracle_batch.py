@@ -158,6 +158,8 @@ CASES = {
         '16002a00020000000000000006000000000000000200'),
     'check_post_capacity_invalid': (52, lambda: struct.pack('<QQQQ', 2, 6, 171, 1),
         '0e00360002000000000000000300'),
+    'assent_guild_craft_invalid': (152, lambda: struct.pack('<QQQQ', 2, 6, 171, 1), 'NONE'),
+    'abandon_guild_craft_invalid': (170, lambda: struct.pack('<QQQQ', 2, 6, 171, 1), 'NONE'),
     'withdraw_bank_invalid': (146, lambda: struct.pack('<QQ', 2, 0) + struct.pack('<iHq', 100, 1, 0),
         '16009400020000000000000000000000000000007400'),
     # LoadGuildList (89): no guilds above key, and invalid (negative) key.
