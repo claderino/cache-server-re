@@ -1020,6 +1020,28 @@ guild 6 (12 members): orig/ours = 472 bytes, byte-identical
 LOGS: CachePacketHandler.cpp 2815 identical (loadedGuildMemberCount:12)
 ```
 
+## LoadGuildContentsList (cmd 95) populated reply — now ported
+
+Mapped the reply by mutating individual `GuildCraft` columns and diffing wire
+bytes: state/scale/contractType/recipe/designated/recipient, three unix
+timestamps (registration, craft start/end, all with the -1h adjustment), then
+`GuildCraftAssentient` rows ordered by `CraftUnionType` (`u8 union, q pcid,
+s name`) and `GuildCraftNormalMaterial` rows ordered by `ItemDataID`
+(`i itemDataId, h level, i amount`). Added `CacheDB_LoadGuildCraftContents` and
+exact composition. Only craft states 2/3/4 produce contents (1/5..9 give the
+empty ack).
+
+```
+guild 6 (1 craft, 5 assentients, 3 materials): 247 bytes, byte-identical
+guilds 4/5 (empty): 20 bytes, byte-identical
+states 2/3: byte-identical; state 1: empty ack, byte-identical
+LOGS: CachePacketHandler.cpp 2831 / 2865 / 2875 identical
+```
+
+One field (`0x000c9095` at craft offset +50) could not be mapped to a DB
+column; it is currently a constant. Probe/proof tools: `craft_diff.ps1`,
+`parse_craft95.py`, `contents_diff.py`.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

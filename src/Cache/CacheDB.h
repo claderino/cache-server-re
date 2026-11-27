@@ -67,6 +67,17 @@ int CacheDB_JoinGuild(long long guildId, long long pcId, unsigned char grade);
 int CacheDB_UpdateGuildNotificationMessage(long long guildId, const wchar_t* message);
 int CacheDB_UpdateGuildFlagBearer(long long guildId, long long oldPcid, long long newPcid,
                                   unsigned int duration, DbTimestamp* limitTime);
+struct CraftAssentRow { unsigned char unionType; long long pcid; wchar_t name[64]; };
+struct CraftMaterialRow { int itemDataId; short itemLevel; int itemAmount; };
+struct GuildCraftRow {
+    long long craftId;
+    unsigned char state, scale, contractType, designated;
+    short recipeId, recipientPcid;
+    long long registrationEpoch, startEpoch, endEpoch;
+    std::vector<CraftAssentRow> assents;
+    std::vector<CraftMaterialRow> materials;
+};
+int CacheDB_LoadGuildCraftContents(long long guildId, std::vector<GuildCraftRow>& out);
 struct GuildListBankItem { int itemDataId; short itemLevel; long long itemAmount; };
 struct GuildListRow {
     long long guildId, leaderPcid, flagBearerPcid, uniformId, emblemId;

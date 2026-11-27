@@ -1746,15 +1746,53 @@ bool HandleGameLoadGuildContentsListExact(blood::Session* s, blood::Packet* pack
         LogLine(1, kGameFile, 0xb3b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
-    // No craft/uniform contents: the original emits a fixed-size ack with a
-    // zero trailing count. Guilds with contents require the full nested list.
-    (void)CacheDB_GuildHasContents((long long)guildId);
+    std::vector<GuildCraftRow> crafts;
+    CacheDB_LoadGuildCraftContents((long long)guildId, crafts);
+    std::vector<unsigned char> content;
+    AppendU64(content, (unsigned long long)guildId);
+    AppendU16(content, (unsigned short)crafts.size());
+    for (size_t ci = 0; ci < crafts.size(); ++ci) {
+        const GuildCraftRow& r = crafts[ci];
+        AppendU64(content, (unsigned long long)r.craftId);
+        content.push_back(r.state);
+        content.push_back(r.scale);
+        content.push_back(r.contractType);
+        AppendU16(content, (unsigned short)r.recipeId);
+        AppendU16(content, 0);
+        content.push_back(r.designated);
+        AppendU16(content, (unsigned short)r.recipientPcid);
+        AppendU64(content, 0ULL);
+        AppendU32(content, (unsigned int)r.registrationEpoch);
+        AppendU32(content, 0);
+        AppendU32(content, (unsigned int)r.startEpoch);
+        AppendU32(content, 0);
+        AppendU32(content, (unsigned int)r.endEpoch);
+        AppendU32(content, 0);
+        AppendU32(content, 0x000c9095U);
+        AppendU16(content, 1);
+        AppendU16(content, (unsigned short)r.materials.size());
+        AppendU32(content, 0);
+        AppendU16(content, 0);
+        AppendU16(content, (unsigned short)r.assents.size());
+        for (size_t ai = 0; ai < r.assents.size(); ++ai) {
+            content.push_back(r.assents[ai].unionType);
+            AppendU64(content, (unsigned long long)r.assents[ai].pcid);
+            AppendWString(content, r.assents[ai].name);
+        }
+        AppendU16(content, (unsigned short)r.materials.size());
+        for (size_t mi = 0; mi < r.materials.size(); ++mi) {
+            AppendU32(content, (unsigned int)r.materials[mi].itemDataId);
+            AppendU16(content, (unsigned short)r.materials[mi].itemLevel);
+            AppendU32(content, (unsigned int)r.materials[mi].itemAmount);
+        }
+        AppendU16(content, 0);
+    }
+    AppendU16(content, 0);
     std::vector<unsigned char> wire;
-    AppendU16(wire, 20);
+    AppendU16(wire, (unsigned short)(content.size() + 8));
     AppendU16(wire, 0x60);
-    AppendU32(wire, 12);
-    AppendU64(wire, guildId);
-    AppendU32(wire, 0);
+    AppendU32(wire, (unsigned int)content.size());
+    wire.insert(wire.end(), content.begin(), content.end());
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
     if (buf) {
         buf->size = (blood::u16)wire.size();

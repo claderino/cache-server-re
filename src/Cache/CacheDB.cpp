@@ -1210,6 +1210,123 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
     return ret;
 }
 
+static long long TimestampToEpoch(const SQL_TIMESTAMP_STRUCT& t);
+
+int CacheDB_LoadGuildCraftContents(long long guildId, std::vector<GuildCraftRow>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[10] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"SELECT CraftID,CraftState,CraftScale,ContractType,RecipeID,"
+                      "DesignatedRecipient,RecipientPCID,CraftStartTime,CraftEndTime,"
+                      "RegistrationTime FROM dbo.GuildCraft "
+                      "WHERE GuildID=? AND CraftState IN (2,3,4) ORDER BY CraftID", SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[0]);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        long long craftId = 0;
+        short state = 0, scale = 0, ctype = 0, recipe = 0, designated = 0, recipient = 0;
+        SQL_TIMESTAMP_STRUCT startT, endT, regT;
+        memset(&startT, 0, sizeof(startT));
+        memset(&endT, 0, sizeof(endT));
+        memset(&regT, 0, sizeof(regT));
+        SQLLEN b[10] = {0};
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &craftId, sizeof(craftId), &b[0]);
+        SQLBindCol(tx->stmt, 2, SQL_C_SSHORT, &state, sizeof(state), &b[1]);
+        SQLBindCol(tx->stmt, 3, SQL_C_SSHORT, &scale, sizeof(scale), &b[2]);
+        SQLBindCol(tx->stmt, 4, SQL_C_SSHORT, &ctype, sizeof(ctype), &b[3]);
+        SQLBindCol(tx->stmt, 5, SQL_C_SSHORT, &recipe, sizeof(recipe), &b[4]);
+        SQLBindCol(tx->stmt, 6, SQL_C_SSHORT, &designated, sizeof(designated), &b[5]);
+        SQLBindCol(tx->stmt, 7, SQL_C_SSHORT, &recipient, sizeof(recipient), &b[6]);
+        SQLBindCol(tx->stmt, 8, SQL_C_TIMESTAMP, &startT, sizeof(startT), &b[7]);
+        SQLBindCol(tx->stmt, 9, SQL_C_TIMESTAMP, &endT, sizeof(endT), &b[8]);
+        SQLBindCol(tx->stmt, 10, SQL_C_TIMESTAMP, &regT, sizeof(regT), &b[9]);
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            GuildCraftRow r;
+            memset(&r, 0, sizeof(r));
+            r.craftId = craftId;
+            r.state = (unsigned char)state; r.scale = (unsigned char)scale;
+            r.contractType = (unsigned char)ctype;
+            r.recipeId = (short)recipe;
+            r.designated = (unsigned char)designated;
+            r.recipientPcid = (b[6] == SQL_NULL_DATA) ? 0 : (short)recipient;
+            r.registrationEpoch = (b[9] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(regT);
+            r.startEpoch = (b[7] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(startT);
+            r.endEpoch = (b[8] == SQL_NULL_DATA) ? 0 : TimestampToEpoch(endT);
+            out.push_back(r);
+        }
+        tx->colsBound = true;
+        ret = 0;
+    } while (false);
+    ReleaseTransaction(tx);
+    if (ret != 0) return ret;
+
+    for (size_t i = 0; i < out.size(); ++i) {
+        DbTransaction* atx = GetTransaction(1);
+        if (atx) {
+            SQLLEN aind = 0;
+            do {
+                SQLRETURN rc = SQLPrepareA(atx->stmt,
+                    (SQLCHAR*)"SELECT CraftUnionType,PCID,CharacterName FROM dbo.GuildCraftAssentient "
+                              "WHERE CraftID=? ORDER BY CraftUnionType", SQL_NTS);
+                if (!RcOk(rc)) break;
+                SQLBindParameter(atx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                                 sizeof(out[i].craftId), 0, &out[i].craftId,
+                                 sizeof(out[i].craftId), &aind);
+                rc = SQLExecute(atx->stmt);
+                if (!RcOk(rc)) break;
+                short ut = 0; long long pcid = 0; SQLWCHAR wname[64];
+                SQLLEN a1 = 0, a2 = 0, nind = 0;
+                SQLBindCol(atx->stmt, 1, SQL_C_SSHORT, &ut, sizeof(ut), &a1);
+                SQLBindCol(atx->stmt, 2, SQL_C_SBIGINT, &pcid, sizeof(pcid), &a2);
+                SQLBindCol(atx->stmt, 3, SQL_C_WCHAR, wname, sizeof(wname), &nind);
+                while (SQLFetch(atx->stmt) == SQL_SUCCESS) {
+                    CraftAssentRow a; memset(&a, 0, sizeof(a));
+                    a.unionType = (unsigned char)ut; a.pcid = pcid;
+                    size_t n = 0;
+                    while (n < 63 && wname[n]) { a.name[n] = (wchar_t)wname[n]; ++n; }
+                    a.name[n] = 0;
+                    out[i].assents.push_back(a);
+                }
+                atx->colsBound = true;
+            } while (false);
+            ReleaseTransaction(atx);
+        }
+        DbTransaction* mtx = GetTransaction(1);
+        if (mtx) {
+            SQLLEN mind = 0;
+            do {
+                SQLRETURN rc = SQLPrepareA(mtx->stmt,
+                    (SQLCHAR*)"SELECT ItemDataID,ItemLevel,ItemAmount FROM dbo.GuildCraftNormalMaterial "
+                              "WHERE CraftID=? ORDER BY ItemDataID", SQL_NTS);
+                if (!RcOk(rc)) break;
+                SQLBindParameter(mtx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                                 sizeof(out[i].craftId), 0, &out[i].craftId,
+                                 sizeof(out[i].craftId), &mind);
+                rc = SQLExecute(mtx->stmt);
+                if (!RcOk(rc)) break;
+                int dataId = 0, amount = 0; short level = 0; SQLLEN m1=0,m2=0,m3=0;
+                SQLBindCol(mtx->stmt, 1, SQL_C_SLONG, &dataId, sizeof(dataId), &m1);
+                SQLBindCol(mtx->stmt, 2, SQL_C_SSHORT, &level, sizeof(level), &m2);
+                SQLBindCol(mtx->stmt, 3, SQL_C_SLONG, &amount, sizeof(amount), &m3);
+                while (SQLFetch(mtx->stmt) == SQL_SUCCESS) {
+                    CraftMaterialRow m;
+                    m.itemDataId = dataId; m.itemLevel = level; m.itemAmount = amount;
+                    out[i].materials.push_back(m);
+                }
+                mtx->colsBound = true;
+            } while (false);
+            ReleaseTransaction(mtx);
+        }
+    }
+    return ret;
+}
+
 static long long TimestampToEpoch(const SQL_TIMESTAMP_STRUCT& t) {
     if (t.year == 0 || t.month == 0 || t.day == 0) return 0;
     struct tm tt; memset(&tt, 0, sizeof(tt));
