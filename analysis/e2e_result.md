@@ -1360,6 +1360,29 @@ layout. Documented as unported; not added to the deterministic oracle batch.
   needs the complete field map, not just the value offsets. This remains the
   largest single unported path.
 
+### Byte-exact base-section composition (verified)
+
+`analysis/compose_base.py` now reconstructs the **first 535 bytes** of the
+reassembled reply byte-for-byte from `CreatureProperty` (pcId 171) with
+**0 differing bytes**:
+
+- 24-byte header (`gameTid`, `pcId`, `guildId`).
+- `sectionLength=516`, `recordCount=1`, `worldId=7801`.
+- 95 × `[u16 id][u8 value]` triples, `id = ordinal-4`: `race`, `sex`, `job`,
+  `appearance1..appearance92`. Signed DB `tinyint` values are u8-wrapped
+  (e.g. DB `-60` → wire `196`).
+- `[u16 97][u16 charCount][wide name]` — `Auriel`.
+- typed tail `[u16 id][typed value]` for `geo_zone`, `x/y/z/yaw`, `level`,
+  `exp`, mastery fields, `hp`, `money`, faction fields, achievements,
+  durations, sizes, `survey`, `duel_point`, `party_battle_point`,
+  `field_play_point`, `logout_time`. The wire widths differ from the SQL
+  types (e.g. `level` is `smallint` in DB but 1 byte on the wire).
+  `survey` is carried as count `2` followed by its byte-swapped value.
+
+The child-table sections begin at offset ~540 (e.g. a `WeaponProperty`
+record header `79 1e 6d 00 01 00` = worldId 7801 / type 109 / count 1) and
+remain to be mapped.
+
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
 decompiled `usp_*` procedures are referenced in the source; the two unreferenced
 ones (`usp_InitializeSeasonContentsGuildCombatRecord` inside the cmd 4 schedule
