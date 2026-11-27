@@ -446,7 +446,17 @@ bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
                                  &serviceType, &serviceId)) {
         LogLine(0, kGameFile, 0x523, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
-        SendFmt(s, "hqqE", 0x2a, tid, pawnId, 2);
+        unsigned long long echoed = 0, loggedPawn = 0, loggedOwner = 0;
+        if (packet && packet->current && packet->current->size >= 34) {
+            memcpy(&echoed, packet->current->fields + 10, 8);
+            memcpy(&loggedPawn, packet->current->fields + 18, 8);
+            memcpy(&loggedOwner, packet->current->fields + 26, 8);
+        }
+        SendFmt(s, "hqqE", 0x2a, tid, echoed, 2);
+        LogLine(3, kGameFile, 0x546,
+                L"[%s], %s; sent pawn cancellation failure ack, gameTid:0x%I64X, failReason:2, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:0, economyServiceId:0x0",
+                L"cache packet handler", fn, tid, loggedPawn, loggedOwner);
+        LogLine(1, kGameFile, 0x548, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
     LogLine(1, kGameFile, 0x527,

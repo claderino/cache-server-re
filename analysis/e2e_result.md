@@ -1265,6 +1265,15 @@ added (60/60).
 
 Remaining structured-sweep mismatches: 40, 52, 68, 152, 170.
 
+## CancelPawn (cmd 40) decompose-failure path
+
+The original's failure ack echoes the second request qword (pawnOwnerPcId=6),
+while our handler echoed the third (pawnId=171). Also added the missing ack log
+at `CachePacketHandler.cpp 1350` with the partially decomposed pawn fields.
+Reply and all four log lines byte-identical; oracle case added (61/61).
+
+Remaining structured-sweep mismatches: 52, 68, 152, 170.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.
