@@ -2128,6 +2128,61 @@ bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long g
     return true;
 }
 
+bool CacheDB_LoadInt(long long pcId, const char* table, const char* column, long long& out) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    char sql[256];
+    sprintf_s(sql, "SELECT %s FROM dbo.%s WHERE pcid=?", column, table);
+    out = 0;
+    bool ok = false;
+    long long value = 0;
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &value, sizeof(value), &ind);
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) break;
+        out = value;
+        ok = true;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ok;
+}
+
+bool CacheDB_LoadBlob(long long pcId, const char* table, const char* column,
+                      std::vector<unsigned char>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    char sql[256];
+    sprintf_s(sql, "SELECT %s FROM dbo.%s WHERE pcid=?", column, table);
+    bool ok = false;
+    unsigned char buf[8192];
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLBindCol(tx->stmt, 1, SQL_C_BINARY, buf, sizeof(buf), &ind);
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) break;
+        if (ind > 0 && ind <= (SQLLEN)sizeof(buf)) out.assign(buf, buf + ind);
+        ok = true;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ok;
+}
+
 // Generic fixed-layout child-section composer driven by analysis-generated field maps.
 bool CacheDB_ComposeChildSection(long long pcId, const CharFieldMap& map,
                                  std::vector<unsigned char>& out) {

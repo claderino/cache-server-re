@@ -57,6 +57,41 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (at + sec.size() > out.size()) return false;
         memcpy(out.data() + at, sec.data(), sec.size());
     }
+    // DB-driven varbinary blobs in the trailing span.
+    struct BlobPatch { const char* table; const char* column; size_t offset; };
+    static const BlobPatch kBlobs[] = {
+        {"QuestList", "flags", 11579},
+        {"QuestList", "times", 11799},
+        {"ActivatedTeleport", "flags", 11854},
+        {"ClientOption", "optionData", 11889},
+    };
+    for (size_t i = 0; i < sizeof(kBlobs) / sizeof(kBlobs[0]); ++i) {
+        std::vector<unsigned char> blob;
+        if (CacheDB_LoadBlob(pcId, kBlobs[i].table, kBlobs[i].column, blob) &&
+            kBlobs[i].offset + blob.size() <= out.size())
+            memcpy(out.data() + kBlobs[i].offset, blob.data(), blob.size());
+    }
+
+    // SkillPage fields (mapped by controlled mutation against the original).
+    struct IntPatch { const char* column; size_t offset; int width; };
+    static const IntPatch kSkillFields[] = {
+        {"skill_version", 17887, 4},
+        {"skill_page_enable1", 17896, 1},
+        {"skill_page_attribute1", 17931, 1}, {"skill_page_attribute2", 17934, 1},
+        {"skill_page_attribute3", 17937, 1}, {"skill_page_attribute4", 17940, 1},
+        {"skill_page_attribute5", 17943, 1},
+        {"skill_statpoint_attacker", 17946, 1},
+        {"skill_statpoint_defender", 17950, 1},
+    };
+    for (size_t i = 0; i < sizeof(kSkillFields) / sizeof(kSkillFields[0]); ++i) {
+        long long v = 0;
+        if (!CacheDB_LoadInt(pcId, "SkillPage", kSkillFields[i].column, v)) continue;
+        size_t off = kSkillFields[i].offset;
+        if (off + kSkillFields[i].width > out.size()) continue;
+        for (int b = 0; b < kSkillFields[i].width; ++b)
+            out[off + b] = (unsigned char)((unsigned long long)v >> (8 * b));
+    }
+
     // Known field-map gap: five QuestProperty mission flags at these offsets.
     // Preserve the template bytes until the exact struct layout is mapped.
     static const size_t kQuestGapOffsets[] = {10241, 10248, 10251, 10255, 10258};

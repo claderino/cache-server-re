@@ -19,6 +19,10 @@ bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long g
 struct CharFieldMap;
 bool CacheDB_ComposeChildSection(long long pcId, const CharFieldMap& map,
                                  std::vector<unsigned char>& out);
+// Load a varbinary column for a pcId (first row). Used by the cmd 25 composer.
+bool CacheDB_LoadBlob(long long pcId, const char* table, const char* column,
+                      std::vector<unsigned char>& out);
+bool CacheDB_LoadInt(long long pcId, const char* table, const char* column, long long& out);
 
 // Startup queries. Return 0 on success; the output is the value read from the procedure.
 int CacheDB_LoadWorldCluster();

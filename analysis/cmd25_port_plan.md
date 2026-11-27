@@ -92,13 +92,23 @@ flag bytes).
 LOADCHAR ORACLE: PASS bytes=19030 sha=353ebe7886fd55ecc1f0108870b249ff
 ```
 
-Template-backed byte ranges still pending DB-driven composition:
+Further DB-driven patches were added via `CacheDB_LoadBlob` / `CacheDB_LoadInt`:
 
-- 11522–12989 (~1,467 B): trailing small child sections (skill-page-like
-  tagged arrays). SkillPage `skill_version` was located at 17887 by controlled
-  mutation.
-- 17869–18591 (~722 B): second skill-page-like tagged array.
-- 18978–19010 (32 B): tail.
+- `QuestList.flags` (212 B @ 11579), `QuestList.times` (21 B @ 11799),
+  `ActivatedTeleport.flags` (18 B @ 11854), `ClientOption.optionData`
+  (1090 B @ 11889) — located by searching DB varbinary values in the wire.
+- 9 SkillPage integer fields at 17887 / 17896 / 17931–17950.
+
+A controlled mutation of `ClientOption.optionData` changed the reconstruction's
+byte 11890 from 6 to 255, matching the original — proving the blobs now track
+DB state. DB was restored from `analysis/db/BlGame01.bak` and
+`tests/e2e/seed_test_data.sql` re-applied after mutation tests.
+
+Remaining template-backed byte ranges:
+
+- ~1,041 B of framing/tagged fields around the blobs in 11522–12989.
+- ~713 B of the second tagged array in 17869–18591.
+- 18978–19010 (32 B) tail.
 - 5 QuestProperty mission-flag bytes at 10241/10248/10251/10255/10258.
 
 These are preserved from `data/loadchar_template.bin` so the reply is byte-exact
