@@ -2128,6 +2128,36 @@ bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long g
     return true;
 }
 
+bool CacheDB_LoadIntPair(long long pcId, const char* table, const char* column,
+                         long long& a, long long& b) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    char sql[256];
+    sprintf_s(sql, "SELECT %s FROM dbo.%s WHERE pcid=? ORDER BY %s", column, table, column);
+    a = b = 0;
+    bool ok = false;
+    long long v[2] = {0, 0};
+    SQLLEN ind = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &v[0], sizeof(v[0]), &ind);
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) break;
+        SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &v[1], sizeof(v[1]), &ind);
+        if (SQLFetch(tx->stmt) != SQL_SUCCESS) break;
+        a = v[0]; b = v[1];
+        ok = true;
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ok;
+}
+
 bool CacheDB_LoadIntByGroup(long long pcId, const char* table, const char* valueCol,
                             int group, long long& out) {
     DbTransaction* tx = GetTransaction(1);

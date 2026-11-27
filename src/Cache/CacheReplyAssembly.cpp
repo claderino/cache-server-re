@@ -94,6 +94,20 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
             out[kQuota[i].offset + b] = (unsigned char)((unsigned long long)v >> (8 * b));
     }
 
+    // ExtraCreatureProperty.vitality1 and RandomStore slot numbers
+    // (located by broad controlled mutation: original-vs-ours 3 diffs).
+    {
+        long long v = 0;
+        if (CacheDB_LoadInt(pcId, "ExtraCreatureProperty", "vitality1", v) &&
+            16488 < out.size())
+            out[16488] = (unsigned char)v;
+        long long r0 = 0, r1 = 0;
+        if (CacheDB_LoadIntPair(pcId, "RandomStore", "random_store_number", r0, r1)) {
+            if (17955 < out.size()) out[17955] = (unsigned char)r0;
+            if (18270 < out.size()) out[18270] = (unsigned char)r1;
+        }
+    }
+
     // SkillPage fields (mapped by controlled mutation against the original).
     struct IntPatch { const char* column; size_t offset; int width; };
     static const IntPatch kSkillFields[] = {

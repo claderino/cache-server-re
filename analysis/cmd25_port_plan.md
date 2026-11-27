@@ -116,6 +116,14 @@ with the wire value at 11534 updated to 1234567890 in both. This demonstrates
 that the patched fields genuinely track DB state. The DB was restored and all
 tests pass again.
 
+Two more mutation proofs:
+- `ContentQuotaProperty.quantity` 2500 → 2600: orig-vs-ours 0 diffs; wire
+  value at 16565 updated to 2600 in both.
+- Broad mutation of `RandomStore.random_store_number` (1→9, 2→8) and
+  `ExtraCreatureProperty.vitality1` (0→5): initially 3 diffs, which led to
+  patches at 16488 (vitality1), 17955 and 18270 (slot numbers); re-run gave
+  **0 diffs**. DB restored from backup + seed SQL, all tests pass.
+
 Remaining template-backed byte ranges:
 
 - ~1,041 B of framing/tagged fields around the blobs in 11522–12989.
