@@ -1140,6 +1140,16 @@ from peer" / END and produces no reply. Added shared
 Replies (none) and logs byte-identical for all four; four oracle cases added
 (batch 46/46). **Limitation:** valid fragment payloads are not processed.
 
+## LeaveGuild proc wrapper with OUTPUT parameters
+
+Added `CacheDB_LeaveGuild` binding the proc's 4 inputs and 3 outputs
+(`@FlagBearer`, `@BanishMemberCount`, `@BanishMemberCountLastUpdateDate`) and
+switched the exact handler to it. Replies and all log lines remain
+byte-identical for both failure cases. The `banishMemberCount:1` value in the
+original's proc-failure log appears to come from its in-memory guild state, not
+the DB (the proc output and `dbo.Guild` both yield 0 here), so that single log
+field still differs.
+
 ## Full command coverage
 
 - Dumped game command table: 69 populated commands.

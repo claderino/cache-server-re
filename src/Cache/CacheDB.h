@@ -75,6 +75,10 @@ struct GuildRankingLogRow {
     int defaultScore, primaryScore, secondaryScore;
 };
 int CacheDB_GetGuildBanishCount(long long guildId);
+int CacheDB_LeaveGuild(long long guildId, long long pcId, unsigned char limit,
+                       unsigned char resetTime, long long withdrawalReason,
+                       long long* flagBearer, int* banishCount,
+                       DbTimestamp* lastUpdate);
 int CacheDB_LoadGuildRankingLogs(short searchCount, long long searchKey,
                                  std::vector<GuildRankingLogRow>& out);
 struct CraftAssentRow { unsigned char unionType; long long pcid; wchar_t name[64]; };

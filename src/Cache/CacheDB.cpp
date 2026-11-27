@@ -1210,6 +1210,51 @@ int CacheDB_TakeRankingRewardForGuild(long long guildId, short type, short sched
     return ret;
 }
 
+int CacheDB_LeaveGuild(long long guildId, long long pcId, unsigned char limit,
+                       unsigned char resetTime, long long withdrawalReason,
+                       long long* flagBearer, int* banishCount,
+                       DbTimestamp* lastUpdate) {
+    if (flagBearer) *flagBearer = 0;
+    if (banishCount) *banishCount = 0;
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[8] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_LeaveGuild(?,?,?,?,?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[1]);
+        SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[2]);
+        SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                         sizeof(limit), 0, &limit, sizeof(limit), &ind[3]);
+        SQLBindParameter(tx->stmt, 5, SQL_PARAM_INPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                         sizeof(resetTime), 0, &resetTime, sizeof(resetTime), &ind[4]);
+        (void)withdrawalReason;
+        long long flag = 0; int count = 0;
+        SQL_TIMESTAMP_STRUCT stamp; memset(&stamp, 0, sizeof(stamp));
+        SQLBindParameter(tx->stmt, 6, SQL_PARAM_OUTPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(flag), 0, &flag, sizeof(flag), &ind[5]);
+        SQLBindParameter(tx->stmt, 7, SQL_PARAM_OUTPUT, SQL_C_UTINYINT, SQL_TINYINT,
+                         sizeof(count), 0, &count, sizeof(count), &ind[6]);
+        SQLBindParameter(tx->stmt, 8, SQL_PARAM_OUTPUT, SQL_C_TIMESTAMP, SQL_TIMESTAMP,
+                         sizeof(stamp), 0, &stamp, sizeof(stamp), &ind[7]);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        if (flagBearer) *flagBearer = flag;
+        if (banishCount) *banishCount = count;
+        if (lastUpdate) memcpy(lastUpdate, &stamp, sizeof(*lastUpdate));
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_GetGuildBanishCount(long long guildId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return 0;

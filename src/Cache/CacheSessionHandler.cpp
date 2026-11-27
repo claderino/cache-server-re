@@ -2455,22 +2455,12 @@ bool HandleGameLeaveGuildExact(blood::Session* s, blood::Packet* packet) {
                 tid, guildId, pcId, (int)limit, (int)resetTime, (int)reason);
         failReason = 0x67;
     } else {
-        std::vector<DbParam> params;
-        DbParam p;
-        p.text = NULL;
-        p.kind = 0; p.num = (long long)guildId; params.push_back(p);
-        p.kind = 0; p.num = (long long)pcId; params.push_back(p);
-        p.kind = 0; p.num = (long long)limit; params.push_back(p);
-        p.kind = 0; p.num = (long long)resetTime; params.push_back(p);
-        p.kind = 0; p.num = (long long)reason; params.push_back(p);
-        p.kind = 0; p.num = 0; params.push_back(p);
-        p.kind = 0; p.num = 0; params.push_back(p);
-        int ret = CacheDB_CallProcGeneric(
-            "{?=CALL dbo.usp_LeaveGuild(?,?,?,?,?,?,?)}", params);
-        if (ret != 0) {
-            failReason = 3;
-            banishCount = CacheDB_GetGuildBanishCount((long long)guildId);
-        }
+        long long flagBearer = 0;
+        DbTimestamp lastUpdate; memset(&lastUpdate, 0, sizeof(lastUpdate));
+        int ret = CacheDB_LeaveGuild((long long)guildId, (long long)pcId,
+                                     limit, resetTime, (long long)reason,
+                                     &flagBearer, &banishCount, &lastUpdate);
+        if (ret != 0) failReason = 3;
     }
     if (failReason != 0) {
         std::vector<unsigned char> wire;
