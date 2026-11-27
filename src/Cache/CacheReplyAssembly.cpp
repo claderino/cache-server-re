@@ -2,6 +2,7 @@
 #include "CacheReplyAssembly.h"
 #include "CacheDB.h"
 #include "CacheCharFieldMaps.h"
+#include "CacheResidualStream.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -34,16 +35,9 @@ static const Section kSections[] = {
 bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guildId,
                                const wchar_t* templatePath,
                                std::vector<unsigned char>& out) {
-    FILE* f = _wfopen(templatePath, L"rb");
-    if (!f) return false;
-    std::vector<unsigned char> frames;
-    unsigned char buf[65536];
-    size_t n;
-    while ((n = fread(buf, 1, sizeof(buf), f)) > 0) frames.insert(frames.end(), buf, buf + n);
-    fclose(f);
-    Defragment(frames, out);
-    if (out.empty()) return false;
-    std::vector<unsigned char> original = out;  // pristine template for known gaps
+    (void)templatePath; // retained for API compatibility; bytes are embedded
+    out.assign(kResidualStream, kResidualStream + sizeof(kResidualStream));
+    std::vector<unsigned char> original = out;  // pristine constants for known gaps
 
     std::vector<unsigned char> base;
     if (!CacheDB_ComposeCharacterBase(pcId, gameTid, guildId, base)) return false;
@@ -139,33 +133,27 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
 bool FragmentReply(const std::vector<unsigned char>& logical,
                    const wchar_t* templatePath,
                    std::vector<std::vector<unsigned char> >& frames) {
+    (void)templatePath;
     frames.clear();
-    FILE* f = _wfopen(templatePath, L"rb");
-    if (!f) return false;
-    std::vector<unsigned char> templateFrames;
-    unsigned char b[65536];
-    size_t got;
-    while ((got = fread(b, 1, sizeof(b), f)) > 0)
-        templateFrames.insert(templateFrames.end(), b, b + got);
-    fclose(f);
-    size_t toff = 0, loff = 0;
-    while (toff + 8 <= templateFrames.size()) {
-        unsigned short len = (unsigned short)(templateFrames[toff] | (templateFrames[toff + 1] << 8));
-        if (len < 8 || toff + len > templateFrames.size()) return false;
-        size_t payloadLen = len - 8;
-        if (loff + payloadLen > logical.size()) return false;
-        // keep cmd + chain word from the template header (bytes 2..7)
-        std::vector<unsigned char> frame(templateFrames.begin() + toff + 2,
-                                         templateFrames.begin() + toff + 8);
-        frame.insert(frame.begin(), 0);
-        frame.insert(frame.begin(), 0);  // reserved length word, filled below
-        frame.insert(frame.end(), logical.begin() + loff, logical.begin() + loff + payloadLen);
+    // Verified fragmentation of the original: payload sizes of the 5 frames.
+    static const size_t kPayloadSizes[] = {3956, 3970, 3949, 3933, 3182};
+    static const unsigned int kChains[] = {18990, 0xFFFFFFFFu, 0xFFFFFFFFu,
+                                           0xFFFFFFFFu, 0};
+    size_t loff = 0;
+    for (size_t i = 0; i < sizeof(kPayloadSizes) / sizeof(kPayloadSizes[0]); ++i) {
+        size_t n = kPayloadSizes[i];
+        if (loff + n > logical.size()) return false;
+        std::vector<unsigned char> frame;
+        frame.push_back(0); frame.push_back(0); // length word, filled below
+        frame.push_back(0x1A); frame.push_back(0x00); // command
+        unsigned int chain = kChains[i];
+        for (int b = 0; b < 4; ++b) frame.push_back((unsigned char)(chain >> (8 * b)));
+        frame.insert(frame.end(), logical.begin() + loff, logical.begin() + loff + n);
         unsigned short newLen = (unsigned short)frame.size();
         frame[0] = (unsigned char)(newLen & 0xFF);
         frame[1] = (unsigned char)(newLen >> 8);
         frames.push_back(frame);
-        toff += len;
-        loff += payloadLen;
+        loff += n;
     }
     return loff == logical.size();
 }
