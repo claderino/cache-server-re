@@ -30,12 +30,13 @@ table = sys.argv[2]
 first = int(sys.argv[3])
 rlen = int(sys.argv[4])
 count = int(sys.argv[5])
+marker = int(sys.argv[6]) if len(sys.argv) > 6 else 7801
 
 out = defrag("analysis/mut_base.bin")
 marks = []
 i = first
 while i + 6 < len(out):
-    if (out[i] == 0x79 and out[i + 1] == 0x1E and
+    if (struct.unpack_from("<H", out, i)[0] == marker and
             struct.unpack_from("<H", out, i + 2)[0] == type_id):
         marks.append(i)
         i += 6

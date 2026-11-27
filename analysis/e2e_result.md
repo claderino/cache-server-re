@@ -1429,6 +1429,23 @@ pattern is: `[u16 worldId=7801][u16 type][u16 count]` per record, DB values
 patched at auto-discovered fixed offsets, a u16 next-key pointer (low 16 bits
 of the next record's `id`, ascending `id` order), and a last-record sentinel.
 Sections at other offsets use different format families and remain unmapped.
+`analysis/scan_all.py` enumerated every repeated 6-byte record marker in the
+stream, giving the complete section map:
+
+```
+(7801,109) x10  119B   WeaponProperty          (byte-exact)
+(7801,64)  x4    74B   CostumeProperty (depot group A)  (byte-exact)
+(10070,64) x37   74B   CostumeProperty-like (depot group B) - unmapped
+(7801,29)  x100  39B   GroceryProperty          (byte-exact)
+(7801,72)  x14   82B   GemProperty              (byte-exact)
+(0,121)    x23  131B   QuestProperty-like       - unmapped
+(0,3)      x98   13B   skill/flag-like          - unmapped
+```
+
+The marker's first u16 is not always the worldId 7801 — sections carrying
+depot-group data use 10070, and later sections use 0. `compose_child.py` now
+accepts the marker prefix as a sixth argument. The unmapped sections use
+fixed layouts too but their field/row mapping remains to be established.
 All analysis scripts remain in `analysis/` as evidence.
 
 Proc-reference coverage check (`tests/e2e/proc_coverage.py`): 270 of 272
