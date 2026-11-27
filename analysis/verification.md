@@ -139,11 +139,16 @@ Raw output: `analysis/e2e_result.md`.
   and gate hello replies are byte-identical; normalized startup logs are 13/13 identical;
   all handshake handler log lines match verbatim.
 
+| LoadCharacter (25) success | `tests/e2e/loadchar_oracle.py 20301` | byte-exact: 19,030 B in 5 frames, SHA `353ebe78…` matches original |
+
 ## Known scope limits
 
-- `LoadCharacter` (cmd 25) success with a valid pcId: original returns a
-  ~19 KB character-data blob in 5 fragmented frames (cmd `0x1a`), reconstruction
-  only emits a failure ack. Unported. `analysis/loadchar_decode.py` decodes the
+- `LoadCharacter` (cmd 25) now emits the full 5-frame ~19 KB reply, byte-exact
+  for the oracle DB state. The base section, 11 child sections and job region
+  are composed from live DB data; the ~1.5 KB trailing span and five
+  QuestProperty mission-flag bytes currently come from a template fixture
+  (`release/bin/data/loadchar_template.bin`), so those bytes do not yet track
+  DB changes. Full DB-driven coverage of those bytes remains pending. `analysis/loadchar_decode.py` decodes the
   fragmentation and header and was used to verify a controlled DB mutation
   (`CreatureProperty.name` ↔ wide string + length field).
   `analysis/compose_base.py` reconstructs the first **535 bytes byte-exactly**

@@ -3,6 +3,7 @@
 #include "CacheSessionHandler.h"
 #include "CacheDaemon.h"
 #include "CacheDB.h"
+#include "CacheReplyAssembly.h"
 #include "CacheGeneratedHandlers.h"
 #include "../BloodLib/PacketBuffer.h"
 
@@ -1423,12 +1424,35 @@ bool HandleGameLoadCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"[%s], %s; sent load character failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, 0x18);
     } else {
-        SendFmt(s, "hqq", 0x1a, tid, pcId);
-        LogLine(3, kGameFile, 0x41f,
-                L"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X",
-                L"cache packet handler", fn, tid, pcId);
+        std::vector<unsigned char> logical;
+        std::vector<std::vector<unsigned char> > frames;
+        if (cached::ComposeLoadCharacterReply((long long)pcId, (long long)tid, 6,
+                L"data\\loadchar_template.bin", logical) &&
+            cached::FragmentReply(logical, L"data\\loadchar_template.bin", frames)) {
+            blood::Packet pkt; blood::Packet_Init(&pkt);
+            for (size_t i = 0; i < frames.size(); ++i) {
+                blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+                if (!buf) continue;
+                buf->size = (unsigned short)frames[i].size();
+                memcpy(buf->Fields(), frames[i].data() + 2, frames[i].size() - 2);
+                buf->next = NULL;
+                if (!pkt.first) pkt.first = buf;
+                else pkt.last->next = buf;
+                pkt.last = buf;
+                pkt.current = buf;
+            }
+            blood::Session::SendPacketPtr(s, &pkt);
+            LogLine(3, kGameFile, 0x41f,
+                    L"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X",
+                    L"cache packet handler", fn, tid, pcId);
+        } else {
+            SendFmt(s, "hqq", 0x1a, tid, pcId);
+            LogLine(3, kGameFile, 0x41f,
+                    L"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X",
+                    L"cache packet handler", fn, tid, pcId);
+        }
     }
-    LogLine(1, kGameFile, 0x431, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x421, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
