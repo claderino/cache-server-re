@@ -2095,7 +2095,7 @@ bool CacheDB_ComposeCharacterBase(long long pcId, long long gameTid, long long g
     PutU64V(out, (unsigned long long)guildId);
     PutU16V(out, 516);  // sectionLength
     PutU16V(out, 1);    // recordCount
-    PutU16V(out, 7801); // worldId
+    PutU16V(out, (unsigned short)CellInt(cell[4])); // worldId (ordinal 5)
 
     // ids 2..96 -> ordinals 6..100 (race, sex, job, appearance1..92)
     for (int ordinal = 6; ordinal <= 100; ++ordinal) {
