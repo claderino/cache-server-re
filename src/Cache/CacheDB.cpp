@@ -2188,6 +2188,35 @@ bool CacheDB_LoadIntByGroup(long long pcId, const char* table, const char* value
     return ok;
 }
 
+int CacheDB_LoadIntMany(long long pcId, const char* table, const char* column,
+                        long long* out, int count) {
+    if (!out || count <= 0) return 0;
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return 0;
+    char sql[256];
+    sprintf_s(sql, "SELECT %s FROM dbo.%s WHERE pcid=?", column, table);
+    int n = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLLEN ind = 0;
+        for (int i = 0; i < count; ++i) {
+            out[i] = 0;
+            SQLBindCol(tx->stmt, 1, SQL_C_SBIGINT, &out[i], sizeof(out[i]), &ind);
+            if (SQLFetch(tx->stmt) != SQL_SUCCESS) break;
+            ++n;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return n;
+}
+
 bool CacheDB_LoadInt(long long pcId, const char* table, const char* column, long long& out) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return false;

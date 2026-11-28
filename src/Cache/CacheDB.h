@@ -27,6 +27,9 @@ bool CacheDB_LoadIntByGroup(long long pcId, const char* table, const char* value
                             int group, long long& out);
 bool CacheDB_LoadIntPair(long long pcId, const char* table, const char* column,
                          long long& a, long long& b);
+// Load up to count row values for a pcId in table order (first column as tiebreak).
+int CacheDB_LoadIntMany(long long pcId, const char* table, const char* column,
+                        long long* out, int count);
 
 // Startup queries. Return 0 on success; the output is the value read from the procedure.
 int CacheDB_LoadWorldCluster();

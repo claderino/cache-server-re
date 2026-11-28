@@ -176,6 +176,44 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
             out[off + b] = (unsigned char)((unsigned long long)v >> (8 * b));
     }
 
+    // Season combat / time-attack / duel-bot records (mapped by controlled mutation).
+    {
+        struct F { const char* col; size_t off; int width; };
+        static const F kCombat[] = {
+            {"Win", 18596, 1}, {"Draw", 18600, 1}, {"Lose", 18604, 1},
+            {"Disconnect", 18608, 1}, {"WinningStreak", 18612, 1},
+            {"LongestWinningStreak", 18616, 1},
+            {"DefaultRatingScore", 18620, 4}, {"RatingScore", 18624, 4}};
+        for (size_t i = 0; i < sizeof(kCombat) / sizeof(kCombat[0]); ++i) {
+            long long v = 0;
+            if (!CacheDB_LoadInt(pcId, "SeasonContentsCombatRecord", kCombat[i].col, v)) continue;
+            for (int b = 0; b < kCombat[i].width && kCombat[i].off + b < out.size(); ++b)
+                out[kCombat[i].off + b] = (unsigned char)((unsigned long long)v >> (8 * b));
+        }
+        struct TF { const char* col; size_t a; size_t b; int width; };
+        static const TF kAttack[] = {
+            {"BestGrade", 18633, 18708, 1}, {"BestGradeRemainTime", 18635, 18710, 4},
+            {"LastGrade", 18639, 18714, 1}, {"LastGradeRemainTime", 18641, 18716, 4}};
+        for (size_t i = 0; i < sizeof(kAttack) / sizeof(kAttack[0]); ++i) {
+            long long both[2] = {0, 0};
+            if (CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                    kAttack[i].col, both, 2) < 2) continue;
+            long long v0 = both[0], v1 = both[1];
+            for (int b = 0; b < kAttack[i].width; ++b) {
+                if (kAttack[i].a + b < out.size())
+                    out[kAttack[i].a + b] = (unsigned char)((unsigned long long)v0 >> (8 * b));
+                if (kAttack[i].b + b < out.size())
+                    out[kAttack[i].b + b] = (unsigned char)((unsigned long long)v1 >> (8 * b));
+            }
+        }
+        long long versions[7] = {0};
+        if (CacheDB_LoadIntMany(pcId, "DuelBotTrainingRoomScore",
+                                "DuelBotTrainingRoomVersion", versions, 7) > 0)
+            for (int i = 0; i < 7; ++i)
+                for (int b = 0; b < 2 && 18810 + 24 * i + b < out.size(); ++b)
+                    out[18810 + 24 * i + b] = (unsigned char)((unsigned long long)versions[i] >> (8 * b));
+    }
+
     // Known field-map gap: five QuestProperty mission flags at these offsets.
     // Preserve the template bytes until the exact struct layout is mapped.
     static const size_t kQuestGapOffsets[] = {10241, 10248, 10251, 10255, 10258};
