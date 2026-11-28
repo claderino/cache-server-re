@@ -54,6 +54,11 @@ GameChannel* FindGameChannel(blood::Session* s) {
     return NULL;
 }
 
+// The original resolves characters from a session-local PcCache. Track the
+// pcId of the last successful LoadCharacter so UnloadCharacter can reproduce
+// its no-such-pc path until a character is actually loaded.
+static long long g_loadedPcId = 0;
+
 } // anonymous namespace
 
 void CacheGameChannelMgr_Init() {
@@ -1411,7 +1416,10 @@ bool HandleGameUnloadCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x445, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
-    if (!CacheDB_CharacterExists((long long)pcId)) {
+    if (g_loadedPcId != (long long)pcId) {
+        LogLine(0, L"JobContext.cpp", 0x392,
+                L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"UnloadCharacterJob::handleJob", tid, pcId);
         SendFmt(s, "hqqE", 0x1e, tid, pcId, 0x1b);
         LogLine(3, kGameFile, 0x451,
                 L"[%s], %s; sent unload character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
@@ -1465,11 +1473,13 @@ bool HandleGameLoadCharacterExact(blood::Session* s, blood::Packet* packet) {
                 pkt.current = buf;
             }
             blood::Session::SendPacketPtr(s, &pkt);
+            g_loadedPcId = (long long)pcId;
             LogLine(3, kGameFile, 0x41f,
                     L"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X",
                     L"cache packet handler", fn, tid, pcId);
         } else {
             SendFmt(s, "hqq", 0x1a, tid, pcId);
+            g_loadedPcId = (long long)pcId;
             LogLine(3, kGameFile, 0x41f,
                     L"[%s], %s; sent load character ok ack, gameTid:0x%I64X, pcId:0x%I64X",
                     L"cache packet handler", fn, tid, pcId);
@@ -2070,6 +2080,15 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
         extra = (blood::u32)readAt(21, 4);
         field = (blood::u16)readAt(25, 2);
         rewardId = readAt(27, 8);
+    }
+    // Initialize rejects an item count outside 0..6 with no reply at all.
+    if ((int)count > 6) {
+        LogLine(0, L"JobContext.cpp", 0x16c1,
+                L"[%s], %s; failed to decompose packet, guildBankItemListCount:%d, maxGuildBankItemListCount:6",
+                L"job context", L"TakeRankingRewardForGuildJob::Initialize", (int)count);
+        LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
     }
     int ret = 0;
     if (guildId == 0 || type < 1 || schedule < 1 || ranking < 1 || rewardDataId == 0 ||

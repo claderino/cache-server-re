@@ -158,6 +158,8 @@ Raw output: `analysis/e2e_result.md`.
 | CancelPawn (40) failure echo | long structured payload | byte-identical reserved-qword echo |
 | InsertCache (12) ASLR fragment | repeated runs | high dword is uninitialized (0x7ff6/0x7ff7); matched observed value |
 | RegisterPawn (37) long-payload failure | 4..8 qword payloads | byte-identical reason-`2`/`0x20` split by packet size |
+| UnloadCharacter (28) PcCache tracking | standalone and after LoadCharacter | no-such-pc reason `0x1b`; after load, byte-identical success (seq25_28.py) |
+| TakeRankingRewardForGuild (107) bad count | string-bearing payload | no reply with matching Initialize log |
 
 ## Known scope limits
 
