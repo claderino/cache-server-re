@@ -186,6 +186,13 @@ CASES = {
     'deposit_guild_bank_manager_bad_item_level': (143,
         lambda: struct.pack('<QQQQQ', 2, 6, 171, 1, 100),
         '16009100020000000000000006000000000000007200'),
+    # Two-stage decomposers: the leading fields are read separately.
+    'take_ranking_reward_short_ack': (107,
+        lambda: struct.pack('<QQQQ', 2, 6, 171, 100),
+        '15006d0002000000000000000600000000000000ab'),
+    'make_guild_craft_long_name_no_reply': (161,
+        lambda: struct.pack('<QQQQ', 2, 6, 171, 100),
+        'NONE'),
     'make_guild_craft_partial_decompose': (161,
         lambda: struct.pack('<QQQQQ', 2, 6, 171, 1, 100),
         '1800a3000200000000000000000000000100000000007d00'),

@@ -151,6 +151,8 @@ Raw output: `analysis/e2e_result.md`.
 | ReportPostDetachmentResult (71) valid/invalid | `qBqqqB` layouts | byte-identical field-echoing `0x49` acks (`0x54`/`0x53`); result flag gates reply |
 | InsertCache (12) field echo | `hqqqcb` payloads | byte-identical 31-byte `0x0e` acks including `type` and `pcObjectId` echo |
 | DepositGuildBankByManager (143) bad item level | `QQQQQ(2,6,171,1,100)` | byte-identical `0x91` reason-`0x72` ack |
+| TakeRankingRewardForGuild (107) short payload | `QQQQ(2,6,171,100)` | byte-identical 21-byte `0x6d` ack |
+| MakeGuildCraft (161) two-stage decompose | leading-`h` short / long-name / proper | byte-identical acks and no-reply cases |
 
 ## Known scope limits
 

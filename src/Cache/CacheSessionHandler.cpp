@@ -6,8 +6,10 @@
 #include "CacheReplyAssembly.h"
 #include "CacheGeneratedHandlers.h"
 #include "../BloodLib/PacketBuffer.h"
+#include "../BloodLib/PacketFormat.h"
 
 #include <algorithm>
+#include <cstdarg>
 #include <cstring>
 #include <map>
 #include <stdio.h>
@@ -1693,6 +1695,18 @@ bool HandleGameUpdateGuildFlagBearerExact(blood::Session* s, blood::Packet* pack
     return true;
 }
 
+static blood::u16 DecomposeFieldsN(blood::Packet* packet, const char* format,
+                                   blood::u64 fieldCount, ...) {
+    if (!packet || !packet->current) return 0;
+    va_list ap; va_start(ap, fieldCount);
+    blood::u16 n = blood::Packet_DecomposeFields(
+        packet->current->fields,
+        packet->current->size >= 2 ? (blood::u32)(packet->current->size - 2) : 0,
+        format, fieldCount, &ap);
+    va_end(ap);
+    return n;
+}
+
 static void AppendU16(std::vector<unsigned char>& v, unsigned short x) {
     v.push_back((unsigned char)(x & 0xff)); v.push_back((unsigned char)(x >> 8));
 }
@@ -1974,14 +1988,32 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
     blood::u32 rewardDataId = 0, extra = 0;
     const wchar_t* fn = L"HandleCacheGame_TakeRankingRewardForGuildReq";
     LogLine(1, kGameFile, 0xbdd, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    if (!blood::Packet_Decompose(packet, "hqchhiCihiq;", &cmd, &guildId, &type, &schedule,
-                                 &ranking, &rewardDataId, &count, &extra, &field,
-                                 &extra, &rewardId)) {
-        LogLine(0, L"JobContext.cpp", 0x16b1,
+    // Original's Initialize decomposes only the first 5 fields, then reads the
+    // remaining ones directly from the packet buffer with zero defaults.
+    if (!blood::Packet_Decompose(packet, "hqchh", &cmd, &guildId, &type, &schedule,
+                                 &ranking)) {
+        LogLine(0, L"JobContext.cpp", 0x16be,
                 L"[%s], %s; failed to decompose take ranking reward for guild packet",
                 L"job context", L"TakeRankingRewardForGuildJob::Initialize");
         LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
+    }
+    {
+        const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+        size_t avail = packet && packet->current && packet->current->size >= 2
+                       ? (size_t)packet->current->size - 2 : 0;
+        auto readAt = [&](size_t off, size_t n) -> unsigned long long {
+            unsigned long long v = 0;
+            if (raw && off + n <= avail) memcpy(&v, raw + off, n);
+            return v;
+        };
+        // Offsets are relative to packet->current->fields, which includes the
+        // leading 2-byte cmd consumed by the decompose above.
+        rewardDataId = (blood::u32)readAt(15, 4);
+        count = (blood::u16)readAt(19, 2);
+        extra = (blood::u32)readAt(21, 4);
+        field = (blood::u16)readAt(25, 2);
+        rewardId = readAt(27, 8);
     }
     int ret = 0;
     if (guildId == 0 || type < 1 || schedule < 1 || ranking < 1 || rewardDataId == 0 ||
@@ -2067,15 +2099,37 @@ bool HandleGameMakeGuildCraftExact(blood::Session* s, blood::Packet* packet) {
     memset(pcName, 0, sizeof(pcName));
     const wchar_t* fn = L"HandleCacheGame_MakeGuildCraftReq";
     LogLine(1, kGameFile, 0xf02, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    // The original first decomposes only the leading h, q, s, q fields; if
+    // that partial decompose fails it logs and sends no reply at all.
+    size_t craftOff = 24;
+    bool firstFourOk = false;
+    if (packet && packet->current) {
+        firstFourOk = DecomposeFieldsN(
+            packet, "hqsqqiihi", 4, &cmd, &tid, pcName, 64, &craftId) != 0;
+        const unsigned char* raw0 = packet->current->fields;
+        size_t sz = packet->current->size;
+        unsigned short nameLen = 0;
+        if (sz >= 12) memcpy(&nameLen, raw0 + 10, 2);
+        craftOff = 12 + 2 * (size_t)nameLen;
+        // The engine rejects the partial decompose when the trailing qword
+        // would run past its available window (size - 6).
+        if (sz < 6 || craftOff + 8 > sz - 6) firstFourOk = false;
+    }
+    if (!firstFourOk) {
+        LogLine(0, kGameFile, 0xf0f, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0xf28, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
     if (!blood::Packet_Decompose(packet, "hqsqqiihi", &cmd, &tid, pcName, 64, &craftId,
                                  &guildId, &makeTime, &productDataId, &productLevel,
                                  &productAmount)) {
-        LogLine(0, kGameFile, 0xf0f, L"[%s], %s; failed to decompose packet",
+        LogLine(0, kGameFile, 0xf19, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
-        // Original falls back to a partial decomposition and sends a failure ack.
         const unsigned char* rawFail = packet && packet->current ? packet->current->fields : NULL;
         if (rawFail && packet->current->size >= 10) memcpy(&tid, rawFail + 2, 8);
-        if (rawFail && packet->current->size >= 32) memcpy(&craftId, rawFail + 24, 8);
+        if (rawFail && craftOff + 8 <= (size_t)packet->current->size)
+            memcpy(&craftId, rawFail + craftOff, 8);
         pcName[0] = 0;
         SendFmt(s, "hqsqE", 0xa3, tid, pcName, craftId, 0x7d);
         LogLine(1, kGameFile, 0xf28, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
