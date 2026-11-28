@@ -106,6 +106,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[149] = &HandleGameContractGuildCraftExact;
     g_gameHandlers[37] = &HandleGameRegisterPawnExact;
     g_gameHandlers[12] = &HandleGameInsertCacheExact;
+    g_gameHandlers[203] = &HandleGameFinishWarehouseItemAcquisitionNotifyExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -835,7 +836,10 @@ bool HandleGameFinishGuildUniformExact(blood::Session* s, blood::Packet* packet)
         LogLine(1, kGameFile, 0x1038, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
-    int ret = 0;
+    LogLine(1, L"JobContext.cpp", 0xda9,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
+            L"job context", L"FinishGuildUniformJob::Initialize", tid, guildId, uniformId);
+    int ret = 0, dbRet = 0;
     if ((long long)guildId < 1 || (long long)uniformId < 1) {
         LogLine(0, L"JobContext.cpp", 0xdc8,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
@@ -843,13 +847,25 @@ bool HandleGameFinishGuildUniformExact(blood::Session* s, blood::Packet* packet)
                 tid, guildId, uniformId);
         ret = 0x8a;
     } else {
-        ret = CacheDB_FinishGuildUniform((long long)uniformId, (long long)guildId);
-        if (ret != 0) ret = 3;
+        dbRet = CacheDB_FinishGuildUniform((long long)uniformId, (long long)guildId);
+        ret = dbRet != 0 ? 3 : 0;
     }
-    if (ret == 0)
+    if (ret == 0) {
         SendFmt(s, "hqqq", 0xba, tid, guildId, uniformId);
-    else
+        LogLine(1, L"JobContext.cpp", 0xdd9,
+                L"[%s], %s; succeeded to finish guild uniform, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
+                L"job context", L"FinishGuildUniformJob::handleJob", tid, guildId, uniformId);
+    } else {
         SendFmt(s, "hqqqE", 0xbb, tid, guildId, uniformId, ret);
+        LogLine(0, L"JobContext.cpp", 0xdd4,
+                L"[%s], %s; failed to finish guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
+                L"job context", L"FinishGuildUniformJob::handleJob", dbRet, tid, guildId,
+                uniformId);
+        LogLine(3, L"JobContext.cpp", 0xdc1,
+                L"[%s], %s; sent finish guild uniform failure ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, failReason:%d",
+                L"job context", L"FinishGuildUniformJob::ReplyFailure", tid, guildId,
+                uniformId, ret);
+    }
     LogLine(1, kGameFile, 0x1038, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -1637,6 +1653,20 @@ bool HandleGameRetrieveCharacterInfoExact(blood::Session* s, blood::Packet* pack
                 L"cache packet handler", fn, tid, name, (int)purpose, reason);
     }
     LogLine(1, kGameFile, 0x474, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGameFinishWarehouseItemAcquisitionNotifyExact(blood::Session* s,
+                                                         blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_FinishWarehouseItemAcquisitionNotify";
+    LogLine(1, kGameFile, 0x10de, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    // Non-fragmented packets fail the original's fragment concatenation.
+    LogLine(0, kGameFile, 0x10ea, L"[%s], %s; invalid packet from peer",
+            L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x10ec, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s; (void)packet;
     return true;
 }
 
@@ -2445,6 +2475,10 @@ bool HandleGamePutOnGuildUniformExact(blood::Session* s, blood::Packet* packet) 
         LogLine(1, kGameFile, 0x1060, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
+    LogLine(1, L"JobContext.cpp", 0xe56,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d",
+            L"job context", L"PutOnGuildUniformJob::Initialize", tid, guildId, uniformId,
+            (int)duration);
     int ret = 0;
     if ((long long)guildId < 1 || (long long)uniformId < 1) {
         LogLine(0, L"JobContext.cpp", 0xe76,
@@ -2493,8 +2527,8 @@ bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session* s, blood::P
     LogLine(1, kGameFile, 0x1066, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
     if (!blood::Packet_Decompose(packet, "hqqqqi", &cmd, &tid, &guildId,
                                  &deletionId, &registrationId, &duration)) {
-        LogLine(0, L"JobContext.cpp", 0xec2,
-                L"[%s], %s; failed to decompose register guild uniform with deletion packet",
+        LogLine(0, L"JobContext.cpp", 0xeb0,
+                L"[%s], %s; failed to decompose packet",
                 L"job context", L"RegisterGuildUniformWithDeletionJob::Initialize");
         LogLine(1, kGameFile, 0x1074, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
