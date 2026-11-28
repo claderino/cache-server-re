@@ -415,7 +415,20 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
                                      &serviceId, &reason, &amount)) {                        \
             LogLine(0, kGameFile, decLine, L"[%s], %s; failed to decompose packet",          \
                     L"cache packet handler", L##fnName);                                     \
-            SendFmt(s, "hqE", badCmd, tid, 2);                                               \
+            unsigned long long xTid = tid, xPc = 0, xSid = 0;                                 \
+            signed char xType = 0;                                                            \
+            const unsigned char* xRaw = packet && packet->current ? packet->current->fields : NULL; \
+            size_t xLen = packet && packet->current ? (size_t)packet->current->size : 0;       \
+            if (xRaw && xLen >= 10) memcpy(&xTid, xRaw + 2, 8);                               \
+            if (xRaw && xLen >= 18) memcpy(&xPc, xRaw + 10, 8);                               \
+            if (xRaw && xLen >= 19) xType = (signed char)xRaw[18];                             \
+            if (xRaw && xLen >= 27) memcpy(&xSid, xRaw + 19, 8);                              \
+            SendFmt(s, "hqE", badCmd, xTid, 2);                                               \
+            LogLine(3, kGameFile, badAckLine,                                                \
+                    L"[%s], %s; sent pawn money " verb L" failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                    L"cache packet handler", L##fnName, xTid, 2, xPc, (int)xType, xSid, 0, 0LL); \
+            LogLine(1, kGameFile, badEndLine, L"[%s], %s; <END PACKET HANDLER>",              \
+                    L"cache packet handler", L##fnName);                                     \
             return true;                                                                     \
         }                                                                                    \
         LogLine(1, kGameFile, decompLine,                                                    \
@@ -1165,15 +1178,19 @@ bool HandleGameDeleteCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x222, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
-    int ret = 0;
+    int ret = 0, dbRet = 0;
     if ((long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0x107,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"DeleteCharacterJob::verifyParameter", tid, pcId);
         ret = 0x0e;
     } else {
-        ret = CacheDB_DeleteCharacterSimple((long long)pcId);
-        if (ret != 0) ret = 3;
+        dbRet = CacheDB_DeleteCharacterSimple((long long)pcId);
+        if (dbRet != 0)
+            LogLine(0, L"CacheDB.cpp", 0x1bc,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::DeleteCharacter", dbRet);
+        ret = dbRet != 0 ? 3 : 0;
     }
     if (ret == 0) {
         SendFmt(s, "hqqocccscc", 0x14, tid, pcId, 0,0,0,0,0,0,0,0);
@@ -1182,11 +1199,14 @@ bool HandleGameDeleteCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, pcId);
     } else {
         SendFmt(s, "hqqE", 0x15, tid, pcId, ret);
-        LogLine(3, kGameFile, 0x22d,
+        LogLine(0, L"JobContext.cpp", 0x11a,
+                L"[%s], %s; failed to delete character, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"DeleteCharacterJob::handleJob", dbRet, tid, pcId);
+        LogLine(3, kGameFile, 0x22f,
                 L"[%s], %s; sent delete character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, ret);
     }
-    LogLine(1, kGameFile, 0x22a, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x231, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
@@ -1203,15 +1223,19 @@ bool HandleGameRestoreCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x245, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
-    int ret = 0;
+    int ret = 0, dbRet = 0;
     if ((long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0x145,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"RestoreCharacterJob::verifyParameter", tid, pcId);
         ret = 0x13;
     } else {
-        ret = CacheDB_RestoreCharacterSimple((long long)pcId);
-        if (ret != 0) ret = 3;
+        dbRet = CacheDB_RestoreCharacterSimple((long long)pcId);
+        if (dbRet != 0)
+            LogLine(0, L"CacheDB.cpp", 0x1e9,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::RestoreCharacter", dbRet);
+        ret = dbRet != 0 ? 3 : 0;
     }
     if (ret == 0) {
         SendFmt(s, "hqq", 0x17, tid, pcId);
@@ -1221,7 +1245,10 @@ bool HandleGameRestoreCharacterExact(blood::Session* s, blood::Packet* packet) {
         LogLine(1, kGameFile, 0x24d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
         SendFmt(s, "hqqE", 0x18, tid, pcId, ret);
-        LogLine(3, kGameFile, 0x251,
+        LogLine(0, L"JobContext.cpp", 0x158,
+                L"[%s], %s; failed to restore character, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"RestoreCharacterJob::handleJob", dbRet, tid, pcId);
+        LogLine(3, kGameFile, 0x252,
                 L"[%s], %s; sent restore character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, ret);
         LogLine(1, kGameFile, 0x254, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
@@ -1359,15 +1386,21 @@ bool HandleGameRetrieveFactionStatisticsExact(blood::Session* s, blood::Packet* 
             pkt.current = pkt.first = pkt.last = buf;
             blood::Session::SendPacketPtr(s, &pkt);
         }
-        LogLine(3, kGameFile, 0xb1,
+        LogLine(1, L"JobContext.cpp", 0xbe,
+                L"[%s], %s; succeeded to retrieve faction statistics, factionStatisticsCount:%d",
+                L"job context", L"RetrieveFactionStatisticsJob::handleJob", (int)rows.size());
+        LogLine(3, kGameFile, 0xc6,
                 L"[%s], %s; sent retrieve faction statistics success ack",
                 L"cache packet handler", fn);
     } else {
+        LogLine(0, L"JobContext.cpp", 0xb9,
+                L"[%s], %s; failed to retrieve faction statistics, dbRetValue:%d",
+                L"job context", L"RetrieveFactionStatisticsJob::handleJob", ret);
         LogLine(0, kGameFile, 0xb6,
                 L"[%s], %s; sent retrieve faction statistics failure ack, failReason:%d",
                 L"cache packet handler", fn, ret);
     }
-    LogLine(1, kGameFile, 0xb8, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0xc9, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
@@ -1530,8 +1563,14 @@ bool HandleGameRetrieveCharacterInfoExact(blood::Session* s, blood::Packet* pack
     LogLine(1, kGameFile, 0x468,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, characterName:%s, searchPurpose:%d",
             L"cache packet handler", fn, tid, name, (int)purpose);
+    if (name[0] == 0) {
+        LogLine(0, L"JobContext.cpp", 0x3b6,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, characterName:%s, searchPurpose:%d",
+                L"job context", L"RetrieveCharacterInfoJob::verifyParameter", tid, name,
+                (int)purpose);
+    }
     long long pcId = 0; int worldId = 0;
-    int ret = CacheDB_RetrieveCharacterInfo(name, &pcId, &worldId);
+    int ret = name[0] ? CacheDB_RetrieveCharacterInfo(name, &pcId, &worldId) : 1;
     if (ret == 0) {
         SendFmt(s, "hqsQqh", 0x20, tid, name, purpose, pcId, (blood::u16)worldId);
         LogLine(3, kGameFile, 0x46c,
@@ -2723,8 +2762,9 @@ bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
         blood::Session::SendPacketPtr(s, &pkt);
     }
     LogLine(3, kGameFile, 0x50c,
-            L"[%s], %s; sent pawn registration failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x0, economyServiceType:0, economyServiceId:0x0, pawnReason:0, pawnTarget:0, pawnMoneyAmount:0, feeMoneyAmount:0, pawnItemCount:0",
-            L"cache packet handler", fn, tid, failReason);
+            L"[%s], %s; sent pawn registration failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, pawnTarget:%d, pawnMoneyAmount:%I64d, feeMoneyAmount:%I64d, pawnItemCount:%d",
+            L"cache packet handler", fn, tid, failReason, b, (int)d, c, (int)e,
+            (int)f, (long long)g, (long long)h, (int)i);
     LogLine(1, kGameFile, 0x50e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }

@@ -60,7 +60,7 @@ void LogDiag(SQLSMALLINT ht, SQLHANDLE h, const wchar_t* fmt, va_list ap, int li
         if (!RcOk(rc)) break;
         SQLINTEGER native = 0;
         SQLGetDiagFieldW(ht, h, rec, SQL_DIAG_NATIVE, &native, (SQLSMALLINT)sizeof(native), NULL);
-        LogLine(0, kDbFile, line, L"%s: [%d] %s, %s", prefix, (int)native, message, state);
+        LogLine(0, kDbFile, line, L"%s: [%d] %s, %s", prefix, (int)native, state, message);
     }
 }
 
