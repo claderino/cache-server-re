@@ -165,7 +165,7 @@ Raw output: `analysis/e2e_result.md`.
 | cmd25 extra DB fields | `RandomStore.last_update_time` (8B), `ExtraCreatureProperty.vitality1_last_recharge_time` (2B) | controlled mutation: 0 diffs |
 | cmd25 quota / skill flags | `ContentQuotaProperty.data_id` (16553), `SkillPage.skill_page_enable1..5` (17896+7i) | controlled mutation: 0 diffs |
 | cmd25 season/duel records | `SeasonContentsCombatRecord` 8 fields, `SeasonContentsTimeAttackRecord` 4 fields ×2 rows (table order), `DuelBotTrainingRoomScore` version ×7 rows | controlled mutation: 0 diffs |
-| cmd25 duel grade fields | 10 achievement/reward pairs ×7 rows (offsets mapped) | pending: single-query bulk loader needed; per-column loads stall the composer |
+| cmd25 duel grade fields | 10 achievement/reward pairs ×7 rows | single-query row-buffer loader; controlled mutation 0 diffs for grades 1, 6 and 10 |
 
 ## Known scope limits
 

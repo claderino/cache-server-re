@@ -213,8 +213,13 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
                 for (int b = 0; b < 2 && 18810 + 24 * i + b < out.size(); ++b)
                     out[18810 + 24 * i + b] = (unsigned char)((unsigned long long)versions[i] >> (8 * b));
         // Ten grade pairs occupy the remaining 20 bytes of each 24-byte row.
-        // TODO: bulk-load these in one query; per-column queries stall the
-        // composer, so the verified baseline bytes are retained for now.
+        long long grades[20 * 7] = {0};
+        if (CacheDB_LoadDuelBotGrades(pcId, grades) > 0)
+            for (int f = 0; f < 20; ++f)
+                for (int i = 0; i < 7; ++i) {
+                    size_t at = 18810 + 24 * (size_t)i + 4 + (size_t)f;
+                    if (at < out.size()) out[at] = (unsigned char)grades[f * 7 + i];
+                }
     }
 
     // Known field-map gap: five QuestProperty mission flags at these offsets.

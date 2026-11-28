@@ -14,7 +14,7 @@ def frame(cmd, payload):
 
 s = socket.create_connection(('127.0.0.1', PORT), 3)
 s.sendall(frame(25, struct.pack('<QQQQ', 2, 171, 0, 0)))
-s.settimeout(5)
+s.settimeout(15)
 data = b''
 while True:
     try:

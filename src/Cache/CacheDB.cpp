@@ -2188,6 +2188,46 @@ bool CacheDB_LoadIntByGroup(long long pcId, const char* table, const char* value
     return ok;
 }
 
+int CacheDB_LoadDuelBotGrades(long long pcId, long long* out) {
+    if (!out) return 0;
+    for (int i = 0; i < 20 * 7; ++i) out[i] = 0;
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return 0;
+    static const char sql[] =
+        "SELECT OppositionDuelBotGrade1_Achievement,OppositionDuelBotGrade1_Reward,"
+        "OppositionDuelBotGrade2_Achievement,OppositionDuelBotGrade2_Reward,"
+        "OppositionDuelBotGrade3_Achievement,OppositionDuelBotGrade3_Reward,"
+        "OppositionDuelBotGrade4_Achievement,OppositionDuelBotGrade4_Reward,"
+        "OppositionDuelBotGrade5_Achievement,OppositionDuelBotGrade5_Reward,"
+        "OppositionDuelBotGrade6_Achievement,OppositionDuelBotGrade6_Reward,"
+        "OppositionDuelBotGrade7_Achievement,OppositionDuelBotGrade7_Reward,"
+        "OppositionDuelBotGrade8_Achievement,OppositionDuelBotGrade8_Reward,"
+        "OppositionDuelBotGrade9_Achievement,OppositionDuelBotGrade9_Reward,"
+        "OppositionDuelBotGrade10_Achievement,OppositionDuelBotGrade10_Reward "
+        "FROM dbo.DuelBotTrainingRoomScore WHERE pcid=?";
+    int rows = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLLEN ind[20] = {0};
+        long long row[20] = {0};
+        for (int c = 0; c < 20; ++c)
+            SQLBindCol(tx->stmt, c + 1, SQL_C_SBIGINT, &row[c], sizeof(row[c]), &ind[c]);
+        while (rows < 7 && SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            for (int c = 0; c < 20; ++c) out[c * 7 + rows] = row[c];
+            ++rows;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return rows;
+}
+
 int CacheDB_LoadIntMany(long long pcId, const char* table, const char* column,
                         long long* out, int count) {
     if (!out || count <= 0) return 0;
