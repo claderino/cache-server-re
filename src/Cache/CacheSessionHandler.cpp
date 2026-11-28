@@ -833,6 +833,10 @@ bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
     DbTimestamp start, end;
     memset(&start, 0, sizeof(start)); memset(&end, 0, sizeof(end));
     int ret = 0;
+    LogLine(1, L"JobContext.cpp", 0xd58,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, craftDuration:%d",
+            L"job context", L"MakeGuildUniformJob::Initialize", tid, guildId, uniformId,
+            (int)duration);
     // Original validates these as signed values (a set high bit is negative).
     if ((long long)guildId < 1 || (long long)uniformId < 1 || (long long)duration < 1) {
         LogLine(0, L"JobContext.cpp", 0xd78,
@@ -847,8 +851,13 @@ bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
     }
     if (ret == 0)
         SendFmt(s, "hqqqqq", 0xb7, tid, guildId, uniformId, duration, 0LL, 0LL);
-    else
+    else {
         SendFmt(s, "hqqqE", 0xb8, tid, guildId, uniformId, ret);
+        LogLine(3, L"JobContext.cpp", 0xd70,
+                L"[%s], %s; sent make guild uniform failure ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, craftDuration:%d, failReason:%d",
+                L"job context", L"MakeGuildUniformJob::ReplyFailure", tid, guildId,
+                uniformId, (int)duration, ret);
+    }
     LogLine(1, kGameFile, 0x1024, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -1270,6 +1279,9 @@ bool HandleGameDetachPostItemForInsertExact(blood::Session* s, blood::Packet* pa
         SendFmt(s, "hqqE", 0x4c, tid, pcId, 2);
         return true;
     }
+    LogLine(1, kGameFile, 0x8ef,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d",
+            L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, (int)type);
     if (pcId == 0 || postKind > 1 || postId == 0 || attachmentId == 0) {
         LogLine(0, kGameFile, 0x8f6,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d",
@@ -1277,10 +1289,13 @@ bool HandleGameDetachPostItemForInsertExact(blood::Session* s, blood::Packet* pa
         SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x44);
         return true;
     }
-    LogLine(0, kGameFile, 0x8f5,
+    LogLine(0, kGameFile, 0x8fd,
             L"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X",
             L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId);
     SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x45);
+    LogLine(3, kGameFile, 0x939,
+            L"[%s], %s; sent detach post item for insert failure ack, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, failReason:%d",
+            L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, 0x45);
     return true;
 }
 
@@ -1431,7 +1446,7 @@ bool HandleGameUnloadCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"UnloadCharacterJob::handleJob", tid, pcId);
         SendFmt(s, "hqqE", 0x1e, tid, pcId, 0x1b);
-        LogLine(3, kGameFile, 0x451,
+        LogLine(3, kGameFile, 0x452,
                 L"[%s], %s; sent unload character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, 0x1b);
         LogLine(1, kGameFile, 0x454, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
