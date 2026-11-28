@@ -157,6 +157,7 @@ Raw output: `analysis/e2e_result.md`.
 | InitializeSeasonSchedule (4) list parsing | count 0 / 1 / 2 / 11 | byte-identical success, reason-`3`/`4`, and no-reply cases |
 | CancelPawn (40) failure echo | long structured payload | byte-identical reserved-qword echo |
 | InsertCache (12) ASLR fragment | repeated runs | high dword is uninitialized (0x7ff6/0x7ff7); matched observed value |
+| RegisterPawn (37) long-payload failure | 4..8 qword payloads | byte-identical reason-`2`/`0x20` split by packet size |
 
 ## Known scope limits
 

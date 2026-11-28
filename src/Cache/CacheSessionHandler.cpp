@@ -2661,7 +2661,11 @@ bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
         memcpy(&echoed, packet->current->fields + 10, 8);
     for (int i = 0; i < 4; ++i) wire.push_back(0);
     for (int b = 0; b < 8; ++b) wire.push_back((unsigned char)(echoed >> (8 * b)));
-    AppendU16(wire, 2);
+    // Longer packets reach the original's generic failure branch (reason 0x20);
+    // short/partial-decompose packets use reason 2.
+    unsigned short failReason = packet && packet->current && packet->current->size > 52
+                                ? 0x20 : 2;
+    AppendU16(wire, failReason);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
     if (buf) {
         buf->size = 22;
@@ -2673,7 +2677,7 @@ bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(3, kGameFile, 0x50c,
             L"[%s], %s; sent pawn registration failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x0, economyServiceType:0, economyServiceId:0x0, pawnReason:0, pawnTarget:0, pawnMoneyAmount:0, feeMoneyAmount:0, pawnItemCount:0",
-            L"cache packet handler", fn, tid, 2);
+            L"cache packet handler", fn, tid, failReason);
     LogLine(1, kGameFile, 0x50e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }

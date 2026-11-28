@@ -174,6 +174,9 @@ CASES = {
     # Short-payload echo paths: the original echoes the second qword.
     'register_pawn_short_echo': (37, lambda: struct.pack('<QQ', 2, 171),
         '160027000200000000000000ab000000000000000200'),
+    'register_pawn_long_generic_failure': (37,
+        lambda: struct.pack('<8Q', 2, 6, 171, 100, 1, 1, 0, 0),
+        '16002700020000000000000006000000000000002000'),
     'cancel_pawn_short_echo': (40, lambda: struct.pack('<QQ', 2, 171),
         '16002a000200000000000000ab000000000000000200'),
     'restore_pawn_invalid_count': (49, lambda: struct.pack('<QQ', 2, 171),
