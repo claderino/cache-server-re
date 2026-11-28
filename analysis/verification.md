@@ -171,7 +171,7 @@ Raw output: `analysis/e2e_result.md`.
 | cmd25 CraftUnion records | 2 × (u8 UnionType, u16 UnionExp) at 18982/18985 | controlled mutation of both rows plus type change: 0 diffs |
 | cmd25 CreatureProperty.world_id | logical offset 28 | was hardcoded 7801, now DB-driven; mutation 99: 0 diffs |
 | cmd25 CreatureProperty.deletion | LoadCharacter failure path | was sending full reply; now sends original's 22-byte `0x1b`/reason `0x18` failure ack when deleted; raw capture byte-identical |
-| cmd25 structural field `.job` | AcquiredSkill row selection | NOT byte-exact: original selects job-specific skill rows; our composer uses a fixed data_id sequence (693 diff runs when job changes) |
+| cmd25 structural field `.job` | AccessoryB/Skill row selection (first diff at logical offset 16401) | NOT byte-exact: original selects job-specific rows; our composers use fixed data_id sequences (693 diff runs when job changes). Framing is unchanged (5 frames, same sizes) — confirmed by job_frames.py |
 | cmd25 SeasonContentsTimeAttackRecord.BestRecordDetail | variable-length wide string near 18645/18796 | now recomposed with dynamic section length and shifted offsets; 0 diffs for 1-, 3-, 4-, 29-, 32-char strings on either/both rows |
 | Handler log parity | 27 commands incl. all of the above plus DeleteCacheNotify (11) and UnloadCacheNotify (15) | logcheck.py: SAME for all listed; fixed shared ODBC diagnostic argument order |
 
