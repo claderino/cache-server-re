@@ -279,13 +279,49 @@ bool HandleGameUpdateCacheNotify(blood::Session* s, blood::Packet* packet) {
     (void)s; (void)packet; return true;
 }
 bool HandleGameDeleteCacheNotify(blood::Session* s, blood::Packet* packet) {
-    (void)s; (void)packet; return true;
+    const wchar_t* fn = L"HandleCacheGame_DeleteCacheNotify";
+    unsigned long long pcId = 0, key = 0;
+    int type = 0;
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    size_t len = packet && packet->current ? (size_t)packet->current->size : 0;
+    if (raw && len >= 12) memcpy(&pcId, raw + 4, 8);
+    if (raw && len >= 20) memcpy(&key, raw + 12, 8);
+    if (raw && len >= 21) type = (int)(signed char)raw[20];
+    LogLine(1, kGameFile, 0x123,
+            L"[%s], %s; decomposed packet, pcId:0x%I64X, type:%d, key:0x%I64X",
+            L"cache packet handler", fn, pcId, type, key);
+    LogLine(0, kGameFile, 0x13a,
+            L"[%s], %s; failed to add delete cache operation, pcId:0x%I64X, type:%d, key:0x%I64X",
+            L"cache packet handler", fn, pcId, type, key);
+    LogLine(0, L"CachePacketHandler.cpp", 0x11f,
+            L"== CRASH == [%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
 }
 bool HandleGameInsertCache(blood::Session* s, blood::Packet* packet) {
     (void)s; (void)packet; return true;
 }
 bool HandleGameUnloadCacheNotify(blood::Session* s, blood::Packet* packet) {
-    (void)s; (void)packet; return true;
+    const wchar_t* fn = L"HandleCacheGame_UnloadCacheNotify";
+    unsigned long long pcId = 0, key = 0;
+    int type = 0;
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    size_t len = packet && packet->current ? (size_t)packet->current->size : 0;
+    if (raw && len >= 12) memcpy(&pcId, raw + 4, 8);
+    if (raw && len >= 20) memcpy(&key, raw + 12, 8);
+    if (raw && len >= 21) type = (int)(signed char)raw[20];
+    LogLine(1, kGameFile, 0x190,
+            L"[%s], %s; decomposed packet, pcId:0x%I64X, type:%d, key:0x%I64X",
+            L"cache packet handler", fn, pcId, type, key);
+    LogLine(0, kGameFile, 0x19c,
+            L"[%s], %s; failed to add unload cache operation, pcId:0x%I64X, type:%d, key:0x%I64X",
+            L"cache packet handler", fn, pcId, type, key);
+    LogLine(0, L"CachePacketHandler.cpp", 0x18c,
+            L"== CRASH == [%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
 }
 
 #define CACHE_SIMPLE_DB_HANDLER(name, fnName, sql)                                            \

@@ -170,7 +170,7 @@ Raw output: `analysis/e2e_result.md`.
 | All-ones payload sweep (62 cmds) | 64 × 0xFF | signed short `searchCount`, full tid echo; sweep6 0/62 diffs |
 | cmd25 CraftUnion records | 2 × (u8 UnionType, u16 UnionExp) at 18982/18985 | controlled mutation of both rows plus type change: 0 diffs |
 | cmd25 SeasonContentsTimeAttackRecord.BestRecordDetail | variable-length wide string near 18645/18796 | now recomposed with dynamic section length and shifted offsets; 0 diffs for 1-, 3-, 4-, 29-, 32-char strings on either/both rows |
-| Handler log parity | 25 commands incl. Finish/PutOn/RegisterWithDeletion/Make/Abandon/ContractGuildUniform, FinishWarehouseItemAcquisitionNotify (203), DetachPostItemForInsert, UnloadCharacter, InitializeSeasonSchedule, FactionStatistics, Add/SubtractPawnMoney, Delete/RestoreCharacter, RetrieveCharacterInfo, RegisterPawn, RetrievePostCount, TakeRankingRewardForGuild, UpdateGuildLevel/GradeAuthority/MemberGrade, CreateGuild, UpdateGuildNotificationMessage, DelegateGuildLeader | logcheck.py: SAME for all listed; fixed shared ODBC diagnostic argument order |
+| Handler log parity | 27 commands incl. all of the above plus DeleteCacheNotify (11) and UnloadCacheNotify (15) | logcheck.py: SAME for all listed; fixed shared ODBC diagnostic argument order |
 
 ## Known scope limits
 
