@@ -78,13 +78,13 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     }
 
     // ContentQuotaProperty values located by DB-value search in the wire.
-    struct QuotaPatch { const char* column; size_t offset; };
+    struct QuotaPatch { const char* column; size_t offset; int width; };
     static const QuotaPatch kQuota[] = {
-        {"quantity", 16565}, {"last_update_time", 16575}};
+        {"data_id", 16553, 1}, {"quantity", 16565, 8}, {"last_update_time", 16575, 8}};
     for (size_t i = 0; i < sizeof(kQuota) / sizeof(kQuota[0]); ++i) {
         long long v = 0;
         if (!CacheDB_LoadInt(pcId, "ContentQuotaProperty", kQuota[i].column, v)) continue;
-        for (int b = 0; b < 8 && kQuota[i].offset + b < out.size(); ++b)
+        for (int b = 0; b < kQuota[i].width && kQuota[i].offset + b < out.size(); ++b)
             out[kQuota[i].offset + b] = (unsigned char)((unsigned long long)v >> (8 * b));
     }
 
@@ -158,7 +158,9 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     static const IntPatch kSkillFields[] = {
         {"current_skill_page", 17893, 1},
         {"skill_version", 17887, 4},
-        {"skill_page_enable1", 17896, 1},
+        {"skill_page_enable1", 17896, 1}, {"skill_page_enable2", 17903, 1},
+        {"skill_page_enable3", 17910, 1}, {"skill_page_enable4", 17917, 1},
+        {"skill_page_enable5", 17924, 1},
         {"skill_page_attribute1", 17931, 1}, {"skill_page_attribute2", 17934, 1},
         {"skill_page_attribute3", 17937, 1}, {"skill_page_attribute4", 17940, 1},
         {"skill_page_attribute5", 17943, 1},

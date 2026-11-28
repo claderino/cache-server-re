@@ -163,6 +163,7 @@ Raw output: `analysis/e2e_result.md`.
 | cmd25 DB-driven composition (5 new fields) | `SkillPage.current_skill_page`, `RandomStore.schedule_number/slot_count/free_draw_count/premium_draw_count` | controlled mutation: orig-vs-ours logical stream 0 diffs for every field |
 | cmd25 RandomStore item slots | 8 slots × 6 item fields (33-byte stride, 315-byte row stride) | controlled mutation: 0 diffs for slots 1 and 8 and all field widths |
 | cmd25 extra DB fields | `RandomStore.last_update_time` (8B), `ExtraCreatureProperty.vitality1_last_recharge_time` (2B) | controlled mutation: 0 diffs |
+| cmd25 quota / skill flags | `ContentQuotaProperty.data_id` (16553), `SkillPage.skill_page_enable1..5` (17896+7i) | controlled mutation: 0 diffs |
 
 ## Known scope limits
 
