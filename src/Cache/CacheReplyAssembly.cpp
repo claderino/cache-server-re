@@ -117,13 +117,29 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (kStoreFields[i].a < out.size()) out[kStoreFields[i].a] = (unsigned char)v0;
         if (kStoreFields[i].b < out.size()) out[kStoreFields[i].b] = (unsigned char)v1;
     }
+    // RandomStore timestamp (8-byte) and ExtraCreature vitality recharge time.
+    {
+        long long t0 = 0, t1 = 0;
+        if (CacheDB_LoadIntPair(pcId, "RandomStore", "last_update_time", t0, t1)) {
+            static const size_t kTs[2] = {17992, 18307};
+            for (int r = 0; r < 2; ++r)
+                for (int b = 0; b < 8 && kTs[r] + b < out.size(); ++b)
+                    out[kTs[r] + b] = (unsigned char)((unsigned long long)(r ? t1 : t0) >> (8 * b));
+        }
+        long long vt = 0;
+        if (CacheDB_LoadInt(pcId, "ExtraCreatureProperty", "vitality1_last_recharge_time", vt))
+            for (int b = 0; b < 2 && 16494 + b < out.size(); ++b)
+                out[16494 + b] = (unsigned char)((unsigned long long)vt >> (8 * b));
+    }
+
     // Eight item slots per RandomStore row, 33 bytes apart; row stride 315.
-    static const char* const kItemCols[4] = {
-        "item_data_id_", "item_level_", "item_amount_", "item_price_money_" };
-    static const size_t kItemOffs[4] = {18008, 18014, 18017, 18021};
-    static const size_t kItemWidths[4] = {2, 1, 1, 2};
+    static const char* const kItemCols[6] = {
+        "item_data_id_", "item_level_", "item_amount_", "item_price_money_",
+        "item_price_item_data_id_", "item_price_item_amount_" };
+    static const size_t kItemOffs[6] = {18008, 18014, 18017, 18021, 18031, 18037};
+    static const size_t kItemWidths[6] = {2, 1, 2, 2, 2, 2};
     for (int slot = 1; slot <= 8; ++slot) {
-        for (int f = 0; f < 4; ++f) {
+        for (int f = 0; f < 6; ++f) {
             char col[32];
             sprintf_s(col, "%s%d", kItemCols[f], slot);
             long long v0 = 0, v1 = 0;
