@@ -222,6 +222,21 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
                 }
     }
 
+    // CraftUnion: two 3-byte records (u8 UnionType, u16 UnionExp), table order.
+    {
+        long long types[2] = {0}, exps[2] = {0};
+        int nt = CacheDB_LoadIntMany(pcId, "CraftUnion", "UnionType", types, 2);
+        int ne = CacheDB_LoadIntMany(pcId, "CraftUnion", "UnionExp", exps, 2);
+        if (nt >= 2 && ne >= 2 && 18988 <= out.size()) {
+            for (int r = 0; r < 2; ++r) {
+                size_t at = 18982 + 3 * (size_t)r;
+                out[at] = (unsigned char)types[r];
+                out[at + 1] = (unsigned char)((unsigned long long)exps[r] & 0xff);
+                out[at + 2] = (unsigned char)(((unsigned long long)exps[r] >> 8) & 0xff);
+            }
+        }
+    }
+
     // Known field-map gap: five QuestProperty mission flags at these offsets.
     // Preserve the template bytes until the exact struct layout is mapped.
     static const size_t kQuestGapOffsets[] = {10241, 10248, 10251, 10255, 10258};

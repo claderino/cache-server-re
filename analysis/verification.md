@@ -168,6 +168,7 @@ Raw output: `analysis/e2e_result.md`.
 | cmd25 duel grade fields | 10 achievement/reward pairs ×7 rows | single-query row-buffer loader; controlled mutation 0 diffs for grades 1, 6 and 10 |
 | High-bit id validation (20 cmds) | repeated C-record sweep payload | signed id checks and full-qword tid echoes; sweep5 0/62 diffs |
 | All-ones payload sweep (62 cmds) | 64 × 0xFF | signed short `searchCount`, full tid echo; sweep6 0/62 diffs |
+| cmd25 CraftUnion records | 2 × (u8 UnionType, u16 UnionExp) at 18982/18985 | controlled mutation of both rows plus type change: 0 diffs |
 
 ## Known scope limits
 
