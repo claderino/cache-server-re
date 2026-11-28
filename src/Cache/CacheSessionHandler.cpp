@@ -2486,18 +2486,24 @@ bool HandleGameDepositGuildBankByManagerExact(blood::Session* s, blood::Packet* 
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d",
             L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel,
             amount, amountLimit);
-    bool ok = guildId > 0 && amount > 0 && amountLimit > 0 &&
-              (int)itemDataId >= 0 && (int)itemLevel >= 0;
-    int ret = ok ? CacheDB_DepositGuildBank(guildId, 1, itemDataId, itemLevel,
-                                            amount, amountLimit) : 1;
-    bool success = ok && ret == 0;
+    // JobContext::verifyParameter: itemLevel must be 0 for itemDataId==0 and
+    // strictly positive otherwise; invalid parameters yield reason 0x72.
+    bool paramsOk = guildId > 0 && amount > 0 && amountLimit > 0 &&
+                    (int)itemDataId >= 0 && (int)itemLevel >= 0 &&
+                    ((int)itemDataId == 0 ? (int)itemLevel == 0 : (int)itemLevel > 0);
+    int failReason = 0;
+    int ret = paramsOk ? CacheDB_DepositGuildBank(guildId, 1, itemDataId, itemLevel,
+                                                 amount, amountLimit) : 1;
+    if (!paramsOk) failReason = 0x72;
+    else if (ret != 0) failReason = 3;
+    bool success = failReason == 0;
     std::vector<unsigned char> wire;
     AppendU16(wire, success ? 18 : 22);
     AppendU16(wire, success ? 0x90 : 0x91);
     AppendU32(wire, (unsigned int)tid);
     AppendU32(wire, 0);
     for (int b = 0; b < 8; ++b) wire.push_back((unsigned char)(guildId >> (8 * b)));
-    if (!success) AppendU16(wire, 3);
+    if (!success) AppendU16(wire, (unsigned short)failReason);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
     if (buf) {
         buf->size = (blood::u16)wire.size();
@@ -2511,7 +2517,7 @@ bool HandleGameDepositGuildBankByManagerExact(blood::Session* s, blood::Packet* 
             L"[%s], %s; sent deposit in guild bank by manager %s ack, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d, itemAmountLimit:%I64d, failReason:%d",
             L"cache packet handler", fn, success ? L"success" : L"failure",
             tid, guildId, (int)itemDataId, (int)itemLevel, amount, amountLimit,
-            success ? 0 : 3);
+            failReason);
     LogLine(1, kGameFile, 0xd9e, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     return true;
