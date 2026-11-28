@@ -786,7 +786,10 @@ bool HandleGameAbandonGuildUniformExact(blood::Session* s, blood::Packet* packet
         LogLine(1, kGameFile, 0x1010, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
-    int ret = 0;
+    LogLine(1, L"JobContext.cpp", 0xcfc,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X",
+            L"job context", L"AbandonGuildUniformJob::Initialize", tid, guildId, uniformId, pcId);
+    int ret = 0, dbRet = 0;
     if ((long long)guildId < 1 || (long long)uniformId < 1 || (long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0xd1c,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X",
@@ -794,13 +797,31 @@ bool HandleGameAbandonGuildUniformExact(blood::Session* s, blood::Packet* packet
                 tid, guildId, uniformId, pcId);
         ret = 0x87;
     } else {
-        ret = CacheDB_AbandonGuildUniform((long long)guildId, (long long)uniformId, (long long)pcId);
-        if (ret != 0) ret = 3;
+        dbRet = CacheDB_AbandonGuildUniform((long long)guildId, (long long)uniformId,
+                                             (long long)pcId);
+        if (dbRet != 0)
+            LogLine(0, L"CacheDB.cpp", 0x164f,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::AbandonGuildUniform", dbRet);
+        ret = dbRet != 0 ? 3 : 0;
     }
-    if (ret == 0)
+    if (ret == 0) {
         SendFmt(s, "hqqqq", 0xb4, tid, guildId, uniformId, pcId);
-    else
+        LogLine(1, L"JobContext.cpp", 0xd34,
+                L"[%s], %s; succeeded to abandon guild uniform, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X",
+                L"job context", L"AbandonGuildUniformJob::handleJob", tid, guildId,
+                uniformId, pcId);
+    } else {
         SendFmt(s, "hqqqqE", 0xb5, tid, guildId, uniformId, pcId, ret);
+        LogLine(0, L"JobContext.cpp", 0xd28,
+                L"[%s], %s; failed to abandon guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X",
+                L"job context", L"AbandonGuildUniformJob::handleJob", dbRet, tid,
+                guildId, uniformId, pcId);
+        LogLine(3, L"JobContext.cpp", 0xd14,
+                L"[%s], %s; sent abandon guild uniform failure ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"job context", L"AbandonGuildUniformJob::ReplyFailure", tid, guildId,
+                uniformId, pcId, ret);
+    }
     LogLine(1, kGameFile, 0x1010, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -858,9 +879,18 @@ bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
                 tid, guildId, uniformId, (int)duration);
         ret = 0x89;
     } else {
-        ret = CacheDB_MakeGuildUniform((long long)uniformId, (long long)guildId,
-                                       duration, &start, &end);
-        if (ret != 0) ret = 3;
+        int dbRet = CacheDB_MakeGuildUniform((long long)uniformId, (long long)guildId,
+                                             duration, &start, &end);
+        if (dbRet != 0) {
+            LogLine(0, L"CacheDB.cpp", 0x167a,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::MakeGuildUniform", dbRet);
+            LogLine(0, L"JobContext.cpp", 0xd84,
+                    L"[%s], %s; failed to make guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, craftDuration:%d",
+                    L"job context", L"MakeGuildUniformJob::handleJob", dbRet, tid,
+                    guildId, uniformId, (int)duration);
+        }
+        ret = dbRet != 0 ? 3 : 0;
     }
     if (ret == 0)
         SendFmt(s, "hqqqqq", 0xb7, tid, guildId, uniformId, duration, 0LL, 0LL);
@@ -3280,7 +3310,13 @@ bool HandleGameContractGuildUniformExact(blood::Session* s, blood::Packet* packe
     LogLine(1, kGameFile, 0xfc2, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
     bool ok = blood::Packet_Decompose(packet, "hqqqsiC", &cmd, &tid, &guildId, &pcId,
                                       name, 64, &limit, &count);
-    if (!ok || name[0] == 0 || count < 1 || count > 28) {
+    if (!ok) {
+        LogLine(0, L"JobContext.cpp", 0xc57, L"[%s], %s; failed to decompose packet",
+                L"job context", L"ContractGuildUniformJob::Initialize");
+        LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    if (name[0] == 0 || count < 1 || count > 28) {
         LogLine(0, L"JobContext.cpp", 0xc5e,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, baseParamCount:%d, maxParamCount:%d",
                 L"job context", L"ContractGuildUniformJob::Initialize",
