@@ -1610,7 +1610,9 @@ bool HandleGameLoadCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x386, L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
-    if (!CacheDB_CharacterExists((long long)pcId)) {
+    long long deleted = 0;
+    CacheDB_LoadInt(pcId, "CreatureProperty", "deletion", deleted);
+    if (!CacheDB_CharacterExists((long long)pcId) || deleted != 0) {
         LogLine(0, kGameFile, 0x397, L"[%s], %s; failed to load character, gameTid:0x%I64X, pcId:0x%I64X",
                 L"cache packet handler", fn, tid, pcId);
         SendFmt(s, "hqqE", 0x1b, tid, pcId, 0x18);
