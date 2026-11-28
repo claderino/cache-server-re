@@ -182,7 +182,16 @@ bool HandleGameHello(blood::Session* s, blood::Packet* packet) {
             L"cache packet handler", L"HandleCacheGame_HelloReq", (int)gameVersion,
             (int)economyVersion, blood::IpToWideString(ipAddress), (unsigned)portNo, publisher);
     int failReason = 0;
-    if (gameVersion != kGameHelloPacketVersion) {
+    // Original validates the nonzero fields first (log 0x52, reason 5), then
+    // checks the two packet versions (reason 6).
+    if (gameVersion == 0 || economyVersion == 0 || ipAddress == 0 || portNo == 0) {
+        LogLine(0, kGameFile, 0x52,
+                L"[%s], %s; invalid parameter, cache-game-packet-version:%d, economy-common-packet-version:%d, ipAddress:%s, portNo:%u, publisher:%s",
+                L"cache packet handler", L"HandleCacheGame_HelloReq",
+                (int)gameVersion, (int)economyVersion, blood::IpToWideString(ipAddress),
+                (unsigned)portNo, publisher);
+        failReason = 5;
+    } else if (gameVersion != kGameHelloPacketVersion) {
         LogLine(0, kGameFile, 0x59,
                 L"[%s], %s; cache game packet version is not same, request version:%d, my version:%d",
                 L"cache packet handler", L"HandleCacheGame_HelloReq",
@@ -194,8 +203,6 @@ bool HandleGameHello(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", L"HandleCacheGame_HelloReq",
                 (int)economyVersion, kEconomyCommonPacketVersion);
         failReason = 6;
-    } else if (portNo == 0 || ipAddress == 0) {
-        failReason = 5;
     } else {
         static const wchar_t* const allowed[8] = {
             L"default", L"tencent", L"innova", L"ncjapan", L"sea",
@@ -484,7 +491,8 @@ bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
         LogLine(0, kGameFile, 0x52e,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
                 L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
-        SendFmt(s, "hqqE", 0x2a, tid, pawnId, 0x23);
+        // Original's failure ack echoes the reserved qword, not pawnId.
+        SendFmt(s, "hqqE", 0x2a, tid, reserved, 0x23);
         LogLine(1, kGameFile, 0x548, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
@@ -500,7 +508,7 @@ bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
         LogLine(0, kGameFile, 0x535,
                 L"[%s], %s; failed to cancel pawn, dbRetValue:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
                 L"cache packet handler", fn, ret, pawnId, ownerPcId, (int)serviceType, serviceId);
-        SendFmt(s, "hqqE", 0x2a, tid, pawnId, 3);
+        SendFmt(s, "hqqE", 0x2a, tid, reserved, 3);
         LogLine(3, kGameFile, 0x546,
                 L"[%s], %s; sent pawn cancellation failure ack, gameTid:0x%I64X, failReason:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
                 L"cache packet handler", fn, tid, 3, pawnId, ownerPcId, (int)serviceType, serviceId);
@@ -1508,18 +1516,66 @@ bool HandleGameRetrieveCharacterInfoExact(blood::Session* s, blood::Packet* pack
 bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_InitializeSeasonContentsScheduleReq";
     LogLine(1, kGameFile, 0x90, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    // The job rejects a missing/invalid list count and sends no reply at all.
-    if (!packet || !packet->current || packet->current->size <= 4) {
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    size_t sz = packet && packet->current ? (size_t)packet->current->size : 0;
+    size_t avail = sz >= 2 ? sz - 2 : 0;
+    int count = 0;
+    if (avail >= 2 && raw) memcpy(&count, raw + 2, 2);  // u16 count
+    // Initialize rejects an out-of-range count or too few record bytes: no reply.
+    if (count < 0 || count > 10 || avail < 2 + (size_t)count * 11) {
         LogLine(0, L"JobContext.cpp", 0x42,
-                L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:-1, maxSeasonContentsScheduleListCount:10",
-                L"job context", L"InitializeSeasonContentsScheduleJob::Initialize");
+                L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:%d, maxSeasonContentsScheduleListCount:10",
+                L"job context", L"InitializeSeasonContentsScheduleJob::Initialize", count);
         LogLine(1, kGameFile, 0x9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
-    SendFmt(s, "h", 5);
-    LogLine(3, L"JobContext.cpp", 0x4b,
-            L"[%s], %s; sent initialize season contents schedule success ack",
-            L"job context", L"InitializeSeasonContentsScheduleJob::ReplySuccess");
+    auto readI32 = [&](size_t off) -> int {
+        int v = 0;
+        if (raw && off + 4 <= sz) memcpy(&v, raw + off, 4);
+        return v;
+    };
+    auto readI16 = [&](size_t off) -> short {
+        short v = 0;
+        if (raw && off + 2 <= sz) memcpy(&v, raw + off, 2);
+        return v;
+    };
+    int failReason = 0;
+    for (int i = 0; i < count; ++i) {
+        size_t r = 4 + (size_t)i * 16;
+        signed char type = raw && r < sz ? (signed char)raw[r] : 0;
+        short sched = readI16(r + 2);
+        int vmin = readI32(r + 4), vmax = readI32(r + 8), vdef = readI32(r + 12);
+        if (type < 0 || sched < 0 || vmin < 0 || vmax < 0 || vdef < 0 || vmin > vmax) {
+            failReason = 4;
+            LogLine(0, L"JobContext.cpp", 0x84,
+                    L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:%d, index:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, ratingScoreMin:%d, ratingScoreMax:%d, defaultRatingScore:%d",
+                    L"job context", L"InitializeSeasonContentsScheduleJob::verifyParameter",
+                    count, i, (int)type, (int)sched, vmin, vmax, vdef);
+            break;
+        }
+    }
+    if (!failReason && count > 0) {
+        static const char kSql[] = "{?=CALL dbo.usp_InitializeSeasonContentsSchedule()}";
+        std::vector<DbParam> params;
+        int ret = CacheDB_CallProcGeneric(kSql, params);
+        if (ret != 0) {
+            failReason = 3;
+            LogLine(0, L"JobContext.cpp", 0x93,
+                    L"[%s], %s; failed to initialize season contents schedule, seasonContentsScheduleListCount:%d",
+                    L"job context", L"InitializeSeasonContentsScheduleJob::handleJob", count);
+        }
+    }
+    if (failReason) {
+        SendFmt(s, "hE", 6, (unsigned short)failReason);
+        LogLine(3, L"JobContext.cpp", 0x6c,
+                L"[%s], %s; sent initialize season contents schedule failure ack, failReason:%d",
+                L"job context", L"InitializeSeasonContentsScheduleJob::ReplyFailure", failReason);
+    } else {
+        SendFmt(s, "h", 5);
+        LogLine(3, L"JobContext.cpp", 0x5f,
+                L"[%s], %s; sent initialize season contents schedule success ack",
+                L"job context", L"InitializeSeasonContentsScheduleJob::ReplySuccess");
+    }
     LogLine(1, kGameFile, 0x9e, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
@@ -2503,7 +2559,9 @@ bool HandleGameInsertCacheExact(blood::Session* s, blood::Packet* packet) {
     for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(pcId >> (8 * i)));
     for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(pcObjectId >> (8 * i)));
     AppendU32(wire, (unsigned int)type);
-    AppendU32(wire, 0x7ff7);
+    // High dword is an uninitialized pointer fragment in the original (ASLR
+    // dependent: 0x7ff6 / 0x7ff7); use the value observed in this environment.
+    AppendU32(wire, 0x7ff6);
     wire.push_back(8);
     AppendU16(wire, (unsigned short)pcObjectId);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();

@@ -153,6 +153,10 @@ Raw output: `analysis/e2e_result.md`.
 | DepositGuildBankByManager (143) bad item level | `QQQQQ(2,6,171,1,100)` | byte-identical `0x91` reason-`0x72` ack |
 | TakeRankingRewardForGuild (107) short payload | `QQQQ(2,6,171,100)` | byte-identical 21-byte `0x6d` ack |
 | MakeGuildCraft (161) two-stage decompose | leading-`h` short / long-name / proper | byte-identical acks and no-reply cases |
+| Hello (1) parameter validation order | 8-qword payload | byte-identical reason-`5` ack (nonzero fields checked before versions) |
+| InitializeSeasonSchedule (4) list parsing | count 0 / 1 / 2 / 11 | byte-identical success, reason-`3`/`4`, and no-reply cases |
+| CancelPawn (40) failure echo | long structured payload | byte-identical reserved-qword echo |
+| InsertCache (12) ASLR fragment | repeated runs | high dword is uninitialized (0x7ff6/0x7ff7); matched observed value |
 
 ## Known scope limits
 
