@@ -170,7 +170,7 @@ Raw output: `analysis/e2e_result.md`.
 | All-ones payload sweep (62 cmds) | 64 × 0xFF | signed short `searchCount`, full tid echo; sweep6 0/62 diffs |
 | cmd25 CraftUnion records | 2 × (u8 UnionType, u16 UnionExp) at 18982/18985 | controlled mutation of both rows plus type change: 0 diffs |
 | cmd25 SeasonContentsTimeAttackRecord.BestRecordDetail | variable-length wide string near 18645/18796 | now recomposed with dynamic section length and shifted offsets; 0 diffs for 1-, 3-, 4-, 29-, 32-char strings on either/both rows |
-| Handler log parity | MakeGuildUniform (182), DetachPostItemForInsert (74), UnloadCharacter (28) | logcheck.py: SAME (5/5, 3/3, 5/5 normalized lines) |
+| Handler log parity | MakeGuildUniform (182), DetachPostItemForInsert (74), UnloadCharacter (28), InitializeSeasonSchedule (4) | logcheck.py: SAME (5/5, 3/3, 5/5, 6/6 normalized lines); 15-byte record stride |
 
 ## Known scope limits
 

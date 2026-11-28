@@ -1557,7 +1557,7 @@ bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* p
     int count = 0;
     if (avail >= 2 && raw) memcpy(&count, raw + 2, 2);  // u16 count
     // Initialize rejects an out-of-range count or too few record bytes: no reply.
-    if (count < 0 || count > 10 || avail < 2 + (size_t)count * 11) {
+    if (count < 0 || count > 10 || avail < 2 + (size_t)count * 15) {
         LogLine(0, L"JobContext.cpp", 0x42,
                 L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:%d, maxSeasonContentsScheduleListCount:10",
                 L"job context", L"InitializeSeasonContentsScheduleJob::Initialize", count);
@@ -1576,11 +1576,15 @@ bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* p
     };
     int failReason = 0;
     for (int i = 0; i < count; ++i) {
-        // Wire records are 11 bytes ("Cchiii"), expanded to 16-byte slots.
-        size_t r = 4 + (size_t)i * 11;
+        // Wire records are 15 bytes (c h i i i), expanded to 16-byte slots.
+        size_t r = 4 + (size_t)i * 15;
         signed char type = raw && r < sz ? (signed char)raw[r] : 0;
         short sched = readI16(r + 1);
         int vmin = readI32(r + 3), vmax = readI32(r + 7), vdef = readI32(r + 11);
+        LogLine(1, L"JobContext.cpp", 0x4e,
+                L"[%s], %s; initialize season contents schedule parsed, seasonContentsScheduleListCount:%d, index:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, ratingScoreMin:%d, ratingScoreMax:%d, defaultRatingScore:%d",
+                L"job context", L"InitializeSeasonContentsScheduleJob::Initialize",
+                count, i, (int)type, (int)sched, vmin, vmax, vdef);
         if (type < 0 || sched < 0 || vmin < 0 || vmax < 0 || vdef < 0 || vmin > vmax) {
             failReason = 4;
             LogLine(0, L"JobContext.cpp", 0x84,
