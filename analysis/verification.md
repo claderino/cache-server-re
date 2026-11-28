@@ -167,6 +167,7 @@ Raw output: `analysis/e2e_result.md`.
 | cmd25 season/duel records | `SeasonContentsCombatRecord` 8 fields, `SeasonContentsTimeAttackRecord` 4 fields ×2 rows (table order), `DuelBotTrainingRoomScore` version ×7 rows | controlled mutation: 0 diffs |
 | cmd25 duel grade fields | 10 achievement/reward pairs ×7 rows | single-query row-buffer loader; controlled mutation 0 diffs for grades 1, 6 and 10 |
 | High-bit id validation (20 cmds) | repeated C-record sweep payload | signed id checks and full-qword tid echoes; sweep5 0/62 diffs |
+| All-ones payload sweep (62 cmds) | 64 × 0xFF | signed short `searchCount`, full tid echo; sweep6 0/62 diffs |
 
 ## Known scope limits
 

@@ -2642,8 +2642,7 @@ bool HandleGameDepositGuildBankByManagerExact(blood::Session* s, blood::Packet* 
     std::vector<unsigned char> wire;
     AppendU16(wire, success ? 18 : 22);
     AppendU16(wire, success ? 0x90 : 0x91);
-    AppendU32(wire, (unsigned int)tid);
-    AppendU32(wire, 0);
+    for (int b = 0; b < 8; ++b) wire.push_back((unsigned char)(tid >> (8 * b)));
     for (int b = 0; b < 8; ++b) wire.push_back((unsigned char)(guildId >> (8 * b)));
     if (!success) AppendU16(wire, (unsigned short)failReason);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
@@ -3027,7 +3026,8 @@ bool HandleGameLeaveGuildExact(blood::Session* s, blood::Packet* packet) {
 }
 
 bool HandleGameLoadSeasonGuildRankingLogListExact(blood::Session* s, blood::Packet* packet) {
-    blood::u16 cmd = 0, count = 0;
+    blood::u16 cmd = 0;
+    short count = 0;  // original validates searchCount as signed short
     blood::u64 key = 0;
     const wchar_t* fn = L"HandleCacheGame_LoadSeasonContentsGuildRankingLogListReq";
     LogLine(1, kGameFile, 0xb55, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
