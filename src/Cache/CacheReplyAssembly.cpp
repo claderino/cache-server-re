@@ -117,6 +117,25 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (kStoreFields[i].a < out.size()) out[kStoreFields[i].a] = (unsigned char)v0;
         if (kStoreFields[i].b < out.size()) out[kStoreFields[i].b] = (unsigned char)v1;
     }
+    // Eight item slots per RandomStore row, 33 bytes apart; row stride 315.
+    static const char* const kItemCols[4] = {
+        "item_data_id_", "item_level_", "item_amount_", "item_price_money_" };
+    static const size_t kItemOffs[4] = {18008, 18014, 18017, 18021};
+    static const size_t kItemWidths[4] = {2, 1, 1, 2};
+    for (int slot = 1; slot <= 8; ++slot) {
+        for (int f = 0; f < 4; ++f) {
+            char col[32];
+            sprintf_s(col, "%s%d", kItemCols[f], slot);
+            long long v0 = 0, v1 = 0;
+            if (!CacheDB_LoadIntPair(pcId, "RandomStore", col, v0, v1)) continue;
+            size_t a = kItemOffs[f] + 33 * (size_t)(slot - 1);
+            size_t b = a + 315;
+            for (int byte = 0; byte < kItemWidths[f]; ++byte) {
+                if (a + byte < out.size()) out[a + byte] = (unsigned char)(v0 >> (8 * byte));
+                if (b + byte < out.size()) out[b + byte] = (unsigned char)(v1 >> (8 * byte));
+            }
+        }
+    }
 
     // SkillPage fields (mapped by controlled mutation against the original).
     struct IntPatch { const char* column; size_t offset; int width; };
