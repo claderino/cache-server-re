@@ -160,6 +160,7 @@ Raw output: `analysis/e2e_result.md`.
 | RegisterPawn (37) long-payload failure | 4..8 qword payloads | byte-identical reason-`2`/`0x20` split by packet size |
 | UnloadCharacter (28) PcCache tracking | standalone and after LoadCharacter | no-such-pc reason `0x1b`; after load, byte-identical success (seq25_28.py) |
 | TakeRankingRewardForGuild (107) bad count | string-bearing payload | no reply with matching Initialize log |
+| cmd25 DB-driven composition (5 new fields) | `SkillPage.current_skill_page`, `RandomStore.schedule_number/slot_count/free_draw_count/premium_draw_count` | controlled mutation: orig-vs-ours logical stream 0 diffs for every field |
 
 ## Known scope limits
 

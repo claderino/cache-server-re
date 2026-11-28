@@ -102,9 +102,26 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         }
     }
 
+    // RandomStore per-row fields (controlled mutation against the original).
+    // Each row's block is 315 bytes apart; both seeded rows share the values.
+    struct StorePatch { const char* column; size_t a; size_t b; };
+    static const StorePatch kStoreFields[] = {
+        {"schedule_number", 17967, 18282},
+        {"slot_count", 17977, 18292},
+        {"free_draw_count", 17980, 18295},
+        {"premium_draw_count", 17983, 18298},
+    };
+    for (size_t i = 0; i < sizeof(kStoreFields) / sizeof(kStoreFields[0]); ++i) {
+        long long v0 = 0, v1 = 0;
+        if (!CacheDB_LoadIntPair(pcId, "RandomStore", kStoreFields[i].column, v0, v1)) continue;
+        if (kStoreFields[i].a < out.size()) out[kStoreFields[i].a] = (unsigned char)v0;
+        if (kStoreFields[i].b < out.size()) out[kStoreFields[i].b] = (unsigned char)v1;
+    }
+
     // SkillPage fields (mapped by controlled mutation against the original).
     struct IntPatch { const char* column; size_t offset; int width; };
     static const IntPatch kSkillFields[] = {
+        {"current_skill_page", 17893, 1},
         {"skill_version", 17887, 4},
         {"skill_page_enable1", 17896, 1},
         {"skill_page_attribute1", 17931, 1}, {"skill_page_attribute2", 17934, 1},
