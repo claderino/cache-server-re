@@ -889,7 +889,7 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
     LogLine(1, kGameFile, 0xc60,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
             L"cache packet handler", fn, tid, guildId, oldLeader, newLeader);
-    int ret = 0;
+    int ret = 0, dbRet = 0;
     if ((long long)guildId < 1 || (long long)oldLeader < 1 || (long long)newLeader < 1) {
         LogLine(0, L"JobContext.cpp", 0x710,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
@@ -897,9 +897,18 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
                 tid, guildId, oldLeader, newLeader);
         ret = 0x69;
     } else {
-        ret = CacheDB_DelegateGuildLeader((long long)guildId, (long long)oldLeader,
-                                          (long long)newLeader);
-        if (ret != 0) ret = 3;
+        dbRet = CacheDB_DelegateGuildLeader((long long)guildId, (long long)oldLeader,
+                                            (long long)newLeader);
+        if (dbRet != 0) {
+            LogLine(0, L"CacheDB.cpp", 0x9c7,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::DelegateGuildLeader", dbRet);
+            LogLine(0, L"JobContext.cpp", 0x71b,
+                    L"[%s], %s; failed to delegate guild leader, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
+                    L"job context", L"DelegateGuildLeaderJob::handleJob", dbRet, tid,
+                    guildId, oldLeader, newLeader);
+        }
+        ret = dbRet != 0 ? 3 : 0;
     }
     if (ret == 0) {
         SendFmt(s, "hqqqq", 0x7e, tid, guildId, oldLeader, newLeader);
@@ -909,7 +918,7 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
         LogLine(1, kGameFile, 0xc68, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
         SendFmt(s, "hqqqqE", 0x7f, tid, guildId, oldLeader, newLeader, ret);
-        LogLine(3, kGameFile, 0xc6c,
+        LogLine(3, kGameFile, 0xc6d,
                 L"[%s], %s; sent delegate guild leader failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
                 L"cache packet handler", fn, ret, tid, guildId, oldLeader, newLeader);
         LogLine(1, kGameFile, 0xc6f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
@@ -945,16 +954,17 @@ bool HandleGameUpdateGuildGradeAuthorityExact(blood::Session* s, blood::Packet* 
     }
     if (ret == 0) {
         SendFmt(s, "hqqiiii", 0x87, tid, guildId, a1, a2, a3, a4);
-        LogLine(3, kGameFile, 0xcf9,
+        LogLine(3, kGameFile, 0xcfb,
                 L"[%s], %s; sent update guild grade authority success ack, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
                 L"cache packet handler", fn, tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
+        LogLine(1, kGameFile, 0xcfd, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
         SendFmt(s, "hqqiiiiE", 0x88, tid, guildId, a1, a2, a3, a4, ret);
-        LogLine(0, kGameFile, 0xcfd,
-                L"[%s], %s; sent update guild grade authority failure ack, gameTid:0x%I64X, guildId:0x%I64X, failReason:%d",
-                L"cache packet handler", fn, tid, guildId, ret);
+        LogLine(3, kGameFile, 0xd02,
+                L"[%s], %s; sent update guild grade authority failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
+                L"cache packet handler", fn, ret, tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
+        LogLine(1, kGameFile, 0xd04, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
-    LogLine(1, kGameFile, 0xd03, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
@@ -970,7 +980,7 @@ bool HandleGameUpdateGuildMemberGradeExact(blood::Session* s, blood::Packet* pac
         SendFmt(s, "hqqqQE", 0x8b, tid, guildId, pcId, grade, 2);
         return true;
     }
-    LogLine(1, kGameFile, 0xd18,
+    LogLine(1, kGameFile, 0xd1a,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
             L"cache packet handler", fn, tid, guildId, pcId, (int)grade);
     int ret = 0;
@@ -986,16 +996,17 @@ bool HandleGameUpdateGuildMemberGradeExact(blood::Session* s, blood::Packet* pac
     }
     if (ret == 0) {
         SendFmt(s, "hqqqQ", 0x8a, tid, guildId, pcId, grade);
-        LogLine(3, kGameFile, 0xd1e,
+        LogLine(3, kGameFile, 0xd20,
                 L"[%s], %s; sent update guild member grade success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
                 L"cache packet handler", fn, tid, guildId, pcId, (int)grade);
+        LogLine(1, kGameFile, 0xd22, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
         SendFmt(s, "hqqqQE", 0x8b, tid, guildId, pcId, grade, ret);
-        LogLine(0, kGameFile, 0xd26,
-                L"[%s], %s; sent update guild member grade failure ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, failReason:%d",
-                L"cache packet handler", fn, tid, guildId, pcId, (int)grade, ret);
+        LogLine(3, kGameFile, 0xd27,
+                L"[%s], %s; sent update guild member grade failure ack, failReason:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
+                L"cache packet handler", fn, ret, tid, guildId, pcId, (int)grade);
+        LogLine(1, kGameFile, 0xd29, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     }
-    LogLine(1, kGameFile, 0xd22, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
@@ -1303,7 +1314,19 @@ bool HandleGameDetachPostItemForInsertExact(blood::Session* s, blood::Packet* pa
                                  &postId, &attachmentId, &type, blob, &blobCap)) {
         LogLine(0, kGameFile, 0x8eb, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
-        SendFmt(s, "hqqE", 0x4c, tid, pcId, 2);
+        unsigned long long xTid = 0, xPc = 0, xPost = 0, xAtt = 0;
+        signed char xKind = 0;
+        const unsigned char* xRaw = packet && packet->current ? packet->current->fields : NULL;
+        size_t xLen = packet && packet->current ? (size_t)packet->current->size : 0;
+        if (xRaw && xLen >= 10) memcpy(&xTid, xRaw + 2, 8);
+        if (xRaw && xLen >= 18) memcpy(&xPc, xRaw + 10, 8);
+        if (xRaw && xLen >= 19) xKind = (signed char)xRaw[18];
+        if (xRaw && xLen >= 27) memcpy(&xPost, xRaw + 19, 8);
+        if (xRaw && xLen >= 35) memcpy(&xAtt, xRaw + 27, 8);
+        SendFmt(s, "hqqE", 0x4c, xTid, xPc, 2);
+        LogLine(3, kGameFile, 0x939,
+                L"[%s], %s; sent detach post item for insert failure ack, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, xTid, xPc, (int)xKind, xPost, xAtt, 2);
         return true;
     }
     LogLine(1, kGameFile, 0x8ef,
@@ -1675,6 +1698,12 @@ bool HandleGameCreateGuildExact(blood::Session* s, blood::Packet* packet) {
         LogLine(0, kGameFile, 0xbb8, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         SendFmt(s, "hqqccsqsE", 0x73, tid, guildId, type, faction, name, pcId, master, 2);
+        LogLine(3, kGameFile, 0xbd0,
+                L"[%s], %s; sent create guild failure ack, failReason:2, gameTid:0x%I64X, guildId:0x%I64X, guildType:%d, faction:%d, guildName:%s, guildLeaderPcId:0x%I64X, guildLeaderName:%s, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
+                L"cache packet handler", fn, tid, guildId, (int)(signed char)type,
+                (int)faction, name, pcId, master, a1, a2, a3, a4);
+        LogLine(1, kGameFile, 0xbd2, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
         return true;
     }
     LogLine(1, kGameFile, 0xbbc,
@@ -1731,6 +1760,11 @@ bool HandleGameUpdateGuildNotificationExact(blood::Session* s, blood::Packet* pa
         LogLine(0, kGameFile, 0xcca, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         SendFmt(s, "hqqE", 0x85, tid, guildId, 2);
+        LogLine(3, kGameFile, 0xcdb,
+                L"[%s], %s; sent update guild notification message failure ack, failReason:2, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
+                L"cache packet handler", fn, tid, guildId, message);
+        LogLine(1, kGameFile, 0xcdd, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
         return true;
     }
     LogLine(1, kGameFile, 0xcce,
@@ -2122,7 +2156,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
     blood::u64 guildId = 0, rewardId = 0;
     blood::u32 rewardDataId = 0, extra = 0;
     const wchar_t* fn = L"HandleCacheGame_TakeRankingRewardForGuildReq";
-    LogLine(1, kGameFile, 0xbdd, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0xb7d, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
     // Original's Initialize decomposes only the first 5 fields, then reads the
     // remaining ones directly from the packet buffer with zero defaults.
     if (!blood::Packet_Decompose(packet, "hqchh", &cmd, &guildId, &type, &schedule,
@@ -2130,7 +2164,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
         LogLine(0, L"JobContext.cpp", 0x16be,
                 L"[%s], %s; failed to decompose take ranking reward for guild packet",
                 L"job context", L"TakeRankingRewardForGuildJob::Initialize");
-        LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0xb8b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
     {
@@ -2155,7 +2189,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
         LogLine(0, L"JobContext.cpp", 0x16c1,
                 L"[%s], %s; failed to decompose packet, guildBankItemListCount:%d, maxGuildBankItemListCount:6",
                 L"job context", L"TakeRankingRewardForGuildJob::Initialize", (int)count);
-        LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>",
+        LogLine(1, kGameFile, 0xb8b, L"[%s], %s; <END PACKET HANDLER>",
                 L"cache packet handler", fn);
         return true;
     }
@@ -2216,7 +2250,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
                     L"job context", L"TakeRankingRewardForGuildJob::ReplySuccess",
                     guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
                     (int)count, (unsigned long long)grantedRewardId);
-            LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+            LogLine(1, kGameFile, 0xb8b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
             return true;
         }
         LogLine(0, L"JobContext.cpp", 0x174d,
@@ -2231,7 +2265,7 @@ bool HandleGameTakeRankingRewardForGuildExact(blood::Session* s, blood::Packet* 
             L"job context", L"TakeRankingRewardForGuildJob::ReplyFailure",
             guildId, (int)type, (int)schedule, (int)ranking, (int)rewardDataId,
             (int)count, 0ULL, ret);
-    LogLine(1, kGameFile, 0xbeb, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0xb8b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
@@ -2867,6 +2901,8 @@ bool HandleGameUpdateGuildLevelExact(blood::Session* s, blood::Packet* packet) {
     }
     if (!decomposed) {
         LogLine(0, kGameFile, 0xc84, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0xcb9, L"[%s], %s; <END PACKET HANDLER>",
                 L"cache packet handler", fn);
         return true;
     }
