@@ -192,6 +192,13 @@ CASES = {
     'assent_guild_craft_invalid_sweep': (152,
         lambda: struct.pack('<QQQQQ', 2, 6, 171, 1, 100),
         '28009a0002000000000000000600000000000000ab00000000000000000000000000640000007800'),
+    # ReportPostDetachmentResult: q B q q q B (result flag gates the ack).
+    'report_post_detachment_no_pc': (71,
+        lambda: struct.pack('<QBQQQB', 2, 1, 6, 171, 1, 1),
+        '270049000200000000000000010600000000000000ab0000000000000001000000000000005400'),
+    'report_post_detachment_invalid_param': (71,
+        lambda: struct.pack('<QBQQQB', 2, 2, 6, 171, 1, 1),
+        '270049000200000000000000020600000000000000ab0000000000000001000000000000005300'),
     'create_character_empty_req': (16, lambda: b'', 'NONE'),
     'retrieve_post_brief_empty_req': (62, lambda: b'',
         '14003e0008000000000000006600020000000000'),

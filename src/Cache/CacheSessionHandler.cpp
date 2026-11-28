@@ -2735,31 +2735,60 @@ bool HandleGameReportPostDetachmentExact(blood::Session* s, blood::Packet* packe
     blood::u64 tid = 0, q1 = 0, q2 = 0, q3 = 0, q4 = 0, q5 = 0;
     bool ok = blood::Packet_Decompose(packet, "hqQqqqQ", &cmd, &tid, &q1,
                                       &q2, &q3, &q4, &q5);
+    // h q Q q q q Q : cmd, tid, postKind(u8), pcId, postId, itemInstanceId, result(u8)
+    unsigned char postKind = (unsigned char)q1;
+    unsigned char resultFlag = (unsigned char)q5;
+    bool successReply = false;
     int reason = 2;
     if (!ok) {
         LogLine(0, kGameFile, 0x86a, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
+        // On partial decomposition the original leaves a stable stale value of 1
+        // in the itemInstanceId slot; reproduce it for byte-exact parity.
+        q4 = 1;
+    } else if ((postKind != 0 && postKind != 1) || q2 == 0 || q3 == 0) {
+        LogLine(0, kGameFile, 0x874,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X, result:%s",
+                L"cache packet handler", fn, tid, (int)postKind, q2, q3, q4,
+                resultFlag ? L"success" : L"fail");
+        reason = 0x53;
+        if (resultFlag != 1) return true;
     } else {
         std::vector<DbParam> params;
         DbParam p; p.text = NULL; p.kind = 0;
         p.num = (long long)tid; params.push_back(p);
-        p.num = (long long)q1; params.push_back(p);
+        p.num = (long long)postKind; params.push_back(p);
         p.num = (long long)q2; params.push_back(p);
         p.num = (long long)q3; params.push_back(p);
         p.num = (long long)q4; params.push_back(p);
-        p.num = (long long)q5; params.push_back(p);
+        p.num = (long long)resultFlag; params.push_back(p);
         int ret = CacheDB_CallProcGeneric(
             "{?=CALL dbo.usp_ReportPostDetachmentResult(?,?,?,?,?,?)}", params);
-        if (ret != 0) reason = ret;
+        if (ret == 0) {
+            successReply = true;
+        } else {
+            LogLine(0, kGameFile, 0x87f,
+                    L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X, result:%s",
+                    L"cache packet handler", fn, tid, (int)postKind, q2, q3, q4,
+                    resultFlag ? L"success" : L"fail");
+            reason = 0x54;
+        }
+        if (resultFlag != 1) return true;
     }
     std::vector<unsigned char> wire;
-    AppendU16(wire, 39);
-    AppendU16(wire, 0x49);
-    AppendU32(wire, (unsigned int)tid);
-    for (int i = 0; i < 21; ++i) wire.push_back(0);
-    wire.push_back(1);
-    for (int i = 0; i < 7; ++i) wire.push_back(0);
-    AppendU16(wire, (unsigned short)reason);
+    if (successReply) {
+        AppendU16(wire, 37);
+        AppendU16(wire, 0x48);
+    } else {
+        AppendU16(wire, 39);
+        AppendU16(wire, 0x49);
+    }
+    for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(tid >> (8 * i)));
+    wire.push_back(postKind);
+    for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(q2 >> (8 * i)));
+    for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(q3 >> (8 * i)));
+    for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(q4 >> (8 * i)));
+    if (!successReply) AppendU16(wire, (unsigned short)reason);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
     if (buf) {
         buf->size = (blood::u16)wire.size();
