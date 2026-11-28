@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Differential sweep with a leading-h (cmd) structured payload."""
 import socket, struct, subprocess, sys, time
 
@@ -27,7 +27,7 @@ def run(exe, conf, wd, port, cmd, payload):
         return 'CONNFAIL'
     b = struct.pack('<H', cmd) + payload
     s.sendall(struct.pack('<H', len(b) + 2) + b)
-    s.settimeout(2)
+    s.settimeout(8)
     try:
         r = s.recv(8192)
         return '%d %s' % (len(r), r.hex()[:120])
@@ -45,3 +45,4 @@ for cmd in CMDS:
         diffs.append((cmd, o, m))
         print('cmd %d DIFF\n  orig=%s\n  ours=%s' % (cmd, o, m), flush=True)
 print('SWEEP DONE; diffs=%d of %d' % (len(diffs), len(CMDS)))
+
