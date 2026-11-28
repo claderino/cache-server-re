@@ -340,7 +340,7 @@ bool HandleGameRetrieveBuilderRight(blood::Session* s, blood::Packet* packet) {
     wchar_t name[64];
     int right = 0;
     int ret = 0;
-    if (pcId < 1) {
+    if ((long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0x3e2,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"RetrieveBuilderRightJob::verifyParameter", tid, pcId);
@@ -422,7 +422,7 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
                 L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
                 L"cache packet handler", L##fnName, tid, pcId, (int)serviceType, serviceId,  \
                 (int)reason, (long long)amount);                                             \
-        if (pcId < 1 || serviceType != 2 || serviceId < 1 || reason != 4 || amount < 1) {    \
+        if ((long long)pcId < 1 || serviceType != 2 || (long long)serviceId < 1 || reason != 4 || amount < 1) {    \
             LogLine(0, kGameFile, invalidLine,                                               \
                     L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
                     L"cache packet handler", L##fnName, tid, pcId, (int)serviceType,         \
@@ -492,7 +492,7 @@ bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
     LogLine(1, kGameFile, 0x527,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
             L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
-    if (pawnId < 1 || ownerPcId < 1 || serviceType < 1 || serviceType > 6 || serviceId < 1) {
+    if ((long long)pawnId < 1 || (long long)ownerPcId < 1 || serviceType < 1 || serviceType > 6 || (long long)serviceId < 1) {
         LogLine(0, kGameFile, 0x52e,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
                 L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
@@ -541,7 +541,7 @@ bool HandleGameRestorePawnExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
             L"cache packet handler", fn, gameTid, ownerPcId);
     unsigned char failReason = 0;
-    if (ownerPcId < 1) {
+    if ((long long)ownerPcId < 1) {
         LogLine(0, kGameFile, 0x5d0,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X",
                 L"cache packet handler", fn, gameTid, ownerPcId);
@@ -619,7 +619,7 @@ bool HandleGameReadPostExact(blood::Session* s, blood::Packet* packet) {
         SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 2);
         return true;
     }
-    if (postKind > 1 || pcId < 1 || postId < 1) {
+    if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0xa18, L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
                 L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
         SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x3a);
@@ -774,7 +774,7 @@ bool HandleGameAbandonGuildUniformExact(blood::Session* s, blood::Packet* packet
         return true;
     }
     int ret = 0;
-    if (guildId < 1 || uniformId < 1 || pcId < 1) {
+    if ((long long)guildId < 1 || (long long)uniformId < 1 || (long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0xd1c,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, pcId:0x%I64X",
                 L"job context", L"AbandonGuildUniformJob::verifyParameter",
@@ -802,7 +802,7 @@ bool HandleGameFinishGuildUniformExact(blood::Session* s, blood::Packet* packet)
         return true;
     }
     int ret = 0;
-    if (guildId < 1 || uniformId < 1) {
+    if ((long long)guildId < 1 || (long long)uniformId < 1) {
         LogLine(0, L"JobContext.cpp", 0xdc8,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
                 L"job context", L"FinishGuildUniformJob::verifyParameter",
@@ -833,7 +833,8 @@ bool HandleGameMakeGuildUniformExact(blood::Session* s, blood::Packet* packet) {
     DbTimestamp start, end;
     memset(&start, 0, sizeof(start)); memset(&end, 0, sizeof(end));
     int ret = 0;
-    if (guildId < 1 || uniformId < 1 || duration < 1) {
+    // Original validates these as signed values (a set high bit is negative).
+    if ((long long)guildId < 1 || (long long)uniformId < 1 || (long long)duration < 1) {
         LogLine(0, L"JobContext.cpp", 0xd78,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, craftDuration:%d",
                 L"job context", L"MakeGuildUniformJob::verifyParameter",
@@ -867,7 +868,7 @@ bool HandleGameDelegateGuildLeaderExact(blood::Session* s, blood::Packet* packet
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
             L"cache packet handler", fn, tid, guildId, oldLeader, newLeader);
     int ret = 0;
-    if (guildId < 1 || oldLeader < 1 || newLeader < 1) {
+    if ((long long)guildId < 1 || (long long)oldLeader < 1 || (long long)newLeader < 1) {
         LogLine(0, L"JobContext.cpp", 0x710,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, oldLeaderPcId:0x%I64X, newLeaderPcId:0x%I64X",
                 L"job context", L"DelegateGuildLeaderJob::verifyParameter",
@@ -910,7 +911,7 @@ bool HandleGameUpdateGuildGradeAuthorityExact(blood::Session* s, blood::Packet* 
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
             L"cache packet handler", fn, tid, guildId, (int)a1, (int)a2, (int)a3, (int)a4);
     int ret = 0;
-    if (guildId < 1) {
+    if ((long long)guildId < 1) {
         LogLine(0, L"JobContext.cpp", 0x7a1,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, staffCaptainGradeAuthority:%d, elderGradeAuthority:%d, generalGradeAuthority:%d, lowerGradeAuthority:%d",
                 L"job context", L"UpdateGuildGradeAuthorityJob::verifyParameter",
@@ -951,7 +952,7 @@ bool HandleGameUpdateGuildMemberGradeExact(blood::Session* s, blood::Packet* pac
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
             L"cache packet handler", fn, tid, guildId, pcId, (int)grade);
     int ret = 0;
-    if (guildId < 1 || pcId < 1 || grade < 2 || grade > 5) {
+    if ((long long)guildId < 1 || (long long)pcId < 1 || grade < 2 || grade > 5) {
         LogLine(0, L"JobContext.cpp", 0x7c9,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d",
                 L"job context", L"UpdateGuildMemberGradeJob::verifyParameter",
@@ -991,7 +992,7 @@ bool HandleGameDeleteGuildExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, guildId, pcId);
     int ret = 0;
-    if (guildId < 1 || pcId < 1) {
+    if ((long long)guildId < 1 || (long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0x689,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X",
                 L"job context", L"DeleteGuildJob::verifyParameter", tid, guildId, pcId);
@@ -1037,7 +1038,7 @@ bool HandleGameJoinGuildExact(blood::Session* s, blood::Packet* packet) {
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d",
             L"cache packet handler", fn, tid, guildId, pcId, (int)grade, (int)joinType);
     int ret = 0;
-    if (guildId < 1 || pcId < 1 || grade < 1 || joinType < 1) {
+    if ((long long)guildId < 1 || (long long)pcId < 1 || grade < 1 || joinType < 1) {
         LogLine(0, L"JobContext.cpp", 0x6b4,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, grade:%d, joinType:%d",
                 L"job context", L"JoinGuildJob::verifyParameter", tid, guildId, pcId, (int)grade, (int)joinType);
@@ -1077,7 +1078,7 @@ bool HandleGameArchivePostExact(blood::Session* s, blood::Packet* packet) {
         SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 2);
         return true;
     }
-    if (postKind > 1 || pcId < 1 || postId < 1) {
+    if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0xa67,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
                 L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
@@ -1103,7 +1104,7 @@ bool HandleGameChangePostTypeExact(blood::Session* s, blood::Packet* packet) {
         SendFmt(s, "hqQqqE", 0x58, tid, postKind, pcId, postId, 2);
         return true;
     }
-    if (postKind > 1 || pcId < 1 || postId < 1) {
+    if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0x9c8,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
                 L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
@@ -1128,7 +1129,7 @@ bool HandleGameDetachPostAttachmentExact(blood::Session* s, blood::Packet* packe
         SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 2);
         return true;
     }
-    if (postKind > 1 || pcId < 1 || postId < 1 || itemId < 1) {
+    if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1 || (long long)itemId < 1) {
         LogLine(0, kGameFile, 0x814,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
                 L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
@@ -1156,7 +1157,7 @@ bool HandleGameDeleteCharacterExact(blood::Session* s, blood::Packet* packet) {
     LogLine(1, kGameFile, 0x222, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
     int ret = 0;
-    if (pcId < 1) {
+    if ((long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0x107,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"DeleteCharacterJob::verifyParameter", tid, pcId);
@@ -1194,7 +1195,7 @@ bool HandleGameRestoreCharacterExact(blood::Session* s, blood::Packet* packet) {
     LogLine(1, kGameFile, 0x245, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
     int ret = 0;
-    if (pcId < 1) {
+    if ((long long)pcId < 1) {
         LogLine(0, L"JobContext.cpp", 0x145,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"RestoreCharacterJob::verifyParameter", tid, pcId);
@@ -1242,7 +1243,7 @@ bool HandleGameRetrievePostExact(blood::Session* s, blood::Packet* packet) {
         }
         return true;
     }
-    if (postKind > 1 || pcId < 1 || postId < 1) {
+    if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0x7cb,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
                 L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
@@ -1269,7 +1270,7 @@ bool HandleGameDetachPostItemForInsertExact(blood::Session* s, blood::Packet* pa
         SendFmt(s, "hqqE", 0x4c, tid, pcId, 2);
         return true;
     }
-    if (pcId < 1 || postKind > 1 || postId < 1 || attachmentId < 1) {
+    if (pcId == 0 || postKind > 1 || postId == 0 || attachmentId == 0) {
         LogLine(0, kGameFile, 0x8f6,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d",
                 L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, (int)type);
@@ -1297,7 +1298,7 @@ bool HandleGameDetachPostItemForUpdateExact(blood::Session* s, blood::Packet* pa
         SendFmt(s, "hqqE", 0x4f, tid, pcId, 2);
         return true;
     }
-    if (pcId < 1 || postKind > 1 || postId < 1 || attachmentId < 1) {
+    if ((long long)pcId < 1 || postKind > 1 || (long long)postId < 1 || (long long)attachmentId < 1) {
         LogLine(0, kGameFile, 0x96c,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d, updateTargetKey:0x%I64X, fieldCount:%d",
                 L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId,
@@ -1416,6 +1417,15 @@ bool HandleGameUnloadCharacterExact(blood::Session* s, blood::Packet* packet) {
     }
     LogLine(1, kGameFile, 0x445, L"[%s], %s; decomposed packet, tid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
+    if ((long long)pcId < 1) {
+        LogLine(0, L"JobContext.cpp", 0x386,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"UnloadCharacterJob::verifyParameter", tid, pcId);
+        SendFmt(s, "hqqE", 0x1e, tid, pcId, 0x1a);
+        LogLine(1, kGameFile, 0x454, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
     if (g_loadedPcId != (long long)pcId) {
         LogLine(0, L"JobContext.cpp", 0x392,
                 L"[%s], %s; no such pc, tid:0x%I64X, pcId:0x%I64X",
@@ -1551,10 +1561,11 @@ bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* p
     };
     int failReason = 0;
     for (int i = 0; i < count; ++i) {
-        size_t r = 4 + (size_t)i * 16;
+        // Wire records are 11 bytes ("Cchiii"), expanded to 16-byte slots.
+        size_t r = 4 + (size_t)i * 11;
         signed char type = raw && r < sz ? (signed char)raw[r] : 0;
-        short sched = readI16(r + 2);
-        int vmin = readI32(r + 4), vmax = readI32(r + 8), vdef = readI32(r + 12);
+        short sched = readI16(r + 1);
+        int vmin = readI32(r + 3), vmax = readI32(r + 7), vdef = readI32(r + 11);
         if (type < 0 || sched < 0 || vmin < 0 || vmax < 0 || vdef < 0 || vmin > vmax) {
             failReason = 4;
             LogLine(0, L"JobContext.cpp", 0x84,
@@ -1668,7 +1679,7 @@ bool HandleGameUpdateGuildNotificationExact(blood::Session* s, blood::Packet* pa
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
             L"cache packet handler", fn, tid, guildId, message);
     int ret = 0;
-    if (guildId < 1) {
+    if ((long long)guildId < 1) {
         LogLine(0, L"JobContext.cpp", 0x779,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, notificationMessage:%s",
                 L"job context", L"UpdateGuildNotificationMessageJob::verifyParameter",
@@ -1802,7 +1813,7 @@ bool HandleGameLoadGuildMemberListExact(blood::Session* s, blood::Packet* packet
     LogLine(1, kGameFile, 0xae1,
             L"[%s], %s; decomposed packet, guildId:0x%I64X, loadedGuildMemberCount:%d",
             L"cache packet handler", fn, guildId, 0);
-    if (guildId < 1) {
+    if ((long long)guildId < 1) {
         LogLine(0, L"JobContext.cpp", 0x5d1,
                 L"[%s], %s; invalid parameter, guildId:0x%I64X, loadedGuildMemberCount:%d",
                 L"job context", L"LoadGuildMemberListJob::verifyParameter", guildId, 0);
@@ -1868,7 +1879,7 @@ bool HandleGameWithdrawGuildBankExact(blood::Session* s, blood::Packet* packet) 
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, itemDataId:%d, itemLevel:%d, itemAmount:%I64d",
             L"cache packet handler", fn, tid, guildId, (int)itemDataId, (int)itemLevel, amount);
     int ret = 0;
-    bool valid = guildId > 0 && amount > 0 && (int)itemDataId >= 0 &&
+    bool valid = (long long)guildId > 0 && (long long)amount > 0 && (int)itemDataId >= 0 &&
                  ((int)itemDataId == 0 ? (int)itemLevel == 0 : (int)itemLevel > 0);
     if (!valid) {
         LogLine(0, L"JobContext.cpp", 0xb3e,
@@ -1908,7 +1919,7 @@ bool HandleGameLoadGuildContentsListExact(blood::Session* s, blood::Packet* pack
         LogLine(1, kGameFile, 0xb3b, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
-    if (guildId < 1) {
+    if ((long long)guildId < 1) {
         LogLine(0, L"JobContext.cpp", 0xad2,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X",
                 L"job context", L"LoadGuildContentsListJob::verifyParameter", 0, guildId);
@@ -2262,7 +2273,7 @@ bool HandleGameRegisterGuildUniformExact(blood::Session* s, blood::Packet* packe
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, defaultRegistrationQuota:%d",
             L"job context", L"RegisterGuildUniformJob::Initialize", tid, guildId, uniformId, (int)quota);
     int ret = 0;
-    if (guildId < 1 || uniformId < 1) {
+    if ((long long)guildId < 1 || (long long)uniformId < 1) {
         LogLine(0, L"JobContext.cpp", 0xe1b,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, defaultRegistrationQuota:%d",
                 L"job context", L"RegisterGuildUniformJob::verifyParameter",
@@ -2313,7 +2324,7 @@ bool HandleGamePutOnGuildUniformExact(blood::Session* s, blood::Packet* packet) 
         return true;
     }
     int ret = 0;
-    if (guildId < 1 || uniformId < 1) {
+    if ((long long)guildId < 1 || (long long)uniformId < 1) {
         LogLine(0, L"JobContext.cpp", 0xe76,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, uniformUpdateLimitDuration:%d",
                 L"job context", L"PutOnGuildUniformJob::verifyParameter",
@@ -2367,7 +2378,7 @@ bool HandleGameRegisterGuildUniformWithDeletionExact(blood::Session* s, blood::P
         return true;
     }
     int ret = 0;
-    if (guildId < 1 || deletionId < 1 || registrationId < 1) {
+    if ((long long)guildId < 1 || (long long)deletionId < 1 || (long long)registrationId < 1) {
         LogLine(0, L"JobContext.cpp", 0xed4,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, deletionUniformId:0x%I64X, registrationUniformId:0x%I64X, uniformUpdateLimitDuration:%d",
                 L"job context", L"RegisterGuildUniformWithDeletionJob::verifyParameter",
@@ -2674,11 +2685,10 @@ bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
     }
     std::vector<unsigned char> wire;
     AppendU16(wire, 22); AppendU16(wire, 0x27);
-    AppendU32(wire, (unsigned int)tid);
+    for (int t = 0; t < 8; ++t) wire.push_back((unsigned char)(tid >> (8 * t)));
     unsigned long long echoed = 0;
     if (packet && packet->current && packet->current->size >= 18)
         memcpy(&echoed, packet->current->fields + 10, 8);
-    for (int i = 0; i < 4; ++i) wire.push_back(0);
     for (int b = 0; b < 8; ++b) wire.push_back((unsigned char)(echoed >> (8 * b)));
     // Longer packets reach the original's generic failure branch (reason 0x20);
     // short/partial-decompose packets use reason 2.
@@ -2974,7 +2984,7 @@ bool HandleGameLeaveGuildExact(blood::Session* s, blood::Packet* packet) {
             L"cache packet handler", fn, tid, guildId, pcId, (int)limit, (int)resetTime, (int)reason);
     int failReason = 0;
     int banishCount = 0;
-    if (guildId < 1 || pcId < 1 || (reason & 0xFF) == 0) {
+    if ((long long)guildId < 1 || (long long)pcId < 1 || (reason & 0xFF) == 0) {
         LogLine(0, L"JobContext.cpp", 0x6e1,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, banishMemberLimitCount:%d, banishMemberCountDailyResetTime:%d, withdrawalReason:%d",
                 L"job context", L"LeaveGuildJob::verifyParameter",
@@ -2992,8 +3002,7 @@ bool HandleGameLeaveGuildExact(blood::Session* s, blood::Packet* packet) {
         std::vector<unsigned char> wire;
         AppendU16(wire, 31);
         AppendU16(wire, 0x7c);
-        AppendU32(wire, (unsigned int)tid);
-        AppendU32(wire, 0);
+        AppendU64(wire, tid);
         AppendU64(wire, (unsigned long long)guildId);
         AppendU64(wire, (unsigned long long)pcId);
         wire.push_back((unsigned char)reason);
@@ -3336,8 +3345,7 @@ bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) 
                 L"cache packet handler", fn, ret, tid, pcId, g_maxPostCount);
         std::vector<unsigned char> wire;
         AppendU16(wire, 14); AppendU16(wire, 0x36);
-        AppendU32(wire, (unsigned int)tid);
-        AppendU32(wire, 0); AppendU16(wire, 3);
+        AppendU64(wire, tid); AppendU16(wire, 3);
         blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
         if (buf) {
             buf->size = 14;
