@@ -11,6 +11,13 @@
 namespace cached {
 namespace {
 
+static void AppendU16(std::vector<unsigned char>& v, unsigned short x) {
+    v.push_back((unsigned char)(x & 0xff)); v.push_back((unsigned char)(x >> 8));
+}
+static void AppendU32(std::vector<unsigned char>& v, unsigned int x) {
+    for (int i = 0; i < 4; ++i) v.push_back((unsigned char)(x >> (8 * i)));
+}
+
 void Defragment(const std::vector<unsigned char>& frames, std::vector<unsigned char>& out) {
     out.clear();
     size_t off = 0;
@@ -38,6 +45,7 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     (void)templatePath; // retained for API compatibility; bytes are embedded
     out.assign(kResidualStream, kResidualStream + sizeof(kResidualStream));
     std::vector<unsigned char> original = out;  // pristine constants for known gaps
+    int jobsShift = 0;
 
     std::vector<unsigned char> base;
     if (!CacheDB_ComposeCharacterBase(pcId, gameTid, guildId, base)) return false;
@@ -51,6 +59,57 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (at + sec.size() > out.size()) return false;
         memcpy(out.data() + at, sec.data(), sec.size());
     }
+    // SeasonContentsTimeAttackRecord is variable-length: u16 count then records
+    // of (u8 season, u16 schedule, u16 best, i32 bestTime, u16 last, i32 lastTime,
+    // u16 nameLen, UTF-16 name). Recompose it so length-changing DB values shift
+    // the following sections exactly as the original does.
+    {
+        const int kMax = 16;
+        long long season[kMax] = {0}, sched[kMax] = {0}, best[kMax] = {0};
+        long long bestTime[kMax] = {0}, last[kMax] = {0}, lastTime[kMax] = {0};
+        std::wstring detail[kMax];
+        int n = CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                    "SeasonContentsType", season, kMax);
+        if (n > 0 && n <= kMax) {
+            CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                "SeasonContentsScheduleNumber", sched, n);
+            CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                "BestGrade", best, n);
+            CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                "BestGradeRemainTime", bestTime, n);
+            CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                "LastGrade", last, n);
+            CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
+                                "LastGradeRemainTime", lastTime, n);
+            CacheDB_LoadWStrings(pcId, "SeasonContentsTimeAttackRecord",
+                                 "BestRecordDetail", detail, n);
+            std::vector<unsigned char> ta;
+            AppendU16(ta, (unsigned short)n);
+            for (int r = 0; r < n; ++r) {
+                ta.push_back((unsigned char)season[r]);
+                AppendU16(ta, (unsigned short)sched[r]);
+                AppendU16(ta, (unsigned short)best[r]);
+                AppendU32(ta, (unsigned int)bestTime[r]);
+                AppendU16(ta, (unsigned short)last[r]);
+                AppendU32(ta, (unsigned int)lastTime[r]);
+                AppendU16(ta, (unsigned short)detail[r].size());
+                for (wchar_t ch : detail[r]) {
+                    ta.push_back((unsigned char)(ch & 0xff));
+                    ta.push_back((unsigned char)(ch >> 8));
+                }
+            }
+            static const size_t kTaStart = 18628, kTaBaseline = 180;
+            if (ta.size() != kTaBaseline && kTaStart + kTaBaseline <= out.size()) {
+                out.erase(out.begin() + kTaStart, out.begin() + kTaStart + kTaBaseline);
+                out.insert(out.begin() + kTaStart, ta.begin(), ta.end());
+                jobsShift = (int)ta.size() - (int)kTaBaseline;
+            }
+        }
+    }
+    auto adj = [&](size_t off) -> size_t {
+        return off >= 18808 ? (size_t)((int)off + jobsShift) : off;
+    };
+
     // DB-driven varbinary blobs in the trailing span.
     struct BlobPatch { const char* table; const char* column; size_t offset; };
     static const BlobPatch kBlobs[] = {
@@ -194,7 +253,7 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         static const TF kAttack[] = {
             {"BestGrade", 18633, 18708, 1}, {"BestGradeRemainTime", 18635, 18710, 4},
             {"LastGrade", 18639, 18714, 1}, {"LastGradeRemainTime", 18641, 18716, 4}};
-        for (size_t i = 0; i < sizeof(kAttack) / sizeof(kAttack[0]); ++i) {
+        for (size_t i = 0; jobsShift == 0 && i < sizeof(kAttack) / sizeof(kAttack[0]); ++i) {
             long long both[2] = {0, 0};
             if (CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
                                     kAttack[i].col, both, 2) < 2) continue;
@@ -210,14 +269,14 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (CacheDB_LoadIntMany(pcId, "DuelBotTrainingRoomScore",
                                 "DuelBotTrainingRoomVersion", versions, 7) > 0)
             for (int i = 0; i < 7; ++i)
-                for (int b = 0; b < 2 && 18810 + 24 * i + b < out.size(); ++b)
-                    out[18810 + 24 * i + b] = (unsigned char)((unsigned long long)versions[i] >> (8 * b));
+                for (int b = 0; b < 2 && adj(18810 + 24 * i + b) < out.size(); ++b)
+                    out[adj(18810 + 24 * i + b)] = (unsigned char)((unsigned long long)versions[i] >> (8 * b));
         // Ten grade pairs occupy the remaining 20 bytes of each 24-byte row.
         long long grades[20 * 7] = {0};
         if (CacheDB_LoadDuelBotGrades(pcId, grades) > 0)
             for (int f = 0; f < 20; ++f)
                 for (int i = 0; i < 7; ++i) {
-                    size_t at = 18810 + 24 * (size_t)i + 4 + (size_t)f;
+                    size_t at = adj(18810 + 24 * (size_t)i + 4 + (size_t)f);
                     if (at < out.size()) out[at] = (unsigned char)grades[f * 7 + i];
                 }
     }
@@ -227,9 +286,9 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         long long types[2] = {0}, exps[2] = {0};
         int nt = CacheDB_LoadIntMany(pcId, "CraftUnion", "UnionType", types, 2);
         int ne = CacheDB_LoadIntMany(pcId, "CraftUnion", "UnionExp", exps, 2);
-        if (nt >= 2 && ne >= 2 && 18988 <= out.size()) {
+        if (nt >= 2 && ne >= 2 && adj(18988) <= out.size()) {
             for (int r = 0; r < 2; ++r) {
-                size_t at = 18982 + 3 * (size_t)r;
+                size_t at = adj(18982 + 3 * (size_t)r);
                 out[at] = (unsigned char)types[r];
                 out[at + 1] = (unsigned char)((unsigned long long)exps[r] & 0xff);
                 out[at + 2] = (unsigned char)(((unsigned long long)exps[r] >> 8) & 0xff);
@@ -252,16 +311,17 @@ bool FragmentReply(const std::vector<unsigned char>& logical,
     frames.clear();
     // Verified fragmentation of the original: payload sizes of the 5 frames.
     static const size_t kPayloadSizes[] = {3956, 3970, 3949, 3933, 3182};
-    static const unsigned int kChains[] = {18990, 0xFFFFFFFFu, 0xFFFFFFFFu,
+    static const unsigned int kChains[] = {0, 0xFFFFFFFFu, 0xFFFFFFFFu,
                                            0xFFFFFFFFu, 0};
     size_t loff = 0;
     for (size_t i = 0; i < sizeof(kPayloadSizes) / sizeof(kPayloadSizes[0]); ++i) {
-        size_t n = kPayloadSizes[i];
+        size_t n = (i + 1 < sizeof(kPayloadSizes) / sizeof(kPayloadSizes[0]))
+                   ? kPayloadSizes[i] : logical.size() - loff;
         if (loff + n > logical.size()) return false;
+        unsigned int chain = (i == 0) ? (unsigned int)logical.size() : kChains[i];
         std::vector<unsigned char> frame;
         frame.push_back(0); frame.push_back(0); // length word, filled below
         frame.push_back(0x1A); frame.push_back(0x00); // command
-        unsigned int chain = kChains[i];
         for (int b = 0; b < 4; ++b) frame.push_back((unsigned char)(chain >> (8 * b)));
         frame.insert(frame.end(), logical.begin() + loff, logical.begin() + loff + n);
         unsigned short newLen = (unsigned short)frame.size();

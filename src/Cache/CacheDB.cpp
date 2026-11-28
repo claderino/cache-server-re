@@ -2228,6 +2228,35 @@ int CacheDB_LoadDuelBotGrades(long long pcId, long long* out) {
     return rows;
 }
 
+int CacheDB_LoadWStrings(long long pcId, const char* table, const char* column,
+                         std::wstring* out, int count) {
+    if (!out || count <= 0) return 0;
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return 0;
+    char sql[256];
+    sprintf_s(sql, "SELECT %s FROM dbo.%s WHERE pcid=?", column, table);
+    int rows = 0;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        SQLLEN pidInd = 0;
+        SQLBindParameter(tx->stmt, 1, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                         sizeof(pcId), 0, &pcId, sizeof(pcId), &pidInd);
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) break;
+        SQLWCHAR buf[1024];
+        SQLLEN ind = 0;
+        SQLBindCol(tx->stmt, 1, SQL_C_WCHAR, buf, sizeof(buf), &ind);
+        while (rows < count && SQLFetch(tx->stmt) == SQL_SUCCESS) {
+            out[rows] = (const wchar_t*)buf;
+            ++rows;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return rows;
+}
+
 int CacheDB_LoadIntMany(long long pcId, const char* table, const char* column,
                         long long* out, int count) {
     if (!out || count <= 0) return 0;

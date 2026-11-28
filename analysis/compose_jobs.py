@@ -56,7 +56,10 @@ for r in db:
 
 want = out[START:START + len(o)]
 diffs = [i for i in range(min(len(o), len(want))) if o[i] != want[i]]
+print("rows sc", len(sc), "ta", len(ta), "db", len(db))
 print("composed", len(o), "want", len(want), "diffs", len(diffs), "first", diffs[:16])
+print("boundaries: combat", 18591, "ta", 18591 + len(sc) * 35 + 2,
+      "duel", 18591 + len(sc) * 35 + 2 + 2 + sum(17 + 2 * len(" ".join(r[7:])) for r in ta) + 2)
 if diffs:
     i = diffs[0]
     print("got :", o[max(0, i - 4):i + 20].hex(" "))
