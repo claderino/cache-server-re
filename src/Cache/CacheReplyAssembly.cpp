@@ -212,6 +212,9 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
             for (int i = 0; i < 7; ++i)
                 for (int b = 0; b < 2 && 18810 + 24 * i + b < out.size(); ++b)
                     out[18810 + 24 * i + b] = (unsigned char)((unsigned long long)versions[i] >> (8 * b));
+        // Ten grade pairs occupy the remaining 20 bytes of each 24-byte row.
+        // TODO: bulk-load these in one query; per-column queries stall the
+        // composer, so the verified baseline bytes are retained for now.
     }
 
     // Known field-map gap: five QuestProperty mission flags at these offsets.

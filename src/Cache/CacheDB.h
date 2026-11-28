@@ -31,6 +31,7 @@ bool CacheDB_LoadIntPair(long long pcId, const char* table, const char* column,
 int CacheDB_LoadIntMany(long long pcId, const char* table, const char* column,
                         long long* out, int count);
 
+
 // Startup queries. Return 0 on success; the output is the value read from the procedure.
 int CacheDB_LoadWorldCluster();
 int CacheDB_LoadWorldList();
