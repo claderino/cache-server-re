@@ -2421,24 +2421,40 @@ bool HandleGameCreateCharacterExact(blood::Session* s, blood::Packet* packet) {
 
 bool HandleGameInsertCacheExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_InsertCacheReq";
-    unsigned long long pcId = 0;
-    if (packet && packet->current && packet->current->size >= 10)
-        memcpy(&pcId, packet->current->fields + 2, 8);
-    const wchar_t* detail = L"pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0";
+    blood::u16 cmd = 0;
+    blood::u64 pcId = 0, pcObjectId = 0, gameTid = 0;
+    unsigned char type = 0;
+    blood::u8 blob[256]; blood::u16 blobLen = (blood::u16)sizeof(blob);
+    if (!blood::Packet_Decompose(packet, "hqqqcb", &cmd, &pcId, &pcObjectId,
+                                 &gameTid, &type, blob, &blobLen)) {
+        // Original CRASHes on decompose failure and sends no reply.
+        return true;
+    }
     LogLine(1, kGameFile, 0x15e,
-            L"[%s], %s; decomposed packet, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0",
-            L"cache packet handler", fn, pcId);
-    LogLine(0, kGameFile, 0x16d,
-            L"[%s], %s; failed to add insert cache operation, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0",
-            L"cache packet handler", fn, pcId);
+            L"[%s], %s; decomposed packet, pcId:0x%I64X, pcObjectId:0x%I64X, gameTID:0x%I64X, type:%d",
+            L"cache packet handler", fn, pcId, pcObjectId, gameTid, (int)type);
+    if (pcId == 0) {
+        LogLine(0, kGameFile, 0x165,
+                L"[%s], %s; invalid parameter, pcId:0x%I64X, pcObjectId:0x%I64X, gameTID:0x%I64X, type:%d",
+                L"cache packet handler", fn, pcId, pcObjectId, gameTid, (int)type);
+    } else {
+        LogLine(0, kGameFile, 0x16d,
+                L"[%s], %s; failed to add insert cache operation, pcId:0x%I64X, pcObjectId:0x%I64X, gameTID:0x%I64X, type:%d",
+                L"cache packet handler", fn, pcId, pcObjectId, gameTid, (int)type);
+    }
+    // h q q q c E : type is echoed in the low dword of the third qword with
+    // a constant 0x7ff7 high dword; the final E echoes pcObjectId.
     std::vector<unsigned char> wire;
     AppendU16(wire, 31); AppendU16(wire, 0x0e);
-    AppendU32(wire, (unsigned int)pcId); AppendU32(wire, 0);
-    AppendU64(wire, 0); AppendU32(wire, 0); AppendU32(wire, 0x7ff6);
-    wire.push_back(8); AppendU16(wire, 0);
+    for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(pcId >> (8 * i)));
+    for (int i = 0; i < 8; ++i) wire.push_back((unsigned char)(pcObjectId >> (8 * i)));
+    AppendU32(wire, (unsigned int)type);
+    AppendU32(wire, 0x7ff7);
+    wire.push_back(8);
+    AppendU16(wire, (unsigned short)pcObjectId);
     blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
     if (buf) {
-        buf->size = 31;
+        buf->size = (blood::u16)wire.size();
         memcpy(&buf->size + 1, wire.data() + 2, wire.size() - 2);
         buf->next = NULL;
         blood::Packet pkt; blood::Packet_Init(&pkt);
@@ -2446,9 +2462,8 @@ bool HandleGameInsertCacheExact(blood::Session* s, blood::Packet* packet) {
         blood::Session::SendPacketPtr(s, &pkt);
     }
     LogLine(3, kGameFile, 0x179,
-            L"[%s], %s; sent insert cache failure ack, pcId:0x%I64X, pcObjectId:0x0, gameTID:0x0, type:0, failReason:8",
-            L"cache packet handler", fn, pcId);
-    (void)detail;
+            L"[%s], %s; sent insert cache failure ack, pcId:0x%I64X, pcObjectId:0x%I64X, gameTID:0x%I64X, type:%d, failReason:8",
+            L"cache packet handler", fn, pcId, pcObjectId, gameTid, (int)type);
     return true;
 }
 

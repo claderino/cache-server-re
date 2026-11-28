@@ -140,7 +140,10 @@ CASES = {
     'register_pawn_invalid': (37, lambda: struct.pack('<QQQQ', 2, 0, 0, 0),
         '16002700020000000000000000000000000000000200'),
     'insert_cache_invalid': (12, lambda: struct.pack('<QQQQ', 2, 0, 0, 0),
-        '1f000e000200000000000000000000000000000000000000f67f0000080000'),
+        '1f000e000200000000000000000000000000000000000000f77f0000080000'),
+    'insert_cache_field_echo': (12,
+        lambda: struct.pack('<QQQB', 2, 6, 1, 2) + struct.pack('<H', 0),
+        '1f000e000200000000000000060000000000000002000000f77f0000080600'),
     'restore_pawn_invalid_entry': (49, lambda: struct.pack('<QQQQ', 2, 6, 171, 1),
         '0e00330002000000000000000200'),
     # RetrieveCharacterInfo (31): invalid-name, unknown-name and success.
