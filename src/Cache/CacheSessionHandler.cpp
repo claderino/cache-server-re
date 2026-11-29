@@ -478,6 +478,10 @@ bool HandleGameRetrievePostCountExact(blood::Session* s, blood::Packet* packet) 
                     L"cache packet handler", L##fnName, tid, pcId, (int)serviceType,         \
                     serviceId, (int)reason, (long long)amount);                              \
             SendFmt(s, "hqE", badCmd, tid, invalidReason);                                            \
+            LogLine(3, kGameFile, badAckLine,                                                \
+                    L"[%s], %s; sent pawn money " verb L" failure ack, gameTid:0x%I64X, failReason:%d, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, moneyAmount:%I64d", \
+                    L"cache packet handler", L##fnName, tid, invalidReason, pcId, (int)serviceType, \
+                    serviceId, (int)reason, (long long)amount);                              \
             LogLine(1, kGameFile, badEndLine, L"[%s], %s; <END PACKET HANDLER>",              \
                     L"cache packet handler", L##fnName);                                     \
             return true;                                                                     \
@@ -548,6 +552,10 @@ bool HandleGameCancelPawnExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, pawnId, ownerPcId, (int)serviceType, serviceId);
         // Original's failure ack echoes the reserved qword, not pawnId.
         SendFmt(s, "hqqE", 0x2a, tid, reserved, 0x23);
+        LogLine(3, kGameFile, 0x546,
+                L"[%s], %s; sent pawn cancellation failure ack, gameTid:0x%I64X, failReason:%d, pawnId:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X",
+                L"cache packet handler", fn, tid, 0x23, pawnId, ownerPcId, (int)serviceType,
+                serviceId);
         LogLine(1, kGameFile, 0x548, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
@@ -671,7 +679,7 @@ bool HandleGameReadPostExact(blood::Session* s, blood::Packet* packet) {
     }
     if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0xa18, L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+                L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
         SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x3a);
         return true;
     }
@@ -679,7 +687,7 @@ bool HandleGameReadPostExact(blood::Session* s, blood::Packet* packet) {
     // this cache instance, so the observable path is the "no such pc" failure.
     LogLine(0, kGameFile, 0xa26,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-            L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+            L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
     SendFmt(s, "hqQqqE", 0x52, tid, postKind, pcId, postId, 0x3b);
     return true;
 }
@@ -1197,14 +1205,14 @@ bool HandleGameArchivePostExact(blood::Session* s, blood::Packet* packet) {
     if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0xa67,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+                L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
         SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 0x57);
         return true;
     }
     // No PcCache is loaded in this instance: reproduce the original's no-such-pc path.
     LogLine(0, kGameFile, 0xa62,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-            L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+            L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
     SendFmt(s, "hqQqqE", 0x55, tid, postKind, pcId, postId, 0x58);
     return true;
 }
@@ -1223,13 +1231,13 @@ bool HandleGameChangePostTypeExact(blood::Session* s, blood::Packet* packet) {
     if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0x9c8,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+                L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
         SendFmt(s, "hqQqqE", 0x58, tid, postKind, pcId, postId, 0x4e);
         return true;
     }
     LogLine(0, kGameFile, 0x9c3,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-            L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+            L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
     SendFmt(s, "hqQqqE", 0x58, tid, postKind, pcId, postId, 0x4f);
     return true;
 }
@@ -1248,13 +1256,13 @@ bool HandleGameDetachPostAttachmentExact(blood::Session* s, blood::Packet* packe
     if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1 || (long long)itemId < 1) {
         LogLine(0, kGameFile, 0x814,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
-                L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
+                L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId, itemId);
         SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 0x3e);
         return true;
     }
     LogLine(0, kGameFile, 0x80e,
             L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X",
-            L"cache packet handler", fn, tid, (int)postKind, pcId, postId, itemId);
+            L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId, itemId);
     SendFmt(s, "hqQqqqE", 0x46, tid, postKind, pcId, postId, itemId, 0x3f);
     return true;
 }
@@ -1378,13 +1386,13 @@ bool HandleGameRetrievePostExact(blood::Session* s, blood::Packet* packet) {
     if (postKind > 1 || (long long)pcId < 1 || (long long)postId < 1) {
         LogLine(0, kGameFile, 0x7cb,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-                L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+                L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
         SendFmt(s, "hqQqqE", 0x43, tid, postKind, pcId, postId, 0x37);
         return true;
     }
     LogLine(0, kGameFile, 0x7ca,
             L"[%s], %s; no post box, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X",
-            L"cache packet handler", fn, tid, (int)postKind, pcId, postId);
+            L"cache packet handler", fn, tid, (int)(signed char)postKind, pcId, postId);
     SendFmt(s, "hqQqqE", 0x43, tid, postKind, pcId, postId, 0x38);
     return true;
 }
@@ -1416,21 +1424,21 @@ bool HandleGameDetachPostItemForInsertExact(blood::Session* s, blood::Packet* pa
     }
     LogLine(1, kGameFile, 0x8ef,
             L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d",
-            L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, (int)type);
+            L"cache packet handler", fn, tid, pcId, (int)(signed char)postKind, postId, attachmentId, (int)type);
     if (pcId == 0 || postKind > 1 || postId == 0 || attachmentId == 0) {
         LogLine(0, kGameFile, 0x8f6,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d",
-                L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, (int)type);
+                L"cache packet handler", fn, tid, pcId, (int)(signed char)postKind, postId, attachmentId, (int)type);
         SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x44);
         return true;
     }
     LogLine(0, kGameFile, 0x8fd,
             L"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X",
-            L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId);
+            L"cache packet handler", fn, tid, pcId, (int)(signed char)postKind, postId, attachmentId);
     SendFmt(s, "hqqE", 0x4c, tid, pcId, 0x45);
     LogLine(3, kGameFile, 0x939,
             L"[%s], %s; sent detach post item for insert failure ack, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, failReason:%d",
-            L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId, 0x45);
+            L"cache packet handler", fn, tid, pcId, (int)(signed char)postKind, postId, attachmentId, 0x45);
     return true;
 }
 
@@ -1451,14 +1459,14 @@ bool HandleGameDetachPostItemForUpdateExact(blood::Session* s, blood::Packet* pa
     if ((long long)pcId < 1 || postKind > 1 || (long long)postId < 1 || (long long)attachmentId < 1) {
         LogLine(0, kGameFile, 0x96c,
                 L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X, type:%d, updateTargetKey:0x%I64X, fieldCount:%d",
-                L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId,
+                L"cache packet handler", fn, tid, pcId, (int)(signed char)postKind, postId, attachmentId,
                 (int)type, targetKey, (int)fieldCount);
         SendFmt(s, "hqqE", 0x4f, tid, pcId, 0x49);
         return true;
     }
     LogLine(0, kGameFile, 0x96b,
             L"[%s], %s; no such pc, gameTid:0x%I64X, pcId:0x%I64X, postKind:%d, postId:0x%I64X, attachmentInstanceId:0x%I64X",
-            L"cache packet handler", fn, tid, pcId, (int)postKind, postId, attachmentId);
+            L"cache packet handler", fn, tid, pcId, (int)(signed char)postKind, postId, attachmentId);
     SendFmt(s, "hqqE", 0x4f, tid, pcId, 0x4a);
     return true;
 }
@@ -1751,13 +1759,25 @@ bool HandleGameInitializeSeasonScheduleExact(blood::Session* s, blood::Packet* p
                 L"[%s], %s; initialize season contents schedule parsed, seasonContentsScheduleListCount:%d, index:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, ratingScoreMin:%d, ratingScoreMax:%d, defaultRatingScore:%d",
                 L"job context", L"InitializeSeasonContentsScheduleJob::Initialize",
                 count, i, (int)type, (int)sched, vmin, vmax, vdef);
-        if (type < 0 || sched < 0 || vmin < 0 || vmax < 0 || vdef < 0 || vmin > vmax) {
+        if (!failReason &&
+            (type < 0 || sched < 0 || vmin < 0 || vmax < 0 || vdef < 0 || vmin > vmax)) {
             failReason = 4;
-            LogLine(0, L"JobContext.cpp", 0x84,
-                    L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:%d, index:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, ratingScoreMin:%d, ratingScoreMax:%d, defaultRatingScore:%d",
-                    L"job context", L"InitializeSeasonContentsScheduleJob::verifyParameter",
-                    count, i, (int)type, (int)sched, vmin, vmax, vdef);
-            break;
+        }
+    }
+    if (failReason == 4) {
+        // Original logs every parsed record first, then the verifyParameter error.
+        for (int i = 0; i < count; ++i) {
+            size_t r = 4 + (size_t)i * 15;
+            signed char type = raw && r < sz ? (signed char)raw[r] : 0;
+            short sched = readI16(r + 1);
+            int vmin = readI32(r + 3), vmax = readI32(r + 7), vdef = readI32(r + 11);
+            if (type < 0 || sched < 0 || vmin < 0 || vmax < 0 || vdef < 0 || vmin > vmax) {
+                LogLine(0, L"JobContext.cpp", 0x84,
+                        L"[%s], %s; invalid parameter, seasonContentsScheduleListCount:%d, index:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, ratingScoreMin:%d, ratingScoreMax:%d, defaultRatingScore:%d",
+                        L"job context", L"InitializeSeasonContentsScheduleJob::verifyParameter",
+                        count, i, (int)type, (int)sched, vmin, vmax, vdef);
+                break;
+            }
         }
     }
     if (!failReason && count > 0) {
@@ -2768,6 +2788,9 @@ bool HandleGameInsertCacheExact(blood::Session* s, blood::Packet* packet) {
     if (!blood::Packet_Decompose(packet, "hqqqcb", &cmd, &pcId, &pcObjectId,
                                  &gameTid, &type, blob, &blobLen)) {
         // Original CRASHes on decompose failure and sends no reply.
+        LogLine(0, L"CachePacketHandler.cpp", 0x15a,
+                L"== CRASH == [%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
         return true;
     }
     LogLine(1, kGameFile, 0x15e,
@@ -2872,15 +2895,25 @@ bool HandleGameRegisterPawnExact(blood::Session* s, blood::Packet* packet) {
     unsigned char d = 0, k = 0;
     blood::u64 f = 0, g = 0, h = 0, i = 0, j = 0;
     blood::u32 l = 0;
-    bool ok = blood::Packet_Decompose(packet, "hqqqcqQQqqCcqi", &cmd, &tid, &a,
-                                      &b, &d, &c, &e, &f, &g, &h, &i, &cc,
-                                      &k, &j, &l);
+    // Original's Initialize decomposes only the first 9 fields (no string).
+    bool ok = DecomposeFieldsN(packet, "hqqqcqQQqqCcqi", 10, &cmd, &tid, &a,
+                               &b, &d, &c, &e, &f, &g, &h) != 0;
     if (!ok) {
         LogLine(0, kGameFile, 0x4b0, L"[%s], %s; failed to decompose packet",
                 L"cache packet handler", fn);
         tid = 0;
         if (packet && packet->current && packet->current->size >= 10)
             memcpy(&tid, packet->current->fields + 2, 8);
+    }
+    if (ok) {
+        LogLine(1, kGameFile, 0x4b4,
+                L"[%s], %s; decomposed packet, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, pawnTarget:%d, pawnMoneyAmount:%I64d, feeMoneyAmount:%I64d, pawnItemCount:%d",
+                L"cache packet handler", fn, tid, b, (int)d, c, (int)e, (int)f,
+                (long long)g, (long long)h, (int)i);
+        LogLine(0, kGameFile, 0x4be,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pawnOwnerPcId:0x%I64X, economyServiceType:%d, economyServiceId:0x%I64X, pawnReason:%d, pawnTarget:%d, pawnMoneyAmount:%I64d, feeMoneyAmount:%I64d, pawnItemCount:%d",
+                L"cache packet handler", fn, tid, b, (int)d, c, (int)e, (int)f,
+                (long long)g, (long long)h, (int)i);
     }
     std::vector<unsigned char> wire;
     AppendU16(wire, 22); AppendU16(wire, 0x27);
@@ -3117,7 +3150,7 @@ bool HandleGameReportPostDetachmentExact(blood::Session* s, blood::Packet* packe
     } else if ((postKind != 0 && postKind != 1) || q2 == 0 || q3 == 0) {
         LogLine(0, kGameFile, 0x874,
                 L"[%s], %s; invalid parameter, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X, result:%s",
-                L"cache packet handler", fn, tid, (int)postKind, q2, q3, q4,
+                L"cache packet handler", fn, tid, (int)(signed char)postKind, q2, q3, q4,
                 resultFlag ? L"success" : L"fail");
         reason = 0x53;
         if (resultFlag != 1) return true;
@@ -3137,7 +3170,7 @@ bool HandleGameReportPostDetachmentExact(blood::Session* s, blood::Packet* packe
         } else {
             LogLine(0, kGameFile, 0x87f,
                     L"[%s], %s; no such pc, tid:0x%I64X, postKind:%d, pcId:0x%I64X, postId:0x%I64X, itemInstanceId:0x%I64X, result:%s",
-                    L"cache packet handler", fn, tid, (int)postKind, q2, q3, q4,
+                    L"cache packet handler", fn, tid, (int)(signed char)postKind, q2, q3, q4,
                     resultFlag ? L"success" : L"fail");
             reason = 0x54;
         }
@@ -3533,7 +3566,7 @@ bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) 
         LogLine(3, kGameFile, 0x63d,
                 L"[%s], %s; sent post capacity check failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, 2);
-        LogLine(1, kGameFile, 0x63f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x638, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
         return true;
     }
     LogLine(1, kGameFile, 0x619,
@@ -3568,7 +3601,7 @@ bool HandleGameCheckPostCapacityExact(blood::Session* s, blood::Packet* packet) 
                 L"[%s], %s; sent post capacity check failure ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, 3);
     }
-    LogLine(1, kGameFile, 0x63f, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0x638, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     return true;
 }
 
