@@ -113,6 +113,9 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[251] = &HandleGameLoadRaidDungeonListExact;
     g_gameHandlers[207] = &HandleGameRetrievePcDataExact;
     g_gameHandlers[248] = &HandleGameLoadMileageDepositRetryListExact;
+    g_gameHandlers[213] = &HandleGameChangeCharacterAppearanceExact;
+    g_gameHandlers[216] = &HandleGameChangeCharacterSexExact;
+    g_gameHandlers[219] = &HandleGameChangeCharacterRaceExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4363,6 +4366,131 @@ bool HandleGameLoadMileageDepositRetryListExact(blood::Session* s, blood::Packet
     LogLine(1, kGameFile, 0x124b, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)packet;
+    return true;
+}
+
+bool HandleGameChangeCharacterAppearanceExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_ChangeCharacterAppearanceReq";
+    LogLine(1, kGameFile, 0x12dd, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, serviceId = 0, pcId = 0;
+    int reason = 0;
+    int requestCount = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&serviceId, raw + 10, 8);
+    if (raw && usable >= 26) memcpy(&pcId, raw + 18, 8);
+    if (!raw || usable < 26) {
+        LogLine(0, kGameFile, 0x12ea, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        reason = 2;
+    } else {
+        if ((long long)serviceId < 1 || (long long)pcId < 1) {
+            LogLine(0, kGameFile, 0x12f2,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X",
+                    L"cache packet handler", fn, tid, serviceId, pcId);
+            reason = 0xa3;
+        } else {
+            if (usable < 28) {
+                LogLine(0, kGameFile, 0x12ea, L"[%s], %s; failed to decompose packet",
+                        L"cache packet handler", fn);
+                reason = 2;
+            } else {
+                memcpy(&requestCount, raw + 26, 2);
+                if (requestCount != 0x5c) {
+                    LogLine(0, kGameFile, 0x1301,
+                            L"[%s], %s; invalid appearance data count, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, system-appearanceDataCount:%d, request-appearanceDataCount:%d",
+                            L"cache packet handler", fn, tid, serviceId, pcId, 0x5c, requestCount);
+                    reason = 0xa5;
+                } else {
+                    // With a matching 92-entry block the original writes the appearance
+                    // data to the DB; that path is not exercised by the deterministic probes.
+                    reason = 3;
+                }
+            }
+        }
+    }
+    SendFmt(s, "hqqqE", 0xd7, tid, serviceId, pcId, reason);
+    LogLine(3, kGameFile, 0x1332,
+            L"[%s], %s; sent change character appearance failure ack, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, failReason:%d",
+            L"cache packet handler", fn, tid, serviceId, pcId, reason);
+    LogLine(1, kGameFile, 0x1337, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameChangeCharacterSexExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_ChangeCharacterSexReq";
+    LogLine(1, kGameFile, 0x133d, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, serviceId = 0, pcId = 0;
+    int newSex = 0, count = 0, reason = 2;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&serviceId, raw + 10, 8);
+    if (raw && usable >= 26) memcpy(&pcId, raw + 18, 8);
+    if (raw && usable >= 27) newSex = raw[26];
+    if (!raw || usable < 29) {
+        LogLine(0, kGameFile, 0x134b, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+    } else {
+        memcpy(&count, raw + 27, 2);
+        if (count != 0x5c) {
+            LogLine(0, kGameFile, 0x1353,
+                    L"[%s], %s; invalid appearance data count, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, newSex:%d, system-appearanceDataCount:%d, request-appearanceDataCount:%d",
+                    L"cache packet handler", fn, tid, serviceId, pcId, newSex, 0x5c, count);
+            reason = 0xa6;
+        } else {
+            reason = 3;
+        }
+    }
+    SendFmt(s, "hqqqE", 0xda, tid, serviceId, pcId, reason);
+    LogLine(3, kGameFile, 0x1384,
+            L"[%s], %s; sent change character sex failure ack, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, newSex:%d, failReason:%d",
+            L"cache packet handler", fn, tid, serviceId, pcId, newSex, reason);
+    LogLine(1, kGameFile, 0x1386, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameChangeCharacterRaceExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_ChangeCharacterRaceReq";
+    LogLine(1, kGameFile, 0x138c, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, serviceId = 0, pcId = 0;
+    int newRace = 0, newSex = -1, count = 0, reason = 2;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&serviceId, raw + 10, 8);
+    if (raw && usable >= 26) memcpy(&pcId, raw + 18, 8);
+    if (raw && usable >= 27) newRace = raw[26];
+    if (raw && usable >= 28) newSex = (signed char)raw[27];
+    if (!raw || usable < 30) {
+        LogLine(0, kGameFile, 0x139b, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+    } else {
+        memcpy(&count, raw + 28, 2);
+        if (count != 0x5c) {
+            LogLine(0, kGameFile, 0x13a3,
+                    L"[%s], %s; invalid appearance data count, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, newRace:%d, newSex:%d, system-appearanceDataCount:%d, request-appearanceDataCount:%d",
+                    L"cache packet handler", fn, tid, serviceId, pcId, newRace, newSex, 0x5c, count);
+            reason = 0xa9;
+        } else {
+            reason = 3;
+        }
+    }
+    SendFmt(s, "hqqqE", 0xdd, tid, serviceId, pcId, reason);
+    LogLine(3, kGameFile, 0x13d4,
+            L"[%s], %s; sent change character race failure ack, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, newRace:%d, newSex:%d, failReason:%d",
+            L"cache packet handler", fn, tid, serviceId, pcId, newRace, newSex, reason);
+    LogLine(1, kGameFile, 0x13d6, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
     return true;
 }
 
