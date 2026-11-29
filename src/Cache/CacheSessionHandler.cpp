@@ -5,6 +5,7 @@
 #include "CacheDB.h"
 #include "CacheReplyAssembly.h"
 #include "CacheGeneratedHandlers.h"
+#include "CacheProcTable.h"
 #include "../BloodLib/PacketBuffer.h"
 #include "../BloodLib/PacketFormat.h"
 
@@ -3165,14 +3166,89 @@ bool HandleGameUpdateGuildLevelExact(blood::Session* s, blood::Packet* packet) {
 
 bool HandleGameUpdateSeasonGuildCombatRecordExact(blood::Session* s, blood::Packet* packet) {
     const wchar_t* fn = L"HandleCacheGame_UpdateSeasonContentsGuildCombatRecordReq";
-    LogLine(1, kGameFile, 0xb69, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    // The request is a three-step repeat-format decomposition; short or
-    // malformed payloads fail step 2 and the original sends no reply.
-    LogLine(0, L"JobContext.cpp", 0x1615,
-            L"[%s], %s; failed to decompose update season contents guild combat record packet (step2)",
-            L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::Initialize");
-    LogLine(1, kGameFile, 0xb77, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-    (void)s; (void)packet;
+    LogLine(1, kGameFile, 0xb69, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    size_t sz = packet && packet->current ? (size_t)packet->current->size : 0;
+    auto read = [&](size_t off, void* dst, size_t n) -> bool {
+        if (!raw || off + n > sz) return false;
+        memcpy(dst, raw + off, n);
+        return true;
+    };
+    blood::u64 guildId = 0;
+    unsigned char isInsert = 0, type = 0, useRanking = 0;
+    short schedule = 0;
+    int scores[6] = {0};
+    if (!read(2, &guildId, 8) || !read(10, &isInsert, 1) || !read(11, &type, 1) ||
+        !read(12, &schedule, 2) || !read(14, scores, 24)) {
+        LogLine(0, L"JobContext.cpp", 0x1615,
+                L"[%s], %s; failed to decompose update season contents guild combat record packet (step2)",
+                L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::Initialize");
+        LogLine(1, kGameFile, 0xb77, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    read(38, &useRanking, 1);
+    LogLine(1, L"JobContext.cpp", 0x1629,
+            L"[%s], %s; decomposed packet, guildId:0x%I64X, isInsert:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, useRanking:%d, defaultPrimaryScore:%d, primaryScore:%d, secondaryScore:%d",
+            L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::Initialize",
+            guildId, (int)isInsert, (int)(signed char)type, (int)schedule, (int)useRanking,
+            scores[0], scores[1], scores[2]);
+    int failReason = 0;
+    bool bad = (long long)guildId == 0 || (signed char)type < 1 || schedule < 1;
+    for (int i = 0; i < 6; ++i) if (scores[i] < 0) bad = true;
+    if (bad) {
+        LogLine(0, L"JobContext.cpp", 0x1652,
+                L"[%s], %s; invalid parameter, guildId:0x%I64X, seasonContentsType:%d, seasonContentsScheduleNumber:%d",
+                L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::verifyParameter",
+                guildId, (int)(signed char)type, (int)schedule);
+        failReason = 4;
+    }
+    const char* sql = NULL;
+    if (!failReason) {
+        sql = FindProcSql(useRanking
+            ? (isInsert ? "usp_InsertSeasonContentsGuildCombatRecordWithRanking"
+                        : "usp_UpdateSeasonContentsGuildCombatRecordWithRanking")
+            : (isInsert ? "usp_InsertSeasonContentsGuildCombatRecord"
+                        : "usp_UpdateSeasonContentsGuildCombatRecord"));
+        std::vector<DbParam> params;
+        DbParam p; p.kind = 0; p.num = 0; p.text = NULL;
+        params.push_back(p);
+        p.num = (long long)guildId; params.push_back(p);
+        p.num = (signed char)type; params.push_back(p);
+        p.num = schedule; params.push_back(p);
+        for (int i = 0; i < 6; ++i) { p.num = scores[i]; params.push_back(p); }
+        int ret = sql ? CacheDB_CallProcGeneric(sql, params) : 1;
+        if (ret != 0) {
+            failReason = 3;
+            LogLine(0, L"JobContext.cpp", 0x167b,
+                    L"[%s], %s; failed to %s season contents guild combat record, dbRetValue:%d, guildId:0x%I64X, isInsert:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, useRanking:%d, defaultPrimaryScore:%d, primaryScore:%d, secondaryScore:%d",
+                    L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::handleJob",
+                    isInsert ? L"insert" : L"update", ret, guildId, (int)isInsert,
+                    (int)(signed char)type, (int)schedule, (int)useRanking,
+                    scores[0], scores[1], scores[2]);
+        } else {
+            LogLine(1, L"JobContext.cpp", 0x1697,
+                    L"[%s], %s; succeeded to update season contents guild combat record",
+                    L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::handleJob");
+        }
+    }
+    if (failReason) {
+        SendFmt(s, "hqcE", 0x6a, guildId, type, (short)failReason);
+        LogLine(3, L"JobContext.cpp", 0x1641,
+                L"[%s], %s; sent update season contents guild combat recoord failure ack, guildId:0x%I64X, isInsert:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, useRanking:%d, defaultPrimaryScore:%d, primaryScore:%d, secondaryScore:%d, failReason:%d",
+                L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::ReplyFailure",
+                guildId, (int)isInsert, (int)(signed char)type, (int)schedule,
+                (int)useRanking, scores[0], scores[1], scores[2], failReason);
+    } else {
+        SendFmt(s, "hqcqq", 0x69, guildId, type, 0LL, 0LL);
+        LogLine(3, kGameFile, 0x696,
+                L"[%s], %s; sent update season contents guild combat record success ack",
+                L"cache packet handler", fn);
+    }
+    LogLine(1, kGameFile, 0xb77, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
     return true;
 }
 

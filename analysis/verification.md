@@ -175,6 +175,7 @@ Raw output: `analysis/e2e_result.md`.
 | cmd25 SeasonContentsTimeAttackRecord.BestRecordDetail | variable-length wide string near 18645/18796 | now recomposed with dynamic section length and shifted offsets; 0 diffs for 1-, 3-, 4-, 29-, 32-char strings on either/both rows |
 | Handler log parity | 27+ commands incl. all of the above plus DeleteCacheNotify (11) and UnloadCacheNotify (15); also verified with C-record and UTF-16-name payload shapes | logcheck.py/logbatch.py: SAME for all listed; fixed shared ODBC diagnostic argument order, signed postKind in logs, 10-field RegisterPawn decompose, and deferred season-schedule validation log |
 | RestorePawn (49) repeat block | multi-valid (3 entries), mixed valid/invalid, type 7/8 boundary, count=0 | now models the `hqqCcqQ;` repeat loop (10-byte entries, signed validation, per-entry logs, success ack after all entries); all five payload shapes SAME for reply and logs |
+| UpdateSeasonGuildCombatRecord (104) valid path | 89-byte minimal payload, insert branch | full parse, validation, 9-param proc call, 0x69/0x6a replies and JobContext logs; reply+log+DB state SAME (cmp104.py, logdiff104.py) |
 
 ## Known scope limits
 
