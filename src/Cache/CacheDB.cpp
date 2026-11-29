@@ -218,6 +218,10 @@ int CacheDB_CallProcGeneric(const char* sql, const std::vector<DbParam>& params)
     int ret = -1;
     SQLLEN retInd = 0;
     std::vector<SQLLEN> inds(params.size() + 1, 0);
+    // SQLBindParameter retains the pointer until SQLExecute, so every integer argument
+    // needs its own stable storage (a loop-local reused slot would bind them all to the
+    // final value).
+    std::vector<long long> values(params.size() + 1, 0);
     do {
         SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
         if (!RcOk(rc)) break;
@@ -240,10 +244,10 @@ int CacheDB_CallProcGeneric(const char* sql, const std::vector<DbParam>& params)
                                       SQL_C_WCHAR, SQL_WVARCHAR, 0, 0,
                                       (SQLPOINTER)p.text, len, &inds[i]);
             } else {
-                long long value = p.num;
+                values[i] = p.num;
                 rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(i + 1), SQL_PARAM_INPUT,
-                                      SQL_C_SBIGINT, SQL_BIGINT, sizeof(value), 0,
-                                      &value, sizeof(value), &inds[i]);
+                                      SQL_C_SBIGINT, SQL_BIGINT, sizeof(values[i]), 0,
+                                      &values[i], sizeof(values[i]), &inds[i]);
             }
             if (!RcOk(rc)) break;
         }
