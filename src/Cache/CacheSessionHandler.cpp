@@ -128,6 +128,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[257] = &HandleGameUpdateRaidDungeonExact;
     g_gameHandlers[263] = &HandleGameRecoverUncompletedWeaponAppearanceExact;
     g_gameHandlers[272] = &HandleGameRetryTakeRankingRewardExact;
+    g_gameHandlers[275] = &HandleGameLoadSeasonContentsRankingLogListExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4904,6 +4905,71 @@ bool HandleGameRetryTakeRankingRewardExact(blood::Session* s, blood::Packet* pac
     }
     LogLine(1, kGameFile, 0x158a, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameLoadSeasonContentsRankingLogListExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_LoadSeasonContentsRankingLogListReq";
+    LogLine(1, kGameFile, 0x1591, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 gameTid = 0, pcId = 0;
+    if (raw && usable >= 10) memcpy(&gameTid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&pcId, raw + 10, 8);
+    int reason = 0;
+    if (!raw || usable < 18) {
+        if (raw && usable > 2) LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, kGameFile, 0x159b, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        reason = 2;
+    } else {
+        LogLine(1, kGameFile, 0x15a0,
+                L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, gameTid, pcId);
+        if ((long long)pcId < 1) {
+            LogLine(0, kGameFile, 0x15a4,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X",
+                    L"cache packet handler", fn, gameTid, pcId);
+            reason = 0xbf;
+        } else {
+            int ret = CacheDB_LoadSeasonContentsRankingLog((long long)pcId);
+            if (ret != 0) {
+                LogLine(0, L"JobContext.cpp", 0x1377,
+                        L"[%s], %s; failed to load season contents ranking log, dbRetValue:%d, pcId:0x%I64X",
+                        L"job context", L"LoadSeasonContentsRankingLogJob::handleJob", ret, pcId);
+                reason = 3;
+            }
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqqE", 0x115, gameTid, pcId, reason);
+        LogLine(3, kGameFile, 0x15cf,
+                L"[%s], %s; sent load season contents ranking log list fail ack, gameTid:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, gameTid, pcId, reason);
+        LogLine(1, kGameFile, 0x15d1, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+    } else {
+        unsigned char body[24] = {0};
+        body[0] = 0x14; body[1] = 0x01; body[2] = 18;
+        for (int i = 0; i < 8; ++i) body[6 + i] = (unsigned char)(gameTid >> (8 * i));
+        for (int i = 0; i < 8; ++i) body[14 + i] = (unsigned char)(pcId >> (8 * i));
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = sizeof(body) + 2;
+            memcpy(buf->Fields(), body, sizeof(body));
+            buf->next = NULL;
+            pkt.first = pkt.last = pkt.current = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(3, kGameFile, 0x15c7,
+                L"[%s], %s; sent load season contents ranking log list ok ack, gameTid:0x%I64X, pcId:0x%I64X",
+                L"cache packet handler", fn, gameTid, pcId);
+        LogLine(1, kGameFile, 0x15c9, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+    }
     (void)s;
     return true;
 }

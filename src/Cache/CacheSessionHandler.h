@@ -93,6 +93,7 @@ bool HandleGameFailMileageDepositNotifyExact(blood::Session*, blood::Packet*);
 bool HandleGameUpdateRaidDungeonExact(blood::Session*, blood::Packet*);
 bool HandleGameRecoverUncompletedWeaponAppearanceExact(blood::Session*, blood::Packet*);
 bool HandleGameRetryTakeRankingRewardExact(blood::Session*, blood::Packet*);
+bool HandleGameLoadSeasonContentsRankingLogListExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);

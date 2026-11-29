@@ -196,6 +196,7 @@ Raw output: `analysis/e2e_result.md`.
 | UpdateRaidDungeon (257) | `"hqicq"` with DB failure, short packet, seeded `RaidDungeon` row | `usp_UpdateRaidDungeon` wrapper; failure reply+log SAME, success log+DB state SAME (cmp_raid.py); original's success ack contains an uninitialised trailing qword (varies per run), so byte-exact success parity is impossible — ours sends 0 |
 | RecoverUncompletedWeaponAppearanceChange (263) | `"hqq"` success (empty repair list), invalid pc, short packet | exact 0x108/0x109 replies and JobContext/CachePacketHandler logs; reply+log SAME |
 | RetryTakeRankingReward (272) | `"hqq"` success (no incomplete rewards), invalid pc, negative pc DB failure, short packet | `usp_LoadIncompletionSeasonContentsRankingReward` wrapper with exact CacheDB/JobContext logs; reply+log SAME |
+| LoadSeasonContentsRankingLogList (275) | `"hqq"` success (empty list), invalid pc, short packet | `usp_LoadSeasonContentsRankingLog` wrapper; header-only 0x114 reply, 0x115 failure ack and exact logs; reply+log SAME |
 
 ## Known scope limits
 

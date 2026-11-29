@@ -93,6 +93,7 @@ bool CacheDB_BindRaidDungeon(long long dataId, int progressStep, long long expir
 int CacheDB_UpdateMileageDepositState(bool fail, long long id, long long no);
 int CacheDB_UpdateRaidDungeon(long long id, int progressStep);
 int CacheDB_LoadIncompletionSeasonContentsRankingReward(long long pcId);
+int CacheDB_LoadSeasonContentsRankingLog(long long pcId);
 struct DbTimestamp { short year; unsigned short month, day, hour, minute, second; unsigned int fraction; };
 struct ContractGuildUniformPayment { int itemDataId; short itemLevel; int itemAmount; };
 // sub_32660 CacheDB__ContractGuildUniform: 122 ODBC placeholders (1 return + 121 args).
