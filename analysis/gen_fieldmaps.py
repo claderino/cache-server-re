@@ -26,6 +26,10 @@ SECTIONS = [
     ("Grocery", "GroceryProperty", 7801, 29, 3377, 39, 100),
     ("Grocery2", "GroceryProperty", 10070, 29, 7277, 39, 2),
     ("Gem", "GemProperty", 7801, 72, 7358, 82, 14),
+    # NOTE: generated Quest field offsets for mission fields 3..5 are ambiguous when
+    # the flag/value bytes are both 1; the corrected hand-verified values are in
+    # src/Cache/CacheCharFieldMaps.h (29/32/36/39/43/46). Do not overwrite them by
+    # regenerating without re-running analysis/lc_mutate.py mutation proofs.
     ("Quest", "QuestProperty", 0, 121, 8509, 131, 23),
     ("AccessoryA", "AccessoryProperty", 7801, 64, 13002, 74, 27),
     ("AccessoryB", "AccessoryProperty", 10070, 64, 15000, 74, 19),
