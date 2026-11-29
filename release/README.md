@@ -42,10 +42,13 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
   to the original copy running on separate test ports (`..\analysis\e2e_result.md`).
 - Live e2e on offsets 20301/20302 with `BlGame01_RE`: **6/6 PASS**
   (`..\tests\e2e\e2e_client.py`).
-- Deterministic oracle batch: **119/119 PASS**, including byte-exact frames for
-  RestorePawn (49), UpdateSeasonGuildCombatRecord (104), AbandonGuildUniform (179),
-  LoadUncompletedWarehouseItemAcquisition (204) and ContractGuildUniform (173)
-  (`..\tests\e2e\oracle_batch.py`).
+- Deterministic oracle batch: **137/137 PASS**, including byte-exact frames for
+  RestorePawn (49), UpdateSeasonGuildCombatRecord (104), AbandonGuildUniform (173/179),
+  LoadUncompletedWarehouseItemAcquisition (204), RetrievePcData (207),
+  ChangeCharacterAppearance/Sex/Race (213/216/219), PreLoadSeasonContentsCombatRecord (225),
+  RetrieveClosetItemInfoForTaking (231), RenameCharacter (222),
+  LoadCharacterMileageDepositRetryList (245), LoadMileageDepositRetryList (248) and
+  LoadRaidDungeonList (251) (`..\tests\e2e\oracle_batch.py`).
 - DB-backed command differential against the original copy: **5/5 byte-identical**
   replies for `RetrieveBuilderRight` (success + not-found), `RetrievePostCount`
   (invalid pc + uncached pc) and `CheckPostCapacity` (`..\tests\e2e\db_diff.ps1`).
