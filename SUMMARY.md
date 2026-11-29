@@ -1,56 +1,68 @@
-# CacheDaemon reconstruction — SUMMARY
+# SUMMARY — CacheDaemon reconstruction
 
 ## What the original is
 
-`D:\service\CacheDaemon01\bin\CacheDaemon.exe` (NCSoft Blade & Soul, Garena `210GRN`
-build, resource version 0.0.210.828, x64, VS2010 CRT) is the in-memory player/character
-cache daemon. It listens on TCP 20201 (game cache API) and 20202 (economy relay),
-talks to `BlGame01` on SQL Server through 285 stored procedures, and keeps character,
-guild, post, pawn, season-contents, craft and warehouse state cached for GameDaemon.
-Publisher code is 7 (`garena`), world cluster/world id 7801.
+`D:\service\CacheDaemon01\bin\CacheDaemon.exe` (Blade & Soul Cache Daemon,
+service 0.0.210.828 / publisher Garena) is the DB-backed cache server for the
+game daemons. A private copy under `analysis/orig/` is the behavioural oracle.
+
+The shipped `release/bin/cached.config.xml` is byte-identical to production
+(SHA256 `6F5ABD12AF90CB3ADAA9FCADBC301F867EE8CF24A82B07E91E3D97FA20F73C73`)
+and points at the production ports/DB, so the release is self-locating in the
+production layout. Test instances use offsets 20301/20302 and the private
+`BlGame01_RE` database; production PID 1972 and ports 20201/20202 are never touched.
 
 ## How it was reverse engineered
 
-1. Read-only `ReadProcessMemory` dump of the live process (PID 1972) rebuilt into
-   `analysis/mem/CacheDaemon.mem.exe` — the on-disk `.text`/`.rdata` sections have raw
-   size 0 (custom `.bns0/.bns1` packer).
-2. Ghidra 12.2 headless decompilation of all 2,694 functions into
-   `analysis/decomp/{app,daemon,net,cache,db,handler,framework}.c` (801 recovered names).
-3. Command tables recovered directly from the dumped image:
-   game table at RVA `0x197858` (commands 1..205), economy/gate table at `0x198f10`
-   (commands 1..9); see `analysis/command_tables.txt` and `find_handlers_table.py`.
-4. Runtime evidence: `analysis/runtime_report.md` (ports, logs, DB, publisher, world id).
-   Exact version table captured by running a *copy* of the original with `--version`
-   (`analysis/orig/version_stdout.txt`); production install was never run or modified.
-5. Reused the proven BloodLib framework and the XmlReader/bsConsole DLL projects from
-   the already-reconstructed `ranking` / `achievement` siblings.
+1. Read-only Ghidra decomps in `analysis/decomp/{handler,framework,db,unknown}.c`
+   are the source of truth for wire formats, log file/line/level/tag, reason
+   codes and stored-procedure binding order.
+2. The packed image was snapshotted read-only (`analysis/mem/image.raw`) to
+   recover literal format strings (e.g. `hqiq`, `hqqhhQhhcccc…`) and the
+   65536-entry game handler table (raw u16 index, no upper-bound check).
+3. Raw wire + normalized log + DB-state differentials against the private
+   original on 20401/20402, restoring `BlGame01_RE` between runs for any
+   DB-mutating case. See `analysis/verification.md` for the matrix.
 
-## Reconstruction layout (`C:\serverside_re\cache`)
+## Implementation
 
-- `src/BloodLib` — IOCP network, packets, logging, threads/timers, config, ODBC glue.
-- `src/Cache` — daemon lifecycle/CLI, config, CacheDB (ODBC pool + procs),
-  packet/session handlers with the original command tables and log strings, glue.
-- `src/DataReader` — shared data readers (unused by CacheDaemon but kept for parity).
-- `build.bat`, `XmlReader_sv64/`, `bsConsole_sv64/` — MSVC 14.44 `/MT /O2 /std:c++17`.
-- `release/` — ready-to-run folder with the reconstructed exe, byte-identical config,
-  companion DLLs, test cert template and launcher.
+```
+src/BloodLib/          IOCP, packets, logging, ODBC, console (reused from siblings)
+src/Cache/
+  CacheSessionHandler.cpp    exact overrides installed in g_gameHandlers[cmd]
+  CacheGeneratedHandlers.cpp  generated fallbacks (1..200, every 3rd cmd)
+  CacheReplyAssembly.cpp     cmd25 DB-driven composition + 5-frame fragmentation
+  CacheProcTable.cpp         266 ODBC {?=CALL …} strings
+release/bin/           CacheDaemon.exe + byte-identical config + original DLLs
+```
 
-Run: `build\CacheDaemon.exe [--text] [--conf=<dir>]`; `--version` prints the component table.
+## Build & run
 
-## Verification
+```
+cd C:\serverside_re\cache && .\build.bat        -> build\CacheDaemon.exe
+release\bin\start.bat [ --conf=<dir> ]          -> production or private config
+release\bin\CacheDaemon.exe --version            -> exact 33-line table
+```
 
-- `--version`: byte-identical to the original (33 lines, 0 differences).
-- Startup log lines match the original's file, line, level, tag, function and text.
-- E2E on test ports 20301/20302 with `BlGame01_RE`: 8/8 PASS.
-- Oracle differential on a copy of the original binary (20401/20402): hello/gate replies
-  byte-identical; startup logs 13/13 identical after normalization; all handshake
-  handler log lines present verbatim.
-- All 69 populated game commands resolve to handlers; 248 stored procedures extracted
-  from `db.c` are in the generated proc table (see `analysis/e2e_result.md`).
-  Production ports and DB were never touched.
+## Verification (evidence, not claims)
 
-## Safety
+* `--version`: byte-identical (33 lines).
+* Deterministic oracle batch: **155/155 PASS** (`tests/e2e/oracle_batch.py`).
+* LoadCharacter (cmd 25): **19,030 B, md5 `353ebe7886fd55ecc1f0108870b249ff`**.
+* E2E: **6/6 PASS**; `release/bin/CacheDaemon.exe` SHA256 equals `build/`.
+* DB-state parity with a restore between daemons: pawn, uniform, mileage,
+  raid-dungeon and duel-bot-score handlers (`analysis/cmp*.py`).
+* Controlled DB mutation proves many cmd25 fields track live data, including
+  QuestProperty mission fields 1..5 after correcting `kFields_Quest`.
 
-`D:\service` was read-only throughout; the live production PID 1972 was left running.
-Tests used offset ports and a restored copy `BlGame01_RE`. No credentials appear in
-this repository (the production cert file is referenced by path only).
+## Scope decisions (observable equivalence)
+
+The criterion used here and in the sibling reconstructions is **observable**
+equivalence: CLI, startup/wire/log behaviour and DB side effects that the
+original actually exposes. Byte-verified items are listed in
+`analysis/verification.md`. Best-effort items, unported procedures and
+nondeterministic fields are listed in `TODO.md`; they are not presented as
+verified parity.
+
+`D:\service` was read-only. Only private test daemons were started/stopped,
+identified by path; production PID 1972 was never touched.

@@ -296,6 +296,16 @@ CASES = {
         '1600150102000000000000000000000000000000bf00'),
     'load_ranking_log_short': (275, lambda: struct.pack('<Q', 2),
         '16001501020000000000000000000000000000000200'),
+    'update_duel_bot_score_update': (285,
+        lambda: struct.pack('<QQ', 2, 171) + struct.pack('<hh', 1, 1) + bytes([0]) +
+                struct.pack('<hh', 6, 3) + bytes(range(1, 21)),
+        '0c001e010200000000000000'),
+    'update_duel_bot_score_invalid': (285,
+        lambda: struct.pack('<QQ', 2, 0) + struct.pack('<hh', 1, 1) + bytes([0]) +
+                struct.pack('<hh', 6, 3) + bytes(range(1, 21)),
+        '0e001f010200000000000000c300'),
+    'update_duel_bot_score_short': (285,
+        lambda: struct.pack('<QQ', 2, 171) + struct.pack('<hh', 1, 1), 'NONE'),
     'deposit_guild_bank_manager_proc_fail': (143,
         lambda: struct.pack('<QQ', 2, 171) + wstr('TestGuild') + struct.pack('<I', 1),
         '160091000200000000000000ab000000000000000300'),

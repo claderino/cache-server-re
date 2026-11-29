@@ -691,6 +691,57 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     return ret;
 }
 
+int CacheDB_UpdateDuelBotTrainingRoomScore(bool isInsert, long long pcId, short version,
+                                           short job, const unsigned char* grades) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[24] = {0};
+    const wchar_t* fn = isInsert ? L"CacheDB::InsertDuelBotTrainingRoomScore"
+                                 : L"CacheDB::UpdateDuelBotTrainingRoomScore";
+    const char* sql = isInsert
+        ? "{?=CALL dbo.usp_InsertDuelBotTrainingRoomScore(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}"
+        : "{?=CALL dbo.usp_UpdateDuelBotTrainingRoomScore(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}";
+    unsigned char g[20];
+    memcpy(g, grades, 20);
+    short v = version, j = job;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(v), 0, &v, sizeof(v), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(j), 0, &j, sizeof(j), &ind[3]);
+        if (!RcOk(rc)) break;
+        for (int i = 0; i < 20; ++i) {
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(5 + i), SQL_PARAM_INPUT,
+                                  SQL_C_STINYINT, SQL_SMALLINT, 1, 0,
+                                  &g[i], 1, &ind[4 + i]);
+            if (!RcOk(rc)) break;
+        }
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, isInsert ? 0x2493 : 0x2456,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", fn, ret);
+            break;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_LoadSeasonContentsRankingLog(long long pcId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return -1;

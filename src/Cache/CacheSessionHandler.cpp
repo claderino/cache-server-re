@@ -129,6 +129,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[263] = &HandleGameRecoverUncompletedWeaponAppearanceExact;
     g_gameHandlers[272] = &HandleGameRetryTakeRankingRewardExact;
     g_gameHandlers[275] = &HandleGameLoadSeasonContentsRankingLogListExact;
+    g_gameHandlers[285] = &HandleGameUpdateDuelBotTrainingRoomScoreExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4971,6 +4972,51 @@ bool HandleGameLoadSeasonContentsRankingLogListExact(blood::Session* s, blood::P
                 L"cache packet handler", fn);
     }
     (void)s;
+    return true;
+}
+
+bool HandleGameUpdateDuelBotTrainingRoomScoreExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_UpdateDuelBotTrainingRoomScoreReq";
+    LogLine(1, kGameFile, 0x1624, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, pcId = 0; short version = 0, job = 0; unsigned char isInsert = 0;
+    unsigned char grades[20] = {0};
+    if (raw && usable >= 10) { memcpy(&tid, raw + 2, 8); memcpy(&pcId, raw + 10, 8); }
+    if (raw && usable >= 20) { memcpy(&version, raw + 18, 2); memcpy(&job, raw + 20, 2); }
+    if (raw && usable >= 23) isInsert = raw[22];
+    if (raw && usable >= 47) memcpy(grades, raw + 27, 20);
+    if (!raw || usable < 47) {
+        if (raw && usable > 2) LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, L"JobContext.cpp", 0x1891, L"[%s], %s; failed to decompose update duel bot training room score packet", L"job context", L"UpdateDuelBotTrainingRoomScoreJob::Initialize");
+        LogLine(1, kGameFile, 0x1632, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, L"JobContext.cpp", 0x18a8, L"[%s], %s; decomposed packet, pcId:0x%I64X, duelBotTrainingRoomVersion: %d, DuelBotJob: %doppositionDuelBotGrade1_Achievement: %d, oppositionDuelBotGrade1_Reward: %d, oppositionDuelBotGrade2_Achievement: %d, oppositionDuelBotGrade2_Reward: %d, oppositionDuelBotGrade3_Achievement: %d, oppositionDuelBotGrade3_Reward: %d, oppositionDuelBotGrade4_Achievement: %d, oppositionDuelBotGrade4_Reward: %d, oppositionDuelBotGrade5_Achievement: %d, oppositionDuelBotGrade5_Reward: %d, oppositionDuelBotGrade6_Achievement: %d, oppositionDuelBotGrade6_Reward: %d, oppositionDuelBotGrade7_Achievement: %d, oppositionDuelBotGrade7_Reward: %d, oppositionDuelBotGrade8_Achievement: %d, oppositionDuelBotGrade8_Reward: %d, oppositionDuelBotGrade9_Achievement: %d, oppositionDuelBotGrade9_Reward: %d, oppositionDuelBotGrade10_Achievement: %d, oppositionDuelBotGrade10_Reward: %d", L"job context", L"UpdateDuelBotTrainingRoomScoreJob::Initialize", pcId, version, job, (int)grades[0], (int)grades[1], (int)grades[2], (int)grades[3], (int)grades[4], (int)grades[5], (int)grades[6], (int)grades[7], (int)grades[8], (int)grades[9], (int)grades[10], (int)grades[11], (int)grades[12], (int)grades[13], (int)grades[14], (int)grades[15], (int)grades[16], (int)grades[17], (int)grades[18], (int)grades[19]);
+    int reason = 0; bool dbFail = false; int dbRet = 0;
+    if (pcId == 0 || version < 0 || job < 0) {
+    LogLine(0, L"JobContext.cpp", 0x18c9, L"[%s], %s; invalid parameter, pcId:0x%I64X, duelBotTrainingRoomVersion: %d, DuelBotJob: %doppositionDuelBotGrade1_Achievement: %d, oppositionDuelBotGrade1_Reward: %d, oppositionDuelBotGrade2_Achievement: %d, oppositionDuelBotGrade2_Reward: %d, oppositionDuelBotGrade3_Achievement: %d, oppositionDuelBotGrade3_Reward: %d, oppositionDuelBotGrade4_Achievement: %d, oppositionDuelBotGrade4_Reward: %d, oppositionDuelBotGrade5_Achievement: %d, oppositionDuelBotGrade5_Reward: %d, oppositionDuelBotGrade6_Achievement: %d, oppositionDuelBotGrade6_Reward: %d, oppositionDuelBotGrade7_Achievement: %d, oppositionDuelBotGrade7_Reward: %d, oppositionDuelBotGrade8_Achievement: %d, oppositionDuelBotGrade8_Reward: %d, oppositionDuelBotGrade9_Achievement: %d, oppositionDuelBotGrade9_Reward: %d, oppositionDuelBotGrade10_Achievement: %d, oppositionDuelBotGrade10_Reward: %d", L"job context", L"UpdateDuelBotTrainingRoomScoreJob::verifyParameter", pcId, version, job, (int)grades[0], (int)grades[1], (int)grades[2], (int)grades[3], (int)grades[4], (int)grades[5], (int)grades[6], (int)grades[7], (int)grades[8], (int)grades[9], (int)grades[10], (int)grades[11], (int)grades[12], (int)grades[13], (int)grades[14], (int)grades[15], (int)grades[16], (int)grades[17], (int)grades[18], (int)grades[19]);
+        reason = 0xc3;
+    } else {
+        dbRet = CacheDB_UpdateDuelBotTrainingRoomScore(isInsert == 1, (long long)pcId, version, job, grades);
+        if (dbRet == 0) {
+    LogLine(1, L"JobContext.cpp", 0x18e9, L"[%s], %s; succeeded to update duel bot training room score, pcId:0x%I64X, duelBotTrainingRoomVersion: %d, DuelBotJob: %doppositionDuelBotGrade1_Achievement: %d, oppositionDuelBotGrade1_Reward: %d, oppositionDuelBotGrade2_Achievement: %d, oppositionDuelBotGrade2_Reward: %d, oppositionDuelBotGrade3_Achievement: %d, oppositionDuelBotGrade3_Reward: %d, oppositionDuelBotGrade4_Achievement: %d, oppositionDuelBotGrade4_Reward: %d, oppositionDuelBotGrade5_Achievement: %d, oppositionDuelBotGrade5_Reward: %d, oppositionDuelBotGrade6_Achievement: %d, oppositionDuelBotGrade6_Reward: %d, oppositionDuelBotGrade7_Achievement: %d, oppositionDuelBotGrade7_Reward: %d, oppositionDuelBotGrade8_Achievement: %d, oppositionDuelBotGrade8_Reward: %d, oppositionDuelBotGrade9_Achievement: %d, oppositionDuelBotGrade9_Reward: %d, oppositionDuelBotGrade10_Achievement: %d, oppositionDuelBotGrade10_Reward: %d", L"job context", L"UpdateDuelBotTrainingRoomScoreJob::handleJob", pcId, version, job, (int)grades[0], (int)grades[1], (int)grades[2], (int)grades[3], (int)grades[4], (int)grades[5], (int)grades[6], (int)grades[7], (int)grades[8], (int)grades[9], (int)grades[10], (int)grades[11], (int)grades[12], (int)grades[13], (int)grades[14], (int)grades[15], (int)grades[16], (int)grades[17], (int)grades[18], (int)grades[19]);
+        } else {
+            dbFail = true; reason = 3;
+            LogLine(0, L"JobContext.cpp", isInsert == 1 ? 0x18da : 0x18e3,
+                L"[%s], %s; failed to %s duel bot training room score, dbRetValue:%d, pcId:0x%I64X, duelBotTrainingRoomVersion: %d, DuelBotJob: %doppositionDuelBotGrade1_Achievement: %d, oppositionDuelBotGrade1_Reward: %d, oppositionDuelBotGrade2_Achievement: %d, oppositionDuelBotGrade2_Reward: %d, oppositionDuelBotGrade3_Achievement: %d, oppositionDuelBotGrade3_Reward: %d, oppositionDuelBotGrade4_Achievement: %d, oppositionDuelBotGrade4_Reward: %d, oppositionDuelBotGrade5_Achievement: %d, oppositionDuelBotGrade5_Reward: %d, oppositionDuelBotGrade6_Achievement: %d, oppositionDuelBotGrade6_Reward: %d, oppositionDuelBotGrade7_Achievement: %d, oppositionDuelBotGrade7_Reward: %d, oppositionDuelBotGrade8_Achievement: %d, oppositionDuelBotGrade8_Reward: %d, oppositionDuelBotGrade9_Achievement: %d, oppositionDuelBotGrade9_Reward: %d, oppositionDuelBotGrade10_Achievement: %d, oppositionDuelBotGrade10_Reward: %d",
+                L"job context", L"UpdateDuelBotTrainingRoomScoreJob::handleJob", isInsert == 1 ? L"insert" : L"update", dbRet, pcId, version, job, (int)grades[0], (int)grades[1], (int)grades[2], (int)grades[3], (int)grades[4], (int)grades[5], (int)grades[6], (int)grades[7], (int)grades[8], (int)grades[9], (int)grades[10], (int)grades[11], (int)grades[12], (int)grades[13], (int)grades[14], (int)grades[15], (int)grades[16], (int)grades[17], (int)grades[18], (int)grades[19]);
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqE", 0x11f, tid, reason);
+    LogLine(3, L"JobContext.cpp", 0x18c0, L"[%s], %s; sent update duel bot training room score failure ack, pcId:0x%I64X, duelBotTrainingRoomVersion: %d, DuelBotJob: %doppositionDuelBotGrade1_Achievement: %d, oppositionDuelBotGrade1_Reward: %d, oppositionDuelBotGrade2_Achievement: %d, oppositionDuelBotGrade2_Reward: %d, oppositionDuelBotGrade3_Achievement: %d, oppositionDuelBotGrade3_Reward: %d, oppositionDuelBotGrade4_Achievement: %d, oppositionDuelBotGrade4_Reward: %d, oppositionDuelBotGrade5_Achievement: %d, oppositionDuelBotGrade5_Reward: %d, oppositionDuelBotGrade6_Achievement: %d, oppositionDuelBotGrade6_Reward: %d, oppositionDuelBotGrade7_Achievement: %d, oppositionDuelBotGrade7_Reward: %d, oppositionDuelBotGrade8_Achievement: %d, oppositionDuelBotGrade8_Reward: %d, oppositionDuelBotGrade9_Achievement: %d, oppositionDuelBotGrade9_Reward: %d, oppositionDuelBotGrade10_Achievement: %d, oppositionDuelBotGrade10_Reward: %d, failReason:%d", L"job context", L"UpdateDuelBotTrainingRoomScoreJob::ReplyFailure", pcId, version, job, (int)grades[0], (int)grades[1], (int)grades[2], (int)grades[3], (int)grades[4], (int)grades[5], (int)grades[6], (int)grades[7], (int)grades[8], (int)grades[9], (int)grades[10], (int)grades[11], (int)grades[12], (int)grades[13], (int)grades[14], (int)grades[15], (int)grades[16], (int)grades[17], (int)grades[18], (int)grades[19], reason);
+    } else {
+        SendFmt(s, "hq", 0x11e, tid);
+    LogLine(3, L"JobContext.cpp", 0x18b5, L"[%s], %s; sent update duel bot training room score success ack, pcId:0x%I64X, duelBotTrainingRoomVersion: %d, DuelBotJob: %doppositionDuelBotGrade1_Achievement: %d, oppositionDuelBotGrade1_Reward: %d, oppositionDuelBotGrade2_Achievement: %d, oppositionDuelBotGrade2_Reward: %d, oppositionDuelBotGrade3_Achievement: %d, oppositionDuelBotGrade3_Reward: %d, oppositionDuelBotGrade4_Achievement: %d, oppositionDuelBotGrade4_Reward: %d, oppositionDuelBotGrade5_Achievement: %d, oppositionDuelBotGrade5_Reward: %d, oppositionDuelBotGrade6_Achievement: %d, oppositionDuelBotGrade6_Reward: %d, oppositionDuelBotGrade7_Achievement: %d, oppositionDuelBotGrade7_Reward: %d, oppositionDuelBotGrade8_Achievement: %d, oppositionDuelBotGrade8_Reward: %d, oppositionDuelBotGrade9_Achievement: %d, oppositionDuelBotGrade9_Reward: %d, oppositionDuelBotGrade10_Achievement: %d, oppositionDuelBotGrade10_Reward: %d", L"job context", L"UpdateDuelBotTrainingRoomScoreJob::ReplySuccess", pcId, version, job, (int)grades[0], (int)grades[1], (int)grades[2], (int)grades[3], (int)grades[4], (int)grades[5], (int)grades[6], (int)grades[7], (int)grades[8], (int)grades[9], (int)grades[10], (int)grades[11], (int)grades[12], (int)grades[13], (int)grades[14], (int)grades[15], (int)grades[16], (int)grades[17], (int)grades[18], (int)grades[19]);
+    }
+    LogLine(1, kGameFile, 0x1632, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    (void)dbFail; (void)s;
     return true;
 }
 

@@ -197,6 +197,7 @@ Raw output: `analysis/e2e_result.md`.
 | RecoverUncompletedWeaponAppearanceChange (263) | `"hqq"` success (empty repair list), invalid pc, short packet | exact 0x108/0x109 replies and JobContext/CachePacketHandler logs; reply+log SAME |
 | RetryTakeRankingReward (272) | `"hqq"` success (no incomplete rewards), invalid pc, negative pc DB failure, short packet | `usp_LoadIncompletionSeasonContentsRankingReward` wrapper with exact CacheDB/JobContext logs; reply+log SAME |
 | LoadSeasonContentsRankingLogList (275) | `"hqq"` success (empty list), invalid pc, short packet | `usp_LoadSeasonContentsRankingLog` wrapper; header-only 0x114 reply, 0x115 failure ack and exact logs; reply+log SAME |
+| UpdateDuelBotTrainingRoomScore (285) | `"hqqhhQhh" + 20 grades`, update/insert branches, invalid pc, short packet | dedicated 23-param `usp_Update/InsertDuelBotTrainingRoomScore` wrappers with exact 20-field JobContext logs; reply+log+DB state SAME (cmp285.py, DB restored between daemons) |
 
 ## Known scope limits
 
