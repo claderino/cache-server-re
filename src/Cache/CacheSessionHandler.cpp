@@ -120,6 +120,9 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[222] = &HandleGameRenameCharacterExact;
     g_gameHandlers[245] = &HandleGameLoadCharacterMileageDepositRetryListExact;
     g_gameHandlers[254] = &HandleGameBindRaidDungeonExact;
+    g_gameHandlers[234] = &HandleGamePutCostumeIntoClosetExact;
+    g_gameHandlers[237] = &HandleGameTakeCostumeFromClosetExact;
+    g_gameHandlers[240] = &HandleGameMakeMileageDepositExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4645,6 +4648,35 @@ bool HandleGameBindRaidDungeonExact(blood::Session* s, blood::Packet* packet) {
             L"cache packet handler", fn);
     (void)s;
     return true;
+}
+
+static bool ClosetFragmentReject(blood::Session* s, blood::Packet* packet,
+                                 const wchar_t* fn, int beginLine, int badLine, int endLine) {
+    (void)s; (void)packet;
+    LogLine(1, kGameFile, beginLine, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    // These handlers consume a FragmentPacketConcatenater stream; a direct (non-fragmented)
+    // request fails Add() and the original sends no reply.
+    LogLine(0, kGameFile, badLine, L"[%s], %s; invalid packet from peer",
+            L"cache packet handler", fn);
+    LogLine(1, kGameFile, endLine, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGamePutCostumeIntoClosetExact(blood::Session* s, blood::Packet* packet) {
+    return ClosetFragmentReject(s, packet, L"HandleCacheGame_PutCostumeIntoClosetReq",
+                                0x31b, 0x327, 0x32a);
+}
+
+bool HandleGameTakeCostumeFromClosetExact(blood::Session* s, blood::Packet* packet) {
+    return ClosetFragmentReject(s, packet, L"HandleCacheGame_TakeCostumeFromClosetReq",
+                                0x347, 0x353, 0x356);
+}
+
+bool HandleGameMakeMileageDepositExact(blood::Session* s, blood::Packet* packet) {
+    return ClosetFragmentReject(s, packet, L"HandleCacheGame_MakeMileageDepositReq",
+                                0x1175, 0x1181, 0x1183);
 }
 
 } // namespace cached

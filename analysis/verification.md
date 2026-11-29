@@ -191,6 +191,7 @@ Raw output: `analysis/e2e_result.md`.
 | LoadCharacterMileageDepositRetryList (245) | `hqq` payload, short packet, sweep | header-only 0xf6 reply with i=10 and retryListCount log; reply+log SAME |
 | Wide dispatch sweep | all cmds 0..255 with 64 x 0x02 payload, DB reset between runs | reply divergences reduced from 14 to 0 real handler gaps; cmd 37 and 210 were single-connection timeout/misalignment artifacts — direct probes match |
 | BindRaidDungeon (254) | `"hqiq"` success, zero data id, zero expiration, short packet | new `usp_InsertRaidDungeon` wrapper echoing `SCOPE_IDENTITY`; reply+log+DB state SAME with a DB restore between daemons (`cmp254.py`); three deterministic failure cases in oracle batch |
+| Closet put/take (234/237), MakeMileageDeposit (240) | direct (non-fragmented) packets | original's `FragmentPacketConcatenater::Add` failure path reproduced (begin/invalid/end logs, no reply); log parity SAME |
 
 ## Known scope limits
 
