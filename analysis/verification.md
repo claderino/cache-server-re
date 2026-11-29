@@ -183,6 +183,8 @@ Raw output: `analysis/e2e_result.md`.
 | Dispatch table | cmds 206..65535 with NULL slots | removed the old `<206` bound and sized the game table to 65536 to match the original's unbounded raw-index lookup; unknown commands produce the identical `invalid command` log |
 | PreLoadSeasonContentsCombatRecord (225) | success (1 and 2 DB rows), invalid tid/pc, negative pcid DB failure, short packet | new proc wrapper with 10-column fetch and 35-byte repeat records, 0xe2/0xe3 replies and JobContext/CacheDB logs; reply+log SAME; four oracle cases |
 | UpdateSeasonGuildCombatRecord (104) step 4 | 64-byte all-0x02 sweep payload | added the original's fourth decompose step (`chqsqqqhcqss`, three wide strings); sweep no longer false-accepts, valid 89-byte path still DB-exact |
+| LoadRaidDungeonList (251) | any payload (2 qwords, empty, 0xFF) | replaced the old mis-wired stub with `usp_LoadRaidDungeon` call, raw 0xfc header-only reply and correct 0x141b/0x1433/0x143d logs; reply+log SAME |
+| RetrievePcData (207) | `hQqq` select request, short packet | deterministic no-PcCache failure path with 0x1265/0x1271 logs and 0xd1 reason-2 ack; reply+log SAME |
 
 ## Known scope limits
 

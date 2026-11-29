@@ -110,6 +110,8 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[203] = &HandleGameFinishWarehouseItemAcquisitionNotifyExact;
     g_gameHandlers[204] = &HandleGameLoadUncompletedWarehouseItemAcquisitionExact;
     g_gameHandlers[225] = &HandleGamePreLoadSeasonContentsCombatRecordExact;
+    g_gameHandlers[251] = &HandleGameLoadRaidDungeonListExact;
+    g_gameHandlers[207] = &HandleGameRetrievePcDataExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -1608,22 +1610,38 @@ bool HandleGameRetrievePostBriefListExact(blood::Session* s, blood::Packet* pack
 }
 
 bool HandleGameLoadRaidDungeonListExact(blood::Session* s, blood::Packet* packet) {
-    blood::u16 cmd = 0;
-    blood::u64 tid = 0, pcId = 0;
     const wchar_t* fn = L"HandleCacheGame_LoadRaidDungeonListReq";
-    LogLine(1, kGameFile, 0x141b, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
-        LogLine(0, kGameFile, 0x1425, L"[%s], %s; failed to decompose packet",
-                L"cache packet handler", fn);
-        SendFmt(s, "hqqE", 0x5b, tid, pcId, 2);
-        return true;
-    }
-    // The original composes "hiCqiccq;" with a cache-resident raid-dungeon list.
-    // With no PcCache loaded the observable list is empty; reply with header only.
-    SendFmt(s, "hiCqiccq;", 0x5a, 0, 0, 0, 0, 0, 0, 0, 0);
-    LogLine(3, kGameFile, 0x1431, L"[%s], %s; sent raid dungeon list success ack",
+    LogLine(1, kGameFile, 0x141b, L"[%s], %s; <BEGIN PACKET HANDLER>",
             L"cache packet handler", fn);
-    LogLine(1, kGameFile, 0x1433, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    const char* sql = FindProcSql("usp_LoadRaidDungeon");
+    std::vector<DbParam> params;
+    int ret = sql ? CacheDB_CallProcGeneric(sql, params) : 1;
+    if (ret != 0) {
+        SendFmt(s, "hh", 0xfd, 3);
+        LogLine(0, L"JobContext.cpp", 0x106d,
+                L"[%s], %s; failed to load raid dungeon list, dbRetValue:%d",
+                L"job context", L"LoadRaidDungeonListJob::handleJob", ret);
+        LogLine(0, kGameFile, 0x143a,
+                L"[%s], %s; sent HandleCacheGame_LoadRaidDungeonListReq failure ack, failReason:%d",
+                L"cache packet handler", fn, 3);
+    } else {
+        unsigned char body[8] = {0xfc, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00};
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = sizeof(body) + 2;
+            memcpy(buf->Fields(), body, sizeof(body));
+            buf->next = NULL;
+            pkt.first = pkt.last = pkt.current = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(3, kGameFile, 0x1433,
+                L"[%s], %s; sent HandleCacheGame_LoadRaidDungeonListReq success ack, RaidDungeonCount:%d",
+                L"cache packet handler", fn, 0);
+    }
+    LogLine(1, kGameFile, 0x143d, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)packet;
     return true;
 }
 
@@ -4298,6 +4316,27 @@ bool HandleGamePreLoadSeasonContentsCombatRecordExact(blood::Session* s, blood::
     LogLine(1, kGameFile, 0x268, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
+    return true;
+}
+
+bool HandleGameRetrievePcDataExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RetrievePcDataReq";
+    blood::u16 cmd = 0;
+    blood::u8 selectReason = 0;
+    blood::u64 pcId = 0, gameTid = 0;
+    if (!blood::Packet_Decompose(packet, "hQqq", &cmd, &selectReason, &pcId, &gameTid)) {
+        LogLine(0, kGameFile, 0x125e, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        return true;
+    }
+    // Without a loaded PcCache the original cannot enqueue a select operation.
+    LogLine(0, kGameFile, 0x1265,
+            L"[%s], %s; failed to add select cache operation, gameTid:0x%I64X, pcId:0x%I64X, type:%d",
+            L"cache packet handler", fn, gameTid, pcId, 2);
+    SendFmt(s, "hQqqE", 0xd1, selectReason, pcId, gameTid, 2);
+    LogLine(3, kGameFile, 0x1271,
+            L"[%s], %s; sent retrieve pc data failure ack, gameTid:0x%I64X, pcId:0x%I64X, selectReason:%d, failReason:%d",
+            L"cache packet handler", fn, gameTid, pcId, (int)selectReason, 2);
     return true;
 }
 
