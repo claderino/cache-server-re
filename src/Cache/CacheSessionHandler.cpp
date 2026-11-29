@@ -893,10 +893,11 @@ bool HandleGameFinishGuildUniformExact(blood::Session* s, blood::Packet* packet)
                 L"job context", L"FinishGuildUniformJob::handleJob", tid, guildId, uniformId);
     } else {
         SendFmt(s, "hqqqE", 0xbb, tid, guildId, uniformId, ret);
-        LogLine(0, L"JobContext.cpp", 0xdd4,
-                L"[%s], %s; failed to finish guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
-                L"job context", L"FinishGuildUniformJob::handleJob", dbRet, tid, guildId,
-                uniformId);
+        if (dbRet != 0)
+            LogLine(0, L"JobContext.cpp", 0xdd4,
+                    L"[%s], %s; failed to finish guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X",
+                    L"job context", L"FinishGuildUniformJob::handleJob", dbRet, tid, guildId,
+                    uniformId);
         LogLine(3, L"JobContext.cpp", 0xdc1,
                 L"[%s], %s; sent finish guild uniform failure ack, gameTid:0x%I64X, guildId:0x%I64X, uniformId:0x%I64X, failReason:%d",
                 L"job context", L"FinishGuildUniformJob::ReplyFailure", tid, guildId,
@@ -1292,9 +1293,10 @@ bool HandleGameDeleteCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"cache packet handler", fn, tid, pcId);
     } else {
         SendFmt(s, "hqqE", 0x15, tid, pcId, ret);
-        LogLine(0, L"JobContext.cpp", 0x11a,
-                L"[%s], %s; failed to delete character, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X",
-                L"job context", L"DeleteCharacterJob::handleJob", dbRet, tid, pcId);
+        if (dbRet != 0)
+            LogLine(0, L"JobContext.cpp", 0x11a,
+                    L"[%s], %s; failed to delete character, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X",
+                    L"job context", L"DeleteCharacterJob::handleJob", dbRet, tid, pcId);
         LogLine(3, kGameFile, 0x22f,
                 L"[%s], %s; sent delete character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, ret);
@@ -1338,9 +1340,10 @@ bool HandleGameRestoreCharacterExact(blood::Session* s, blood::Packet* packet) {
         LogLine(1, kGameFile, 0x24d, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     } else {
         SendFmt(s, "hqqE", 0x18, tid, pcId, ret);
-        LogLine(0, L"JobContext.cpp", 0x158,
-                L"[%s], %s; failed to restore character, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X",
-                L"job context", L"RestoreCharacterJob::handleJob", dbRet, tid, pcId);
+        if (dbRet != 0)
+            LogLine(0, L"JobContext.cpp", 0x158,
+                    L"[%s], %s; failed to restore character, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X",
+                    L"job context", L"RestoreCharacterJob::handleJob", dbRet, tid, pcId);
         LogLine(3, kGameFile, 0x252,
                 L"[%s], %s; sent restore character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
                 L"cache packet handler", fn, tid, pcId, ret);
@@ -1575,6 +1578,9 @@ bool HandleGameUnloadCharacterExact(blood::Session* s, blood::Packet* packet) {
                 L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X",
                 L"job context", L"UnloadCharacterJob::verifyParameter", tid, pcId);
         SendFmt(s, "hqqE", 0x1e, tid, pcId, 0x1a);
+        LogLine(3, kGameFile, 0x452,
+                L"[%s], %s; sent unload character failure ack, tid:0x%I64X, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, pcId, 0x1a);
         LogLine(1, kGameFile, 0x454, L"[%s], %s; <END PACKET HANDLER>",
                 L"cache packet handler", fn);
         return true;

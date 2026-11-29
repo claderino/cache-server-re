@@ -2,7 +2,7 @@
 """Batch log-parity check for a set of commands."""
 import socket, struct, subprocess, sys, time, re, glob, os
 BASE = r'C:\serverside_re\cache'
-payload = struct.pack('<QQQQ', 2, 6, 171, 100)
+payload = bytes.fromhex(sys.argv[2]) if len(sys.argv) > 2 else struct.pack('<QQQQ', 2, 6, 171, 100)
 
 def run(exe, conf, wd, port, cmd):
     for f in glob.glob(wd + r'\log\cached*.log'):
