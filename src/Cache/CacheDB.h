@@ -80,6 +80,12 @@ int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guild
                               unsigned char craftScale, unsigned char contractType);
 int CacheDB_FinishGuildCraft(long long craftId, long long guildId);
 int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long long pcId);
+struct SeasonCombatRecord {
+    unsigned char type;
+    short schedule;
+    int win, draw, lose, disconnect, streak, longest, defaultScore, score;
+};
+int CacheDB_PreLoadSeasonContentsCombatRecord(long long pcId, std::vector<SeasonCombatRecord>& out);
 struct DbTimestamp { short year; unsigned short month, day, hour, minute, second; unsigned int fraction; };
 struct ContractGuildUniformPayment { int itemDataId; short itemLevel; int itemAmount; };
 // sub_32660 CacheDB__ContractGuildUniform: 122 ODBC placeholders (1 return + 121 args).

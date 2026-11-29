@@ -42,7 +42,7 @@ void SendFmt(blood::Session* s, const char* fmt, ...) {
 } // anonymous namespace
 
 void InstallGeneratedHandlers() {
-    extern PacketHandlerFn g_gameHandlers[206];
+    extern PacketHandlerFn g_gameHandlers[65536];
     extern PacketHandlerFn g_economyHandlers[10];
 
     if (!g_gameHandlers[1]) g_gameHandlers[1] = &HandleGenerated_game_1;

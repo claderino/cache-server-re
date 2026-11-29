@@ -691,6 +691,50 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     return ret;
 }
 
+int CacheDB_PreLoadSeasonContentsCombatRecord(long long pcId, std::vector<SeasonCombatRecord>& out) {
+    out.clear();
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[12] = {0};
+    SeasonCombatRecord r;
+    memset(&r, 0, sizeof(r));
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)FindProcSql("usp_PreLoadSeasonContentsCombatRecord"), SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, 0x1ed6,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::PreLoadSeasonContentsCombatRecord", ret);
+            break;
+        }
+        SQLBindCol(tx->stmt, 1, SQL_C_STINYINT, &r.type, sizeof(r.type), &ind[2]);
+        SQLBindCol(tx->stmt, 2, SQL_C_SSHORT, &r.schedule, sizeof(r.schedule), &ind[3]);
+        SQLBindCol(tx->stmt, 3, SQL_C_SLONG, &r.win, sizeof(r.win), &ind[4]);
+        SQLBindCol(tx->stmt, 4, SQL_C_SLONG, &r.draw, sizeof(r.draw), &ind[5]);
+        SQLBindCol(tx->stmt, 5, SQL_C_SLONG, &r.lose, sizeof(r.lose), &ind[6]);
+        SQLBindCol(tx->stmt, 6, SQL_C_SLONG, &r.disconnect, sizeof(r.disconnect), &ind[7]);
+        SQLBindCol(tx->stmt, 7, SQL_C_SLONG, &r.streak, sizeof(r.streak), &ind[8]);
+        SQLBindCol(tx->stmt, 8, SQL_C_SLONG, &r.longest, sizeof(r.longest), &ind[9]);
+        SQLBindCol(tx->stmt, 9, SQL_C_SLONG, &r.defaultScore, sizeof(r.defaultScore), &ind[10]);
+        SQLBindCol(tx->stmt, 10, SQL_C_SLONG, &r.score, sizeof(r.score), &ind[11]);
+        tx->colsBound = true;
+        while (SQLFetch(tx->stmt) == SQL_SUCCESS) out.push_back(r);
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_ContractGuildUniform(long long pcId, int transactionType, long long guildId,
                                   const signed char* baseParams, const signed char* uniformParams,
                                   const unsigned int* recipeIds, const wchar_t* uniformName,

@@ -180,6 +180,9 @@ Raw output: `analysis/e2e_result.md`.
 | LoadUncompletedWarehouseItemAcquisition (204) | success (tid+pcId), zero pcId, negative pcId, short packet | new handler with `usp_LoadPropertyTransactionLogList` call, 0xcd/0xce replies and verify/handleJob logs; reply+log SAME; four oracle cases |
 | Generic proc wrapper | multi-argument exact handlers (cmd 104/204) | fixed aliased param storage (all integer ODBC binds shared one stack slot); DB state now byte-identical for cmd 104 insert and negative-pc failure |
 | ContractGuildUniform (173) | valid success (226B), base/uniform/recipe/payment count failures, truncation, limit/name validation, no-guild DB failure, quota-overflow | full repeat-block parser, 122-placeholder proc wrapper with all 28+28+28 arrays and payment block, 0xae/0xaf replies and JobContext logs; reply+log+DB state SAME (cmp173.py); seven oracle cases |
+| Dispatch table | cmds 206..65535 with NULL slots | removed the old `<206` bound and sized the game table to 65536 to match the original's unbounded raw-index lookup; unknown commands produce the identical `invalid command` log |
+| PreLoadSeasonContentsCombatRecord (225) | success (1 and 2 DB rows), invalid tid/pc, negative pcid DB failure, short packet | new proc wrapper with 10-column fetch and 35-byte repeat records, 0xe2/0xe3 replies and JobContext/CacheDB logs; reply+log SAME; four oracle cases |
+| UpdateSeasonGuildCombatRecord (104) step 4 | 64-byte all-0x02 sweep payload | added the original's fourth decompose step (`chqsqqqhcqss`, three wide strings); sweep no longer false-accepts, valid 89-byte path still DB-exact |
 
 ## Known scope limits
 

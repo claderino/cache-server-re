@@ -109,6 +109,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[12] = &HandleGameInsertCacheExact;
     g_gameHandlers[203] = &HandleGameFinishWarehouseItemAcquisitionNotifyExact;
     g_gameHandlers[204] = &HandleGameLoadUncompletedWarehouseItemAcquisitionExact;
+    g_gameHandlers[225] = &HandleGamePreLoadSeasonContentsCombatRecordExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -3200,6 +3201,37 @@ bool HandleGameUpdateSeasonGuildCombatRecordExact(blood::Session* s, blood::Pack
         return true;
     }
     read(38, &useRanking, 1);
+    // The original's Initialize is a four-step decompose; step 4 reads
+    // "chqsqqqhcqss" after the 39-byte prefix (three of the fields are wide strings).
+    {
+        int p = 39;
+        int usable = sz - 2; // buffer size counts the leading length word
+        bool ok = raw && p + 52 <= usable;
+        auto takeString = [&]() -> bool {
+            if (!ok || p + 2 > usable) { ok = false; return false; }
+            short len;
+            memcpy(&len, raw + p, 2);
+            p += 2;
+            if (len < 0 || p + 2 * len > usable) { ok = false; return false; }
+            p += 2 * len;
+            return true;
+        };
+        if (ok) {
+            p += 1 + 2 + 8;          // c, h, q
+            takeString();           // s
+            p += 8 + 8 + 8 + 2 + 1 + 8; // q, q, q, h, c, q
+            takeString();           // s
+            takeString();           // s
+        }
+        if (!ok) {
+            LogLine(0, L"JobContext.cpp", 0x1622,
+                    L"[%s], %s; failed to decompose update season contents guild combat record packet (step4)",
+                    L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::Initialize");
+            LogLine(1, kGameFile, 0xb77, L"[%s], %s; <END PACKET HANDLER>",
+                    L"cache packet handler", fn);
+            return true;
+        }
+    }
     LogLine(1, L"JobContext.cpp", 0x1629,
             L"[%s], %s; decomposed packet, guildId:0x%I64X, isInsert:%d, seasonContentsType:%d, seasonContentsScheduleNumber:%d, useRanking:%d, defaultPrimaryScore:%d, primaryScore:%d, secondaryScore:%d",
             L"job context", L"UpdateSeasonContentsGuildCombatRecordJob::Initialize",
@@ -4031,7 +4063,7 @@ bool HandleEconomyDeliverPost(blood::Session* s, blood::Packet* packet) { (void)
 // ---------------------------------------------------------------------------------------------
 // Command tables - exact indices dumped from the original image (analysis/command_tables.txt).
 // ---------------------------------------------------------------------------------------------
-PacketHandlerFn g_gameHandlers[206] = {
+PacketHandlerFn g_gameHandlers[65536] = {
     NULL,                                   // index 0 unused (commands are 1-based)
     &HandleGameHello,                       // 1
     NULL, NULL,
@@ -4102,7 +4134,7 @@ void CacheGameSessionHandler::OnClose(blood::Session* session, bool) {
 }
 bool CacheGameSessionHandler::PacketHandler(blood::Session* s, blood::Packet* p) {
     blood::u16 cmd = blood::Packet_GetCommand(p);
-    if (cmd < 1 || cmd >= 206 || !g_gameHandlers[cmd]) {
+    if (!g_gameHandlers[cmd]) {
         LogLine(0, kGamedFile, 0x6f,
                 L"[%s], %s; invalid command, command:%d, id:0x%I64X",
                 L"gamed channel", L"GamedChannel::PacketHandler", (int)cmd, s ? s->id : 0);
@@ -4180,6 +4212,92 @@ bool HandleGameLoadUncompletedWarehouseItemAcquisitionExact(blood::Session* s, b
     }
     LogLine(1, kGameFile, 0x116f, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
+    return true;
+}
+
+bool HandleGamePreLoadSeasonContentsCombatRecordExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_PreLoadSeasonContentsCombatRecordReq";
+    LogLine(1, kGameFile, 0x25a, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int size = packet && packet->current ? (int)packet->current->size : 0;
+    blood::u64 tid = 0, pcid = 0;
+    if (!raw || size < 18) {
+        LogLine(0, L"JobContext.cpp", 0x2d5,
+                L"[%s], %s; failed to decompose pre load season contents combat record packet",
+                L"job context", L"PreLoadSeasonContentsCombatRecordJob::Initialize");
+        LogLine(1, kGameFile, 0x268, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    memcpy(&tid, raw + 2, 8);
+    memcpy(&pcid, raw + 10, 8);
+    LogLine(1, L"JobContext.cpp", 0x2d9,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64x, pcid:0x%I64x",
+            L"job context", L"PreLoadSeasonContentsCombatRecordJob::Initialize", tid, pcid);
+
+    int failReason = 0;
+    std::vector<SeasonCombatRecord> records;
+    if (tid == 0 || pcid == 0) {
+        LogLine(0, L"JobContext.cpp", 0x329,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64x, pcid:0x%I64x",
+                L"job context", L"PreLoadSeasonContentsCombatRecordJob::verifyParameter", tid, pcid);
+        failReason = 4;
+    } else {
+        int ret = CacheDB_PreLoadSeasonContentsCombatRecord(pcid, records);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x337,
+                    L"[%s], %s; failed to pre load season contents combat record, dbRetValue:%d, gameTid:0x%I64x, pcid:0x%I64x",
+                    L"job context", L"PreLoadSeasonContentsCombatRecordJob::handleJob",
+                    ret, tid, pcid);
+            failReason = 3;
+        }
+    }
+    if (failReason) {
+        SendFmt(s, "hqqE", 0xe3, tid, pcid, failReason);
+        LogLine(3, L"JobContext.cpp", 0x309,
+                L"[%s], %s; sent pre load season contents combat record failure ack, gameTid:0x%I64x, pcid:0x%I64x, failReason:%d",
+                L"job context", L"PreLoadSeasonContentsCombatRecordJob::ReplyFailure",
+                tid, pcid, failReason);
+    } else {
+        std::vector<unsigned char> body;
+        auto put16 = [&](unsigned short v) {
+            body.push_back((unsigned char)v); body.push_back((unsigned char)(v >> 8));
+        };
+        auto put32 = [&](unsigned int v) {
+            for (int i = 0; i < 4; ++i) body.push_back((unsigned char)(v >> (8 * i)));
+        };
+        auto put64 = [&](unsigned long long v) {
+            for (int i = 0; i < 8; ++i) body.push_back((unsigned char)(v >> (8 * i)));
+        };
+        put16(0xe2);
+        put32(18 + 35 * (unsigned int)records.size()); // engine-filled length field
+        put64(tid);
+        put64(pcid);
+        put16((unsigned short)records.size());
+        for (size_t i = 0; i < records.size(); ++i) {
+            const SeasonCombatRecord& r = records[i];
+            body.push_back(r.type);
+            put16((unsigned short)r.schedule);
+            put32(r.win); put32(r.draw); put32(r.lose); put32(r.disconnect);
+            put32(r.streak); put32(r.longest); put32(r.defaultScore); put32(r.score);
+        }
+        blood::Packet pkt; blood::Packet_Init(&pkt);
+        blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+        if (buf) {
+            buf->size = (unsigned short)(body.size() + 2); // wire size includes the length word
+            memcpy(buf->Fields(), body.data(), body.size());
+            buf->next = NULL;
+            pkt.first = pkt.last = pkt.current = buf;
+            blood::Session::SendPacketPtr(s, &pkt);
+        }
+        LogLine(3, L"JobContext.cpp", 0x2fb,
+                L"[%s], %s; sent pre load season contents combat record success ack",
+                L"job context", L"PreLoadSeasonContentsCombatRecordJob::ReplySuccess");
+    }
+    LogLine(1, kGameFile, 0x268, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
     return true;
 }
 

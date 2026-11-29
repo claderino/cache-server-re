@@ -74,6 +74,7 @@ bool HandleGameRegisterPawnExact(blood::Session*, blood::Packet*);
 bool HandleGameInsertCacheExact(blood::Session*, blood::Packet*);
 bool HandleGameFinishWarehouseItemAcquisitionNotifyExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadUncompletedWarehouseItemAcquisitionExact(blood::Session*, blood::Packet*);
+bool HandleGamePreLoadSeasonContentsCombatRecordExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);
@@ -112,7 +113,9 @@ bool HandleEconomyCheckPostCapacity(blood::Session*, blood::Packet*);
 bool HandleEconomyDeliverPost(blood::Session*, blood::Packet*);
 
 // Command dispatch tables (1-based indices; NULL = unknown/unhandled command).
-extern PacketHandlerFn g_gameHandlers[206];
+// The original indexes its handler table by the raw u16 command with no upper bound;
+// slots past the populated region are NULL and produce the "invalid command" log.
+extern PacketHandlerFn g_gameHandlers[65536];
 extern PacketHandlerFn g_economyHandlers[10];
 
 class CacheGameSessionHandler : public blood::SessionHandler {
