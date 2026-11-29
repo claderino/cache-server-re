@@ -189,15 +189,16 @@ Raw output: `analysis/e2e_result.md`.
 | RetrieveClosetItemInfoForTaking (231) | short packet, invalid parameters, no-item result | `hqqhh` parser, 0x9b/0x9c reasons, 0xe9 reply and exact logs; reply+log SAME |
 | RenameCharacter (222) | short payload, all-0x02 sweep | `hqqqss` decompose-failure path with 0xe0 reason-2 ack and exact logs; reply+log SAME |
 | LoadCharacterMileageDepositRetryList (245) | `hqq` payload, short packet, sweep | header-only 0xf6 reply with i=10 and retryListCount log; reply+log SAME |
-| Wide dispatch sweep | all cmds 0..255 with 64 x 0x02 payload, DB reset between runs | reply divergences reduced from 14 to 1 real gap (cmd 254 BindRaidDungeon: echoes a DB-insert identity, so it needs a paired restore to compare); cmd 37 and 210 were single-connection timeout/misalignment artifacts — direct probes match |
+| Wide dispatch sweep | all cmds 0..255 with 64 x 0x02 payload, DB reset between runs | reply divergences reduced from 14 to 0 real handler gaps; cmd 37 and 210 were single-connection timeout/misalignment artifacts — direct probes match |
+| BindRaidDungeon (254) | `"hqiq"` success, zero data id, zero expiration, short packet | new `usp_InsertRaidDungeon` wrapper echoing `SCOPE_IDENTITY`; reply+log+DB state SAME with a DB restore between daemons (`cmp254.py`); three deterministic failure cases in oracle batch |
 
 ## Known scope limits
 
-- `BindRaidDungeon` (254) is the last observed dispatch gap: the original inserts a
-  `RaidDungeon` row via `usp_InsertRaidDungeon` and echoes the new identity in the 0xff
-  reply, so its output is stateful and cannot be made oracle-stable without restoring
-  the DB between the two daemons. Its `ExpirationTime` column is also uninitialised in
-  the original. Direct reply/log parity is therefore not claimed for this command.
+- `BindRaidDungeon` (254) inserts a `RaidDungeon` row and echoes the new identity, so
+  its success reply is stateful: parity is verified with a DB restore between the two
+  daemons (`cmp254.py`), while only its deterministic failure cases are in the oracle
+  batch. The original's `ExpirationTime` for some misaligned payload shapes can be
+  uninitialised; the correctly shaped `"hqiq"` payload maps it directly.
 
 - `LoadCharacter` (cmd 25) now emits the full 5-frame ~19 KB reply, byte-exact
   for the oracle DB state. The base section, 11 child sections and job region

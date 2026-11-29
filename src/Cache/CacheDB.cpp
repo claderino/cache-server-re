@@ -691,6 +691,52 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     return ret;
 }
 
+bool CacheDB_BindRaidDungeon(long long dataId, int progressStep, long long expiration,
+                             long long* raidDungeonId, int* dbRetValue) {
+    *dbRetValue = -1;
+    *raidDungeonId = 0;
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    int ret = -1;
+    long long idOut = 0;
+    SQLLEN ind[5] = {0};
+    bool ok = false;
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)FindProcSql("usp_InsertRaidDungeon"), SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(dataId), 0, &dataId, sizeof(dataId), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(progressStep), 0, &progressStep, sizeof(progressStep), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(expiration), 0, &expiration, sizeof(expiration), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 5, SQL_PARAM_OUTPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(idOut), 0, &idOut, sizeof(idOut), &ind[4]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, 0x1b6c,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::BindRaidDungeon", ret);
+            break;
+        }
+        tx->colsBound = true;
+        if (ret == 0) { *raidDungeonId = idOut; ok = true; }
+    } while (false);
+    *dbRetValue = ret;
+    ReleaseTransaction(tx);
+    return ok;
+}
+
 int CacheDB_PreLoadSeasonContentsCombatRecord(long long pcId, std::vector<SeasonCombatRecord>& out) {
     out.clear();
     DbTransaction* tx = GetTransaction(1);

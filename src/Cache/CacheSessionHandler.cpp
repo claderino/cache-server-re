@@ -119,6 +119,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[231] = &HandleGameRetrieveClosetItemInfoForTakingExact;
     g_gameHandlers[222] = &HandleGameRenameCharacterExact;
     g_gameHandlers[245] = &HandleGameLoadCharacterMileageDepositRetryListExact;
+    g_gameHandlers[254] = &HandleGameBindRaidDungeonExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4598,6 +4599,49 @@ bool HandleGameLoadCharacterMileageDepositRetryListExact(blood::Session* s, bloo
             L"[%s], %s; sent retrieve mileage deposit retry list success ack, gameTid:0x%I64X, pcId:0x%I64X",
             L"cache packet handler", fn, tid, pcId);
     LogLine(1, kGameFile, 0x121e, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameBindRaidDungeonExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_BindRaidDungeonReq";
+    LogLine(1, kGameFile, 0x1445, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    // Original format is "hqiq": gameTid u64, raidDungeonDataId u32, expirationTime u64.
+    blood::u64 tid = 0, expiration = 0;
+    unsigned int dataId = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 14) memcpy(&dataId, raw + 10, 4);
+    if (raw && usable >= 22) memcpy(&expiration, raw + 14, 8);
+    if (!raw || usable < 22) {
+        LogLine(0, kGameFile, 0x144e, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x1463, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    long long raidDungeonId = 0;
+    int dbRet = 0;
+    bool ok = CacheDB_BindRaidDungeon((long long)dataId, 1, (long long)expiration,
+                                      &raidDungeonId, &dbRet);
+    if (ok) {
+        SendFmt(s, "hqq", 0xff, tid, (blood::u64)raidDungeonId);
+        LogLine(3, kGameFile, 0x1459,
+                L"[%s], %s; sent bind raid dungeon success ack, tid:0x%I64x",
+                L"cache packet handler", fn, tid);
+    } else {
+        LogLine(0, L"JobContext.cpp", 0x10a2,
+                L"[%s], %s; failed to load raid dungeon list, dbRetValue:%d",
+                L"job context", L"BindRaidDungeonJob::handleJob", dbRet);
+        SendFmt(s, "hh", 0x100, 3);
+        LogLine(0, kGameFile, 0x1460,
+                L"[%s], %s; sent bind raid dungeon failure ack, failReason:%d",
+                L"cache packet handler", fn, 3);
+    }
+    LogLine(1, kGameFile, 0x1463, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;

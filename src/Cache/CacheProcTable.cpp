@@ -164,6 +164,7 @@ const ProcEntry kProcTable[] = {
     {"usp_LoadQuestList", "{?=CALL dbo.usp_LoadQuestList(?)}"},
     {"usp_LoadQuestProperty", "{?=CALL dbo.usp_LoadQuestProperty(?)}"},
     {"usp_LoadRaidDungeon", "{?=CALL dbo.usp_LoadRaidDungeon }"},
+    {"usp_InsertRaidDungeon", "{?=CALL dbo.usp_InsertRaidDungeon(?,?,?,?)}"},
     {"usp_LoadRaidDungeonBindProperty", "{?=CALL dbo.usp_LoadRaidDungeonBindProperty(?)}"},
     {"usp_LoadRaidDungeonUnbindProperty", "{?=CALL dbo.usp_LoadRaidDungeonUnbindProperty(?)}"},
     {"usp_LoadRandomStore", "{?=CALL dbo.usp_LoadRandomStore(?)}"},
