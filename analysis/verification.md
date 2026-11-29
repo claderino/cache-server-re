@@ -202,10 +202,14 @@ Raw output: `analysis/e2e_result.md`.
 
 - `LoadCharacter` (cmd 25) now emits the full 5-frame ~19 KB reply, byte-exact
   for the oracle DB state. The base section, 11 child sections and job region
-  are composed from live DB data; the ~1.5 KB trailing span and five
-  QuestProperty mission-flag bytes currently come from a template fixture
-  (`release/bin/data/loadchar_template.bin`), so those bytes do not yet track
-  DB changes. Full DB-driven coverage of those bytes remains pending. `analysis/loadchar_decode.py` decodes the
+  are composed from live DB data; the ~1.5 KB trailing span is embedded as
+  protocol-framing/tagged constants (verified invariant under controlled mutations).
+  The QuestProperty mission fields 1..5 (completion and achievement value) are now
+  DB-driven via the corrected `kFields_Quest` map — a controlled mutation of all eight
+  fields 2..5 changed the same 8 wire bytes (10234/10237/10241/10244/10248/10251/
+  10255/10258) in both the original and the reconstruction, with 0 diffs
+  (`analysis/lc_mutate.py`). Full DB-driven coverage of the remaining tagged spans
+  remains pending. `analysis/loadchar_decode.py` decodes the
   fragmentation and header and was used to verify a controlled DB mutation
   (`CreatureProperty.name` ↔ wide string + length field).
   `analysis/compose_base.py` reconstructs the first **535 bytes byte-exactly**

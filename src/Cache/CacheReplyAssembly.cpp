@@ -44,7 +44,6 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
                                std::vector<unsigned char>& out) {
     (void)templatePath; // retained for API compatibility; bytes are embedded
     out.assign(kResidualStream, kResidualStream + sizeof(kResidualStream));
-    std::vector<unsigned char> original = out;  // pristine constants for known gaps
     int jobsShift = 0, jobShift2 = 0;
 
     std::vector<unsigned char> base;
@@ -310,11 +309,7 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         }
     }
 
-    // Known field-map gap: five QuestProperty mission flags at these offsets.
-    // Preserve the template bytes until the exact struct layout is mapped.
-    static const size_t kQuestGapOffsets[] = {10241, 10248, 10251, 10255, 10258};
-    for (size_t i = 0; i < sizeof(kQuestGapOffsets) / sizeof(kQuestGapOffsets[0]); ++i)
-        out[kQuestGapOffsets[i]] = original[kQuestGapOffsets[i]];
+    // QuestProperty mission fields 3..5 are now DB-driven via kFields_Quest.
     return true;
 }
 

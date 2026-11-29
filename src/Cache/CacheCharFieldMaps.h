@@ -48,7 +48,9 @@ static const unsigned char kHdr_Gem[13] = { 7,0,9,0,11,14,0,174,34,0,0,0,0 };
 static const unsigned int kIds_Gem[14] = { 729814,729278,729279,729281,729816,729280,81327,729279,729281,81351,729283,729789,729788,729786 };
 static const CharFieldMap kMap_Gem = {"GemProperty",7801,72,82,14,76,12,kFields_Gem,kTmpl_Gem,kHdr_Gem,13,3,7,5895,1212,kIds_Gem};
 
-static const int kFields_Quest[] = { 6,1,3,9,1,4,12,1,5,15,1,6,18,2,7,22,1,8,25,2,9,32,2,10,32,2,11,32,2,12,32,2,13,32,2,14,32,2,15 };
+// Mission fields 3..5: (offset,width,ordinal) 29/1/10, 32/2/11, 36/1/12,
+// 39/2/13, 43/1/14, 46/2/15 — verified by controlled DB mutation.
+static const int kFields_Quest[] = { 6,1,3,9,1,4,12,1,5,15,1,6,18,2,7,22,1,8,25,2,9,29,1,10,32,2,11,36,1,12,39,2,13,43,1,14,46,2,15 };
 static const unsigned char kTmpl_Quest[131] = { 0,0,121,0,1,0,1,2,0,1,3,0,1,4,0,0,5,0,0,0,6,0,0,7,0,0,0,8,0,0,9,0,0,0,10,0,0,11,0,0,0,12,0,0,13,0,0,0,14,0,0,15,0,0,0,16,0,0,17,0,0,0,18,0,0,19,0,0,0,20,0,0,21,0,0,0,22,0,0,23,0,0,0,24,0,0,25,0,0,0,26,0,0,27,0,0,0,28,0,0,29,0,0,0,30,0,0,31,0,0,0,32,0,0,33,0,0,0,34,0,0,35,0,0,0,6,5,0,0,0,0 };
 static const unsigned char kHdr_Quest[13] = { 77,4,14,0,7,23,0,188,4,0,0,0,0 };
 static const CharFieldMap kMap_Quest = {"QuestProperty",0,121,131,23,125,13,kFields_Quest,kTmpl_Quest,kHdr_Quest,13,2,2,9,522,NULL};
