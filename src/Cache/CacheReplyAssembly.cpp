@@ -45,7 +45,7 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     (void)templatePath; // retained for API compatibility; bytes are embedded
     out.assign(kResidualStream, kResidualStream + sizeof(kResidualStream));
     std::vector<unsigned char> original = out;  // pristine constants for known gaps
-    int jobsShift = 0;
+    int jobsShift = 0, jobShift2 = 0;
 
     std::vector<unsigned char> base;
     if (!CacheDB_ComposeCharacterBase(pcId, gameTid, guildId, base)) return false;
@@ -59,6 +59,22 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (at + sec.size() > out.size()) return false;
         memcpy(out.data() + at, sec.data(), sec.size());
     }
+    // The original omits a 60-byte record in the ExtraCreature area for jobs
+    // other than 6, shifting all later fields (verified by clean DB restore).
+    {
+        long long job = 6;
+        CacheDB_LoadInt(pcId, "CreatureProperty", "job", job);
+        if (job != 6 && out.size() > 16403 + 60) {
+            out.erase(out.begin() + 16403, out.begin() + 16403 + 60);
+            out[16401] = 0;  // original clears this count for non-6 jobs
+            jobShift2 = -60;
+        }
+    }
+    auto adj = [&](size_t off) -> size_t {
+        int shift = (off >= 16403 ? jobShift2 : 0) + (off >= 18808 ? jobsShift : 0);
+        return (size_t)((int)off + shift);
+    };
+
     // SeasonContentsTimeAttackRecord is variable-length: u16 count then records
     // of (u8 season, u16 schedule, u16 best, i32 bestTime, u16 last, i32 lastTime,
     // u16 nameLen, UTF-16 name). Recompose it so length-changing DB values shift
@@ -98,7 +114,8 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
                     ta.push_back((unsigned char)(ch >> 8));
                 }
             }
-            static const size_t kTaStart = 18628, kTaBaseline = 180;
+            static const size_t kTaBaseline = 180;
+            size_t kTaStart = adj(18628);
             if (ta.size() != kTaBaseline && kTaStart + kTaBaseline <= out.size()) {
                 out.erase(out.begin() + kTaStart, out.begin() + kTaStart + kTaBaseline);
                 out.insert(out.begin() + kTaStart, ta.begin(), ta.end());
@@ -106,10 +123,6 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
             }
         }
     }
-    auto adj = [&](size_t off) -> size_t {
-        return off >= 18808 ? (size_t)((int)off + jobsShift) : off;
-    };
-
     // DB-driven varbinary blobs in the trailing span.
     struct BlobPatch { const char* table; const char* column; size_t offset; };
     static const BlobPatch kBlobs[] = {
@@ -143,8 +156,8 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     for (size_t i = 0; i < sizeof(kQuota) / sizeof(kQuota[0]); ++i) {
         long long v = 0;
         if (!CacheDB_LoadInt(pcId, "ContentQuotaProperty", kQuota[i].column, v)) continue;
-        for (int b = 0; b < kQuota[i].width && kQuota[i].offset + b < out.size(); ++b)
-            out[kQuota[i].offset + b] = (unsigned char)((unsigned long long)v >> (8 * b));
+        for (int b = 0; b < kQuota[i].width && adj(kQuota[i].offset + b) < out.size(); ++b)
+            out[adj(kQuota[i].offset + b)] = (unsigned char)((unsigned long long)v >> (8 * b));
     }
 
     // ExtraCreatureProperty.vitality1 and RandomStore slot numbers
@@ -152,12 +165,12 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     {
         long long v = 0;
         if (CacheDB_LoadInt(pcId, "ExtraCreatureProperty", "vitality1", v) &&
-            16488 < out.size())
-            out[16488] = (unsigned char)v;
+            adj(16488) < out.size())
+            out[adj(16488)] = (unsigned char)v;
         long long r0 = 0, r1 = 0;
         if (CacheDB_LoadIntPair(pcId, "RandomStore", "random_store_number", r0, r1)) {
-            if (17955 < out.size()) out[17955] = (unsigned char)r0;
-            if (18270 < out.size()) out[18270] = (unsigned char)r1;
+            if (adj(17955) < out.size()) out[adj(17955)] = (unsigned char)r0;
+            if (adj(18270) < out.size()) out[adj(18270)] = (unsigned char)r1;
         }
     }
 
@@ -173,8 +186,8 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     for (size_t i = 0; i < sizeof(kStoreFields) / sizeof(kStoreFields[0]); ++i) {
         long long v0 = 0, v1 = 0;
         if (!CacheDB_LoadIntPair(pcId, "RandomStore", kStoreFields[i].column, v0, v1)) continue;
-        if (kStoreFields[i].a < out.size()) out[kStoreFields[i].a] = (unsigned char)v0;
-        if (kStoreFields[i].b < out.size()) out[kStoreFields[i].b] = (unsigned char)v1;
+        if (adj(kStoreFields[i].a) < out.size()) out[adj(kStoreFields[i].a)] = (unsigned char)v0;
+        if (adj(kStoreFields[i].b) < out.size()) out[adj(kStoreFields[i].b)] = (unsigned char)v1;
     }
     // RandomStore timestamp (8-byte) and ExtraCreature vitality recharge time.
     {
@@ -182,13 +195,13 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         if (CacheDB_LoadIntPair(pcId, "RandomStore", "last_update_time", t0, t1)) {
             static const size_t kTs[2] = {17992, 18307};
             for (int r = 0; r < 2; ++r)
-                for (int b = 0; b < 8 && kTs[r] + b < out.size(); ++b)
-                    out[kTs[r] + b] = (unsigned char)((unsigned long long)(r ? t1 : t0) >> (8 * b));
+                for (int b = 0; b < 8 && adj(kTs[r] + b) < out.size(); ++b)
+                    out[adj(kTs[r] + b)] = (unsigned char)((unsigned long long)(r ? t1 : t0) >> (8 * b));
         }
         long long vt = 0;
         if (CacheDB_LoadInt(pcId, "ExtraCreatureProperty", "vitality1_last_recharge_time", vt))
-            for (int b = 0; b < 2 && 16494 + b < out.size(); ++b)
-                out[16494 + b] = (unsigned char)((unsigned long long)vt >> (8 * b));
+            for (int b = 0; b < 2 && adj(16494 + b) < out.size(); ++b)
+                out[adj(16494 + b)] = (unsigned char)((unsigned long long)vt >> (8 * b));
     }
 
     // Eight item slots per RandomStore row, 33 bytes apart; row stride 315.
@@ -206,8 +219,8 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
             size_t a = kItemOffs[f] + 33 * (size_t)(slot - 1);
             size_t b = a + 315;
             for (int byte = 0; byte < kItemWidths[f]; ++byte) {
-                if (a + byte < out.size()) out[a + byte] = (unsigned char)(v0 >> (8 * byte));
-                if (b + byte < out.size()) out[b + byte] = (unsigned char)(v1 >> (8 * byte));
+                if (adj(a + byte) < out.size()) out[adj(a + byte)] = (unsigned char)(v0 >> (8 * byte));
+                if (adj(b + byte) < out.size()) out[adj(b + byte)] = (unsigned char)(v1 >> (8 * byte));
             }
         }
     }
@@ -229,7 +242,7 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
     for (size_t i = 0; i < sizeof(kSkillFields) / sizeof(kSkillFields[0]); ++i) {
         long long v = 0;
         if (!CacheDB_LoadInt(pcId, "SkillPage", kSkillFields[i].column, v)) continue;
-        size_t off = kSkillFields[i].offset;
+        size_t off = adj(kSkillFields[i].offset);
         if (off + kSkillFields[i].width > out.size()) continue;
         for (int b = 0; b < kSkillFields[i].width; ++b)
             out[off + b] = (unsigned char)((unsigned long long)v >> (8 * b));
@@ -246,14 +259,15 @@ bool ComposeLoadCharacterReply(long long pcId, long long gameTid, long long guil
         for (size_t i = 0; i < sizeof(kCombat) / sizeof(kCombat[0]); ++i) {
             long long v = 0;
             if (!CacheDB_LoadInt(pcId, "SeasonContentsCombatRecord", kCombat[i].col, v)) continue;
-            for (int b = 0; b < kCombat[i].width && kCombat[i].off + b < out.size(); ++b)
-                out[kCombat[i].off + b] = (unsigned char)((unsigned long long)v >> (8 * b));
+            for (int b = 0; b < kCombat[i].width && adj(kCombat[i].off + b) < out.size(); ++b)
+                out[adj(kCombat[i].off + b)] = (unsigned char)((unsigned long long)v >> (8 * b));
         }
         struct TF { const char* col; size_t a; size_t b; int width; };
         static const TF kAttack[] = {
             {"BestGrade", 18633, 18708, 1}, {"BestGradeRemainTime", 18635, 18710, 4},
             {"LastGrade", 18639, 18714, 1}, {"LastGradeRemainTime", 18641, 18716, 4}};
-        for (size_t i = 0; jobsShift == 0 && i < sizeof(kAttack) / sizeof(kAttack[0]); ++i) {
+        for (size_t i = 0; jobsShift == 0 && jobShift2 == 0 &&
+             i < sizeof(kAttack) / sizeof(kAttack[0]); ++i) {
             long long both[2] = {0, 0};
             if (CacheDB_LoadIntMany(pcId, "SeasonContentsTimeAttackRecord",
                                     kAttack[i].col, both, 2) < 2) continue;

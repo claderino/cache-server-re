@@ -24,7 +24,7 @@ def capture(exe, conf, wd, port):
     time.sleep(8)
     s=socket.create_connection(('127.0.0.1',port),3)
     p=struct.pack('<H',25)+struct.pack('<QQQQ',2,171,0,0)
-    s.sendall(struct.pack('<H',len(p)+2)+p); s.settimeout(3)
+    s.sendall(struct.pack('<H',len(p)+2)+p); s.settimeout(15)
     data=b''
     while True:
         try:
