@@ -176,6 +176,7 @@ Raw output: `analysis/e2e_result.md`.
 | Handler log parity | 27+ commands incl. all of the above plus DeleteCacheNotify (11) and UnloadCacheNotify (15); also verified with C-record and UTF-16-name payload shapes | logcheck.py/logbatch.py: SAME for all listed; fixed shared ODBC diagnostic argument order, signed postKind in logs, 10-field RegisterPawn decompose, and deferred season-schedule validation log |
 | RestorePawn (49) repeat block | multi-valid (3 entries), mixed valid/invalid, type 7/8 boundary, count=0 | now models the `hqqCcqQ;` repeat loop (10-byte entries, signed validation, per-entry logs, success ack after all entries); all five payload shapes SAME for reply and logs |
 | UpdateSeasonGuildCombatRecord (104) valid path | 89-byte minimal payload, insert branch | full parse, validation, 9-param proc call, 0x69/0x6a replies and JobContext logs; reply+log+DB state SAME (cmp104.py, logdiff104.py) |
+| AbandonGuildUniform (179) | valid success, invalid params, not-leader (db 1), no-guild (db 1), short packet | added missing decompose/ReplySuccess logs, suppressed spurious handleJob log on invalid params, and 0x88 reason mapping; reply+log+DB state SAME across all five cases (cmp179.py); three failure cases added to oracle batch |
 
 ## Known scope limits
 

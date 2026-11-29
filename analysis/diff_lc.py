@@ -1,7 +1,7 @@
 import socket, struct, subprocess, sys, time
 BASE = r'C:\serverside_re\cache'
 subprocess.run(['powershell','-NoProfile','-Command',
-    "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\\*' } | Stop-Process -Force"], capture_output=True)
+    "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\*' } | Stop-Process -Force"], capture_output=True)
 time.sleep(0.5)
 subprocess.run(['powershell','-NoProfile','-Command',
     "Start-Process -FilePath '" + BASE + r"\build\CacheDaemon.exe' -ArgumentList @('--text','--conf=" + BASE + r"\run\config') -WorkingDirectory '" + BASE + r"\run' -WindowStyle Hidden"], capture_output=True)

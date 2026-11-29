@@ -6,7 +6,7 @@ payload = struct.pack('<Q',6) + bytes([1,1]) + struct.pack('<H',1) + struct.pack
 def run(exe,conf,wd,port,tag):
     for f in glob.glob(wd+r'\log\cached*.log'): os.remove(f)
     subprocess.run(['powershell','-NoProfile','-Command',
-        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\\*' } | Stop-Process -Force"],capture_output=True)
+        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\*' } | Stop-Process -Force"],capture_output=True)
     time.sleep(0.5)
     subprocess.run(['powershell','-NoProfile','-Command',
         "Start-Process -FilePath '"+exe+"' -ArgumentList @('--text','--conf="+conf+"') -WorkingDirectory '"+wd+"' -WindowStyle Hidden"],capture_output=True)
@@ -24,7 +24,7 @@ def run(exe,conf,wd,port,tag):
     return out
 def restore():
     subprocess.run(['powershell','-NoProfile','-Command',
-        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\\*' } | Stop-Process -Force"],capture_output=True)
+        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\*' } | Stop-Process -Force"],capture_output=True)
     time.sleep(0.5)
     subprocess.run(["sqlcmd","-S","localhost\\SQLEXPRESS","-E","-d","master","-I","-h","-1","-W","-Q",
         "RESTORE DATABASE BlGame01_RE FROM DISK='C:\\serverside_re\\cache\\analysis\\db\\BlGame01.bak' WITH REPLACE"],capture_output=True)

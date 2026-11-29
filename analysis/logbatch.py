@@ -8,7 +8,7 @@ def run(exe, conf, wd, port, cmd):
     for f in glob.glob(wd + r'\log\cached*.log'):
         os.remove(f)
     subprocess.run(['powershell','-NoProfile','-Command',
-        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\\*' } | Stop-Process -Force"],capture_output=True)
+        "Get-Process -Name CacheDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '" + BASE + r"\*' } | Stop-Process -Force"],capture_output=True)
     time.sleep(0.4)
     subprocess.run(['powershell','-NoProfile','-Command',
         "Start-Process -FilePath '" + exe + "' -ArgumentList @('--text','--conf=" + conf + "') -WorkingDirectory '" + wd + "' -WindowStyle Hidden"],capture_output=True)
