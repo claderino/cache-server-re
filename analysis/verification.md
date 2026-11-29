@@ -193,6 +193,7 @@ Raw output: `analysis/e2e_result.md`.
 | BindRaidDungeon (254) | `"hqiq"` success, zero data id, zero expiration, short packet | new `usp_InsertRaidDungeon` wrapper echoing `SCOPE_IDENTITY`; reply+log+DB state SAME with a DB restore between daemons (`cmp254.py`); three deterministic failure cases in oracle batch |
 | Closet put/take (234/237), MakeMileageDeposit (240) | direct (non-fragmented) packets | original's `FragmentPacketConcatenater::Add` failure path reproduced (begin/invalid/end logs, no reply); log parity SAME |
 | Finish/FailMileageDepositNotify (243/244) | `"hqq"` / `"hqi"` with DB failure, invalid params, short packet, and seeded `MileageDeposit` row (state 2) | dedicated proc wrappers with exact CacheDB/JobContext logs; reply+log+DB state SAME (cmp_mileage.py: success archives row, fail sets state 3) |
+| UpdateRaidDungeon (257) | `"hqicq"` with DB failure, short packet, seeded `RaidDungeon` row | `usp_UpdateRaidDungeon` wrapper; failure reply+log SAME, success log+DB state SAME (cmp_raid.py); original's success ack contains an uninitialised trailing qword (varies per run), so byte-exact success parity is impossible — ours sends 0 |
 
 ## Known scope limits
 

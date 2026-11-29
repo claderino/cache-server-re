@@ -90,6 +90,7 @@ bool HandleGameTakeCostumeFromClosetExact(blood::Session*, blood::Packet*);
 bool HandleGameMakeMileageDepositExact(blood::Session*, blood::Packet*);
 bool HandleGameFinishMileageDepositNotifyExact(blood::Session*, blood::Packet*);
 bool HandleGameFailMileageDepositNotifyExact(blood::Session*, blood::Packet*);
+bool HandleGameUpdateRaidDungeonExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);

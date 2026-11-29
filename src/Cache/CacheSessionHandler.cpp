@@ -125,6 +125,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[240] = &HandleGameMakeMileageDepositExact;
     g_gameHandlers[243] = &HandleGameFinishMileageDepositNotifyExact;
     g_gameHandlers[244] = &HandleGameFailMileageDepositNotifyExact;
+    g_gameHandlers[257] = &HandleGameUpdateRaidDungeonExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4761,6 +4762,50 @@ bool HandleGameFailMileageDepositNotifyExact(blood::Session* s, blood::Packet* p
         }
     }
     LogLine(1, kGameFile, 0x11e0, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameUpdateRaidDungeonExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_UpdateRaidDungeonReq";
+    LogLine(1, kGameFile, 0x146a, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0;
+    unsigned int raidId = 0;
+    unsigned char step = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 14) memcpy(&raidId, raw + 10, 4);
+    if (raw && usable >= 15) step = raw[14];
+    if (!raw || usable < 23) {
+        // The engine emits PacketBuffer.cpp:0x19d "Decompose overflow." for short reads.
+        if (raw && usable > 2)
+            LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, kGameFile, 0x1474, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x1489, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    int ret = CacheDB_UpdateRaidDungeon(raidId, step);
+    if (ret != 0) {
+        LogLine(0, L"JobContext.cpp", 0x10c3,
+                L"[%s], %s; failed to load raid dungeon list, dbRetValue:%d",
+                L"job context", L"UpdateRaidDungeonJob::handleJob", ret);
+        SendFmt(s, "hh", 0x103, 3);
+        LogLine(0, kGameFile, 0x1486,
+                L"[%s], %s; sent update raid dungeon failure ack, failReason:%d",
+                L"cache packet handler", fn, 3);
+    } else {
+        // The original's success ack ends in an uninitialised qword; use 0.
+        SendFmt(s, "hqcqq", 0x102, tid, step, (blood::u64)raidId, 0ULL, 0ULL);
+        LogLine(3, kGameFile, 0x147f,
+                L"[%s], %s; sent update raid dungeon success ack, tid:0x%I64x",
+                L"cache packet handler", fn, tid);
+    }
+    LogLine(1, kGameFile, 0x1489, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
