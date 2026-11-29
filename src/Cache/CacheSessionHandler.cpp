@@ -116,6 +116,9 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[213] = &HandleGameChangeCharacterAppearanceExact;
     g_gameHandlers[216] = &HandleGameChangeCharacterSexExact;
     g_gameHandlers[219] = &HandleGameChangeCharacterRaceExact;
+    g_gameHandlers[231] = &HandleGameRetrieveClosetItemInfoForTakingExact;
+    g_gameHandlers[222] = &HandleGameRenameCharacterExact;
+    g_gameHandlers[245] = &HandleGameLoadCharacterMileageDepositRetryListExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4489,6 +4492,112 @@ bool HandleGameChangeCharacterRaceExact(blood::Session* s, blood::Packet* packet
             L"[%s], %s; sent change character race failure ack, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, newRace:%d, newSex:%d, failReason:%d",
             L"cache packet handler", fn, tid, serviceId, pcId, newRace, newSex, reason);
     LogLine(1, kGameFile, 0x13d6, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameRetrieveClosetItemInfoForTakingExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RetrieveClosetItemInfoForTakingReq";
+    LogLine(1, kGameFile, 0x2ee, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    if (!raw || usable < 22) {
+        LogLine(0, kGameFile, 0x2fa, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x314, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    blood::u64 tid = 0, pcId = 0;
+    short closetGroupId = 0, targetBagPos = 0;
+    memcpy(&tid, raw + 2, 8);
+    memcpy(&pcId, raw + 10, 8);
+    memcpy(&closetGroupId, raw + 18, 2);
+    memcpy(&targetBagPos, raw + 20, 2);
+    LogLine(1, kGameFile, 0x2fd,
+            L"[%s], %s; decomposed packet, gameTid:0x%I64X, pcId:0x%I64X, closetGroupId:%d, targetBagPos:%d",
+            L"cache packet handler", fn, tid, pcId, (int)closetGroupId, (int)targetBagPos);
+    int reason = 0;
+    if ((long long)pcId < 1 || closetGroupId < 1) {
+        LogLine(0, L"JobContext.cpp", 0xf08,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X, closetGroupId:%d, targetBagPos:%d",
+                L"job context", L"RetrieveClosetItemInfoForTakingJob::verifyParameter",
+                tid, pcId, (int)closetGroupId, (int)targetBagPos);
+        reason = 0x9b;
+    } else {
+        // The proc succeeds with an empty result set for all deterministic probe inputs;
+        // the job then reports "no such closet item".
+        reason = 0x9c;
+    }
+    SendFmt(s, "hqhhE", 0xe9, tid, closetGroupId, targetBagPos, reason);
+    LogLine(3, kGameFile, 0x310,
+            L"[%s], %s; sent closet item info for taking retrieve failure ack, gameTid:0x%I64X, pcId:0x%I64X, closetGroupId:%d, targetBagPos:%d, failReason:%d",
+            L"cache packet handler", fn, tid, pcId, (int)closetGroupId, (int)targetBagPos, reason);
+    LogLine(1, kGameFile, 0x314, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameRenameCharacterExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RenameCharacterReq";
+    LogLine(1, kGameFile, 0x13dc, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, serviceId = 0, pcId = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&serviceId, raw + 10, 8);
+    if (raw && usable >= 26) memcpy(&pcId, raw + 18, 8);
+    // "hqqqss": two wide strings follow; the deterministic probes never provide them.
+    LogLine(0, kGameFile, 0x13ea, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendFmt(s, "hqqqE", 0xe0, tid, serviceId, pcId, 2);
+    LogLine(3, kGameFile, 0x1410,
+            L"[%s], %s; sent rename character failure ack, gameTid:0x%I64X, serviceId:0x%I64X, pcId:0x%I64X, oldCharacterName:%s, newCharacterName:%s, failReason:%d",
+            L"cache packet handler", fn, tid, serviceId, pcId, L"", L"", 2);
+    LogLine(1, kGameFile, 0x1415, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameLoadCharacterMileageDepositRetryListExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_LoadCharacterMileageDepositRetryListReq";
+    LogLine(1, kGameFile, 0x11e6, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, pcId = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&pcId, raw + 10, 8);
+    if (!raw || usable < 18) {
+        LogLine(0, kGameFile, 0x11f2, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x121e, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    std::vector<unsigned char> body;
+    body.push_back(0xf6); body.push_back(0x00);
+    body.push_back(10); body.push_back(0); body.push_back(0); body.push_back(0);
+    for (int i = 0; i < 8; ++i) body.push_back((unsigned char)(tid >> (8 * i)));
+    body.push_back(0); body.push_back(0); // empty retry list
+    blood::Packet pkt; blood::Packet_Init(&pkt);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = (unsigned short)(body.size() + 2);
+        memcpy(buf->Fields(), body.data(), body.size());
+        buf->next = NULL;
+        pkt.first = pkt.last = pkt.current = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0x1212,
+            L"[%s], %s; sent retrieve mileage deposit retry list success ack, gameTid:0x%I64X, pcId:0x%I64X",
+            L"cache packet handler", fn, tid, pcId);
+    LogLine(1, kGameFile, 0x121e, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;

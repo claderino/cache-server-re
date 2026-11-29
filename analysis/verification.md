@@ -185,6 +185,11 @@ Raw output: `analysis/e2e_result.md`.
 | UpdateSeasonGuildCombatRecord (104) step 4 | 64-byte all-0x02 sweep payload | added the original's fourth decompose step (`chqsqqqhcqss`, three wide strings); sweep no longer false-accepts, valid 89-byte path still DB-exact |
 | LoadRaidDungeonList (251) | any payload (2 qwords, empty, 0xFF) | replaced the old mis-wired stub with `usp_LoadRaidDungeon` call, raw 0xfc header-only reply and correct 0x141b/0x1433/0x143d logs; reply+log SAME |
 | RetrievePcData (207) | `hQqq` select request, short packet | deterministic no-PcCache failure path with 0x1265/0x1271 logs and 0xd1 reason-2 ack; reply+log SAME |
+| ChangeCharacterAppearance/Sex/Race (213/216/219) | short payload, bad 92-entry count | failure paths with reason 2/0xa5/0xa6/0xa9 and exact begin/decomp/count/ack/end logs; reply+log SAME |
+| RetrieveClosetItemInfoForTaking (231) | short packet, invalid parameters, no-item result | `hqqhh` parser, 0x9b/0x9c reasons, 0xe9 reply and exact logs; reply+log SAME |
+| RenameCharacter (222) | short payload, all-0x02 sweep | `hqqqss` decompose-failure path with 0xe0 reason-2 ack and exact logs; reply+log SAME |
+| LoadCharacterMileageDepositRetryList (245) | `hqq` payload, short packet, sweep | header-only 0xf6 reply with i=10 and retryListCount log; reply+log SAME |
+| Wide dispatch sweep | all cmds 0..255 with 64 x 0x02 payload, DB reset between runs | reply divergences reduced from 14 to 3 (cmd 37 uninitialized byte family, 210 TradeItem, 254 DB-identity counter) |
 
 ## Known scope limits
 

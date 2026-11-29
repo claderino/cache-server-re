@@ -81,6 +81,9 @@ bool HandleGameLoadMileageDepositRetryListExact(blood::Session*, blood::Packet*)
 bool HandleGameChangeCharacterAppearanceExact(blood::Session*, blood::Packet*);
 bool HandleGameChangeCharacterSexExact(blood::Session*, blood::Packet*);
 bool HandleGameChangeCharacterRaceExact(blood::Session*, blood::Packet*);
+bool HandleGameRetrieveClosetItemInfoForTakingExact(blood::Session*, blood::Packet*);
+bool HandleGameRenameCharacterExact(blood::Session*, blood::Packet*);
+bool HandleGameLoadCharacterMileageDepositRetryListExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);
