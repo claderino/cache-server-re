@@ -108,6 +108,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[37] = &HandleGameRegisterPawnExact;
     g_gameHandlers[12] = &HandleGameInsertCacheExact;
     g_gameHandlers[203] = &HandleGameFinishWarehouseItemAcquisitionNotifyExact;
+    g_gameHandlers[204] = &HandleGameLoadUncompletedWarehouseItemAcquisitionExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -3544,31 +3545,232 @@ bool HandleGameLoadGuildListExact(blood::Session* s, blood::Packet* packet) {
 }
 
 bool HandleGameContractGuildUniformExact(blood::Session* s, blood::Packet* packet) {
-    blood::u16 cmd = 0, count = 0;
-    blood::u64 tid = 0, guildId = 0, pcId = 0;
-    blood::u32 limit = 0;
-    wchar_t name[64];
-    memset(name, 0, sizeof(name));
     const wchar_t* fn = L"HandleCacheGame_ContractGuildUniformReq";
-    LogLine(1, kGameFile, 0xfc2, L"[%s], %s; <BEGIN PACKET HANDLER>", L"cache packet handler", fn);
-    bool ok = blood::Packet_Decompose(packet, "hqqqsiC", &cmd, &tid, &guildId, &pcId,
-                                      name, 64, &limit, &count);
-    if (!ok) {
-        LogLine(0, L"JobContext.cpp", 0xc57, L"[%s], %s; failed to decompose packet",
-                L"job context", L"ContractGuildUniformJob::Initialize");
-        LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+    LogLine(1, kGameFile, 0xfc2, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+
+    // ContractGuildUniformJob__Initialize (framework.c sub_7A770): the original uses a
+    // RepeatPacketDecomposer over format "hqqqsiCc;Cc;Ci;Cihi;" with index=1, offset=2
+    // (the command word is consumed by the dispatcher).
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int total = packet && packet->current ? (int)packet->current->size : 0;
+    int body = total - 2;
+    int off = 2;
+
+    blood::u64 tid = 0, guildId = 0, pcId = 0;
+    wchar_t name[66];
+    memset(name, 0, sizeof(name));
+    blood::u32 limit = 0;
+    signed char baseParam[28], uniformParam[28];
+    unsigned int recipeId[28];
+    ContractGuildUniformPayment payment[10];
+    int paymentCount = 0;
+    memset(baseParam, 0, sizeof(baseParam));
+    memset(uniformParam, 0, sizeof(uniformParam));
+    memset(recipeId, 0, sizeof(recipeId));
+    memset(payment, 0, sizeof(payment));
+
+    auto failOffset = [&]() {
+        LogLine(0, L"source\\Packet.cpp", 0x1c5,
+                L"[packet], pdr->offset %d >= CurHeader->size %d - HEADER_SIZE %d",
+                off, total, 2);
+    };
+    auto failOverflow = [&]() {
+        LogLine(0, L"source\\PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+    };
+    auto readFixed = [&](int width) -> bool {
+        if (!raw) return false;
+        if (off >= body) { failOffset(); return false; }
+        if (body - off < width) { failOverflow(); return false; }
         return true;
-    }
-    if (name[0] == 0 || count < 1 || count > 28) {
-        LogLine(0, L"JobContext.cpp", 0xc5e,
-                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, baseParamCount:%d, maxParamCount:%d",
+    };
+    auto take = [&](void* dst, int width) -> bool {
+        if (!readFixed(width)) return false;
+        memcpy(dst, raw + off, width);
+        off += width;
+        return true;
+    };
+    auto readCount = [&]() -> short {
+        if (!raw) return -1;
+        if (body - off < 2) {
+            LogLine(0, L"source\\PacketUtil.cpp", 0x108,
+                    L"[packet], invalid buffer size, size:%d", body - off);
+            return -1;
+        }
+        unsigned short value;
+        memcpy(&value, raw + off, 2);
+        off += 2;
+        return (short)value;
+    };
+    auto readName = [&]() -> bool {
+        if (!readFixed(2)) return false;
+        short length;
+        memcpy(&length, raw + off, 2);
+        if (length < 0) {
+            LogLine(0, L"source\\PacketBuffer.cpp", 0x10c, L"length underflow");
+            return false;
+        }
+        if (65 < length + 1) {
+            LogLine(0, L"source\\PacketBuffer.cpp", 0x111, L"string buffer is too small");
+            return false;
+        }
+        if (body - off < 2 + length * 2) {
+            LogLine(0, L"source\\PacketBuffer.cpp", 0x116, L"length overflow");
+            return false;
+        }
+        if (length) memcpy(name, raw + off + 2, (size_t)length * 2);
+        name[length] = L'\0';
+        off += 2 + length * 2;
+        return true;
+    };
+
+    bool decomposed = false;
+    do {
+        if (!take(&tid, 8) || !take(&guildId, 8) || !take(&pcId, 8) || !readName() ||
+            !take(&limit, 4)) {
+            LogLine(0, L"JobContext.cpp", 0xc57, L"[%s], %s; failed to decompose packet",
+                    L"job context", L"ContractGuildUniformJob::Initialize");
+            break;
+        }
+        short baseCount = readCount();
+        if (baseCount != 28) {
+            LogLine(0, L"JobContext.cpp", 0xc5e,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, baseParamCount:%d, maxParamCount:%d",
+                    L"job context", L"ContractGuildUniformJob::Initialize",
+                    tid, guildId, pcId, name, (int)limit, (int)baseCount, 28);
+            break;
+        }
+        {
+            bool bad = false;
+            for (int i = 0; i < 28; ++i)
+                if (!take(&baseParam[i], 1)) { bad = true; break; }
+            if (bad) {
+                LogLine(0, L"JobContext.cpp", 0xc64,
+                        L"[%s], %s; failed to decompose packet; base param, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d",
+                        L"job context", L"ContractGuildUniformJob::Initialize",
+                        tid, guildId, pcId, name, (int)limit);
+                break;
+            }
+        }
+        short uniformCount = readCount();
+        if (uniformCount != 28) {
+            LogLine(0, L"JobContext.cpp", 0xc6e,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, uniformParamCount:%d, maxParamCount:%d",
+                    L"job context", L"ContractGuildUniformJob::Initialize",
+                    tid, guildId, pcId, name, (int)limit, (int)uniformCount, 28);
+            break;
+        }
+        {
+            bool bad = false;
+            for (int i = 0; i < 28; ++i)
+                if (!take(&uniformParam[i], 1)) { bad = true; break; }
+            if (bad) {
+                LogLine(0, L"JobContext.cpp", 0xc74,
+                        L"[%s], %s; failed to decompose packet; uniform param, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d",
+                        L"job context", L"ContractGuildUniformJob::Initialize",
+                        tid, guildId, pcId, name, (int)limit);
+                break;
+            }
+        }
+        short recipeCount = readCount();
+        if (recipeCount != 28) {
+            LogLine(0, L"JobContext.cpp", 0xc7e,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, recipeIdCount:%d, maxRecipeIdCount:%d",
+                    L"job context", L"ContractGuildUniformJob::Initialize",
+                    tid, guildId, pcId, name, (int)limit, (int)recipeCount, 28);
+            break;
+        }
+        {
+            bool bad = false;
+            for (int i = 0; i < 28; ++i)
+                if (!take(&recipeId[i], 4)) { bad = true; break; }
+            if (bad) {
+                LogLine(0, L"JobContext.cpp", 0xc84,
+                        L"[%s], %s; failed to decompose packet; recipe id, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d",
+                        L"job context", L"ContractGuildUniformJob::Initialize",
+                        tid, guildId, pcId, name, (int)limit);
+                break;
+            }
+        }
+        short payCount = readCount();
+        if ((unsigned int)((int)payCount - 1) > 9) {
+            LogLine(0, L"JobContext.cpp", 0xc8f,
+                    L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, paymentItemCount:%d, maxPaymentItemCount:%d",
+                    L"job context", L"ContractGuildUniformJob::Initialize",
+                    tid, guildId, pcId, name, (int)limit, (int)payCount, 10);
+            break;
+        }
+        paymentCount = (int)payCount;
+        {
+            bool bad = false;
+            for (int i = 0; i < paymentCount; ++i)
+                if (!take(&payment[i].itemDataId, 4) || !take(&payment[i].itemLevel, 2) ||
+                    !take(&payment[i].itemAmount, 4)) { bad = true; break; }
+            if (bad) {
+                LogLine(0, L"JobContext.cpp", 0xc98,
+                        L"[%s], %s; failed to decompose packet; payment, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d",
+                        L"job context", L"ContractGuildUniformJob::Initialize",
+                        tid, guildId, pcId, name, (int)limit);
+                break;
+            }
+        }
+        decomposed = true;
+        LogLine(1, L"JobContext.cpp", 0xc9f,
+                L"[%s], %s; decomposed packet, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, paymentItemCount:%d",
                 L"job context", L"ContractGuildUniformJob::Initialize",
-                tid, guildId, pcId, name, (int)limit, (int)count, 28);
-        LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
-        (void)s;
+                tid, guildId, pcId, name, (int)limit, paymentCount);
+    } while (false);
+
+    if (!decomposed) {
+        LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
         return true;
     }
-    LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
+
+    int failReason = 0;
+    if ((long long)guildId < 1 || (long long)pcId < 1 || name[0] == L'\0' ||
+        (int)limit < 1 || paymentCount < 1) {
+        LogLine(0, L"JobContext.cpp", 0xcc2,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, paymentItemCount:%d",
+                L"job context", L"ContractGuildUniformJob::verifyParameter",
+                tid, guildId, pcId, name, (int)limit, paymentCount);
+        failReason = 0x83;
+    } else {
+        long long uniformId = 0;
+        int dbRet = 0;
+        DbTimestamp registrationTime;
+        memset(&registrationTime, 0, sizeof(registrationTime));
+        if (CacheDB_ContractGuildUniform((long long)pcId, 8, (long long)guildId, baseParam,
+                                         uniformParam, recipeId, name, (int)limit, payment,
+                                         paymentCount, &uniformId, &registrationTime, &dbRet)) {
+            long long registrationEpoch = DbTimestampToEpoch(registrationTime);
+            LogLine(1, L"JobContext.cpp", 0xcda,
+                    L"[%s], %s; succeeded to contract guild uniform, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, uniformId:0x%I64X, registrationTime:%I64d",
+                    L"job context", L"ContractGuildUniformJob::handleJob",
+                    tid, guildId, pcId, name, (int)limit, uniformId, registrationEpoch);
+            SendFmt(s, "hqqqqq", 0xae, tid, guildId, (blood::u64)uniformId, pcId,
+                    (blood::u64)registrationEpoch);
+            LogLine(3, L"JobContext.cpp", 0xcac,
+                    L"[%s], %s; sent contract guild uniform success ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, uniformId:0x%I64X, registrationTime:%I64d",
+                    L"job context", L"ContractGuildUniformJob::ReplySuccess",
+                    tid, guildId, pcId, name, (int)limit, uniformId, registrationEpoch);
+            LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>",
+                    L"cache packet handler", fn);
+            return true;
+        }
+        failReason = (dbRet == 2) ? 0x84 : 3;
+        LogLine(0, L"JobContext.cpp", 0xcce,
+                L"[%s], %s; failed to contract guild uniform, dbRetValue:%d, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d",
+                L"job context", L"ContractGuildUniformJob::handleJob",
+                dbRet, tid, guildId, pcId, name, (int)limit);
+    }
+    SendFmt(s, "hqqqE", 0xaf, tid, guildId, pcId, failReason);
+    LogLine(3, L"JobContext.cpp", 0xcb7,
+            L"[%s], %s; sent contract guild uniform failure ack, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x%I64X, uniformName:%s, contractCountLimit:%d, failReason:%d",
+            L"job context", L"ContractGuildUniformJob::ReplyFailure",
+            tid, guildId, pcId, name, (int)limit, failReason);
+    LogLine(1, kGameFile, 0xfd0, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
     (void)s;
     return true;
 }
@@ -3934,6 +4136,51 @@ bool CacheEconomySessionHandler::PacketHandler(blood::Session* s, blood::Packet*
         return true;
     }
     return g_economyHandlers[cmd](s, p) != false;
+}
+
+bool HandleGameLoadUncompletedWarehouseItemAcquisitionExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_LoadUncompletedWarehouseItemAcquisitionReq";
+    const wchar_t* job = L"LoadUncompletedWarehouseItemAcquisitionJob::handleJob";
+    LogLine(1, kGameFile, 0x1139, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    if (!blood::Packet_Decompose(packet, "hqq", &cmd, &tid, &pcId)) {
+        LogLine(0, kGameFile, 0x1141, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, 0x116f, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    if (pcId == 0) {
+        LogLine(0, L"JobContext.cpp", 0x4cd,
+                L"[%s], %s; invalid parameter, pcId:0x%I64X",
+                L"job context", L"LoadUncompletedWarehouseItemAcquisitionJob::verifyParameter", pcId);
+        SendFmt(s, "hqqh", 0xce, tid, pcId, 0xb0);
+        LogLine(1, kGameFile, 0x116f, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    const char* sql = FindProcSql("usp_LoadPropertyTransactionLogList");
+    std::vector<DbParam> params;
+    DbParam p; p.kind = 0; p.num = 0; p.text = NULL; params.push_back(p); // slot reserved for wire cmd
+    p.num = (long long)pcId; params.push_back(p);
+    p.num = 1; params.push_back(p);
+    int ret = sql ? CacheDB_CallProcGeneric(sql, params) : 1;
+    if (ret != 0) {
+        LogLine(0, L"JobContext.cpp", 0x4db,
+                L"[%s], %s; failed to load property transaction log list, dbRetValue:%d, pcId:0x%I64X, transactionType:%d",
+                L"job context", job, ret, pcId, 1);
+        SendFmt(s, "hqqh", 0xce, tid, pcId, 3);
+    } else {
+        LogLine(1, L"JobContext.cpp", 0x4e0,
+                L"[%s], %s; succeeded to load property transaction log, count:%d",
+                L"job context", job, 0);
+        SendFmt(s, "hiqqcc", 0xcd, 18, tid, pcId, 0, 0);
+    }
+    LogLine(1, kGameFile, 0x116f, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    return true;
 }
 
 } // namespace cached

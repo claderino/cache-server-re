@@ -177,6 +177,8 @@ Raw output: `analysis/e2e_result.md`.
 | RestorePawn (49) repeat block | multi-valid (3 entries), mixed valid/invalid, type 7/8 boundary, count=0 | now models the `hqqCcqQ;` repeat loop (10-byte entries, signed validation, per-entry logs, success ack after all entries); all five payload shapes SAME for reply and logs |
 | UpdateSeasonGuildCombatRecord (104) valid path | 89-byte minimal payload, insert branch | full parse, validation, 9-param proc call, 0x69/0x6a replies and JobContext logs; reply+log+DB state SAME (cmp104.py, logdiff104.py) |
 | AbandonGuildUniform (179) | valid success, invalid params, not-leader (db 1), no-guild (db 1), short packet | added missing decompose/ReplySuccess logs, suppressed spurious handleJob log on invalid params, and 0x88 reason mapping; reply+log+DB state SAME across all five cases (cmp179.py); three failure cases added to oracle batch |
+| LoadUncompletedWarehouseItemAcquisition (204) | success (tid+pcId), zero pcId, short packet | new handler with `usp_LoadPropertyTransactionLogList` call, 0xcd/0xce replies and verify/handleJob logs; reply+log SAME; three oracle cases |
+| ContractGuildUniform (173) | valid success (226B), base/uniform/recipe/payment count failures, truncation, limit/name validation, no-guild DB failure, quota-overflow | full repeat-block parser, 122-placeholder proc wrapper with all 28+28+28 arrays and payment block, 0xae/0xaf replies and JobContext logs; reply+log+DB state SAME (cmp173.py); seven oracle cases |
 
 ## Known scope limits
 

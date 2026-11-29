@@ -3,6 +3,7 @@
 #include "CacheDB.h"
 #include "CacheCharFieldMaps.h"
 #include "CacheDaemon.h"
+#include "CacheProcTable.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -684,6 +685,125 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     } while (false);
     ReleaseTransaction(tx);
     return ret;
+}
+
+bool CacheDB_ContractGuildUniform(long long pcId, int transactionType, long long guildId,
+                                  const signed char* baseParams, const signed char* uniformParams,
+                                  const unsigned int* recipeIds, const wchar_t* uniformName,
+                                  int contractCountLimit,
+                                  const ContractGuildUniformPayment* payments, int paymentCount,
+                                  long long* uniformId, DbTimestamp* registrationTime,
+                                  int* dbRetValue) {
+    // sub_32660 CacheDB__ContractGuildUniform: 122 placeholders = 1 OUTPUT return + 121 args.
+    // Bind order from db.c:22973-23122; proc definition in analysis/proc173.sql.
+    *dbRetValue = -1;
+    *uniformId = 0;
+    memset(registrationTime, 0, sizeof(*registrationTime));
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return false;
+    int ret = -1;
+    int uniformIdOut = 0;
+    SQLLEN ind[122];
+    memset(ind, 0, sizeof(ind));
+    bool bindFailed = false, ok = false;
+    static int s_dataId[10], s_amount[10];
+    static short s_level[10];
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)FindProcSql("usp_ContractGuildUniform"), SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[1]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        int ttype = transactionType;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ttype), 0, &ttype, sizeof(ttype), &ind[2]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(guildId), 0, &guildId, sizeof(guildId), &ind[3]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        for (int i = 0; i < 28; ++i) {
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(5 + i), SQL_PARAM_INPUT,
+                                  SQL_C_STINYINT, SQL_SMALLINT, 1, 0,
+                                  (SQLPOINTER)&baseParams[i], 1, &ind[4 + i]);
+            if (!RcOk(rc)) { bindFailed = true; break; }
+        }
+        if (bindFailed) break;
+        for (int i = 0; i < 28; ++i) {
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(33 + i), SQL_PARAM_INPUT,
+                                  SQL_C_STINYINT, SQL_SMALLINT, 1, 0,
+                                  (SQLPOINTER)&uniformParams[i], 1, &ind[32 + i]);
+            if (!RcOk(rc)) { bindFailed = true; break; }
+        }
+        if (bindFailed) break;
+        for (int i = 0; i < 28; ++i) {
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(61 + i), SQL_PARAM_INPUT,
+                                  SQL_C_SLONG, SQL_INTEGER, 4, 0,
+                                  (SQLPOINTER)&recipeIds[i], 4, &ind[60 + i]);
+            if (!RcOk(rc)) { bindFailed = true; break; }
+        }
+        if (bindFailed) break;
+        rc = SQLBindParameter(tx->stmt, 89, SQL_PARAM_INPUT, SQL_C_WCHAR, SQL_WVARCHAR,
+                              64, 130, (SQLPOINTER)uniformName, 130, &ind[88]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        ind[88] = SQL_NTS;
+        int limit = contractCountLimit;
+        rc = SQLBindParameter(tx->stmt, 90, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(limit), 0, &limit, sizeof(limit), &ind[89]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        rc = SQLBindParameter(tx->stmt, 91, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(uniformIdOut), 0, &uniformIdOut, sizeof(uniformIdOut), &ind[90]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        rc = SQLBindParameter(tx->stmt, 92, SQL_PARAM_OUTPUT, SQL_C_TIMESTAMP, SQL_TIMESTAMP,
+                              sizeof(*registrationTime), 0, registrationTime,
+                              sizeof(*registrationTime), &ind[91]);
+        if (!RcOk(rc)) { bindFailed = true; break; }
+        for (int i = 0; i < 10; ++i) {
+            bool used = i < paymentCount;
+            s_dataId[i] = used ? payments[i].itemDataId : 0;
+            s_level[i] = used ? payments[i].itemLevel : 0;
+            s_amount[i] = used ? payments[i].itemAmount : 0;
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(93 + i * 3), SQL_PARAM_INPUT,
+                                  SQL_C_SLONG, SQL_INTEGER, 4, 0, &s_dataId[i], 4,
+                                  &ind[92 + i * 3]);
+            if (!used) ind[92 + i * 3] = SQL_NULL_DATA;
+            if (!RcOk(rc)) { bindFailed = true; break; }
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(94 + i * 3), SQL_PARAM_INPUT,
+                                  SQL_C_SSHORT, SQL_SMALLINT, 2, 0, &s_level[i], 2,
+                                  &ind[93 + i * 3]);
+            if (!used) ind[93 + i * 3] = SQL_NULL_DATA;
+            if (!RcOk(rc)) { bindFailed = true; break; }
+            rc = SQLBindParameter(tx->stmt, (SQLUSMALLINT)(95 + i * 3), SQL_PARAM_INPUT,
+                                  SQL_C_SLONG, SQL_INTEGER, 4, 0, &s_amount[i], 4,
+                                  &ind[94 + i * 3]);
+            if (!used) ind[94 + i * 3] = SQL_NULL_DATA;
+            if (!RcOk(rc)) { bindFailed = true; break; }
+        }
+        if (bindFailed) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, 0x1561,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::ContractGuildUniform", ret);
+            break;
+        }
+        tx->colsBound = true;
+        if (ret == 0) {
+            *uniformId = uniformIdOut;
+            ok = true;
+        }
+    } while (false);
+    if (bindFailed)
+        LogLine(0, kAppFile, 0x156d, L"[%s], %s; failed to bind sql",
+                L"cache db", L"CacheDB::ContractGuildUniform");
+    *dbRetValue = ret;
+    ReleaseTransaction(tx);
+    return ok;
 }
 
 int CacheDB_FinishGuildCraft(long long craftId, long long guildId) {

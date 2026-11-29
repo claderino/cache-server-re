@@ -18,6 +18,16 @@ def wstr(s):
 
 def u64q(v): return struct.pack('<Q', v)
 
+def contract_uniform_payload(base=28, uni=28, rec=28, pay=1, limit=10, name='probe', guild=4):
+    b = struct.pack('<QQQ', 0xABCD, guild, 86)
+    b += struct.pack('<H', len(name)) + name.encode('utf-16le')
+    b += struct.pack('<I', limit)
+    b += struct.pack('<H', base) + bytes(((i % 256) + 1) for i in range(base))
+    b += struct.pack('<H', uni) + bytes((0x51 + i) % 256 for i in range(uni))
+    b += struct.pack('<H', rec) + b''.join(struct.pack('<I', 1001 + i) for i in range(rec))
+    b += struct.pack('<H', pay) + struct.pack('<IHI', 823410, 1, 100)
+    return b
+
 def frag2(cmd, flag1=4, flag2=0, data=b'\x00\x00'):
     """Two fragments: FIRST announces total data length, END closes it."""
     def one(f):
@@ -205,6 +215,23 @@ CASES = {
     'abandon_guild_uniform_no_guild': (179,
         lambda: struct.pack('<QQQQ', 2, 999, 1, 1),
         '2600b5000200000000000000e703000000000000010000000000000001000000000000000300'),
+    'load_uncompleted_warehouse_success': (204,
+        lambda: struct.pack('<QQ', 2, 6),
+        '1a00cd0012000000020000000000000006000000000000000000'),
+    'load_uncompleted_warehouse_zero_pc': (204,
+        lambda: struct.pack('<QQ', 2, 0),
+        '1600ce0002000000000000000000000000000000b000'),
+    'load_uncompleted_warehouse_short': (204, lambda: struct.pack('<Q', 2), 'NONE'),
+    'contract_uniform_base27': (173, lambda: contract_uniform_payload(base=27), 'NONE'),
+    'contract_uniform_uni29': (173, lambda: contract_uniform_payload(uni=29), 'NONE'),
+    'contract_uniform_rec0': (173, lambda: contract_uniform_payload(rec=0), 'NONE'),
+    'contract_uniform_pay11': (173, lambda: contract_uniform_payload(pay=11), 'NONE'),
+    'contract_uniform_limit0': (173, lambda: contract_uniform_payload(limit=0),
+        '1e00af00cdab000000000000040000000000000056000000000000008300'),
+    'contract_uniform_empty_name': (173, lambda: contract_uniform_payload(name=''),
+        '1e00af00cdab000000000000040000000000000056000000000000008300'),
+    'contract_uniform_no_guild': (173, lambda: contract_uniform_payload(guild=999),
+        '1e00af00cdab000000000000e70300000000000056000000000000000300'),
     'deposit_guild_bank_manager_proc_fail': (143,
         lambda: struct.pack('<QQ', 2, 171) + wstr('TestGuild') + struct.pack('<I', 1),
         '160091000200000000000000ab000000000000000300'),

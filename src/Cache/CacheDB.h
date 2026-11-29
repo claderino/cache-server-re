@@ -80,8 +80,17 @@ int CacheDB_AbandonGuildCraft(long long pcId, long long craftId, long long guild
                               unsigned char craftScale, unsigned char contractType);
 int CacheDB_FinishGuildCraft(long long craftId, long long guildId);
 int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long long pcId);
-int CacheDB_FinishGuildUniform(long long uniformId, long long guildId);
 struct DbTimestamp { short year; unsigned short month, day, hour, minute, second; unsigned int fraction; };
+struct ContractGuildUniformPayment { int itemDataId; short itemLevel; int itemAmount; };
+// sub_32660 CacheDB__ContractGuildUniform: 122 ODBC placeholders (1 return + 121 args).
+bool CacheDB_ContractGuildUniform(long long pcId, int transactionType, long long guildId,
+                                  const signed char* baseParams, const signed char* uniformParams,
+                                  const unsigned int* recipeIds, const wchar_t* uniformName,
+                                  int contractCountLimit,
+                                  const ContractGuildUniformPayment* payments, int paymentCount,
+                                  long long* uniformId, DbTimestamp* registrationTime,
+                                  int* dbRetValue);
+int CacheDB_FinishGuildUniform(long long uniformId, long long guildId);
 int CacheDB_MakeGuildUniform(long long uniformId, long long guildId, unsigned int duration,
                              DbTimestamp* start, DbTimestamp* end);
 int CacheDB_DelegateGuildLeader(long long guildId, long long oldLeader, long long newLeader);
