@@ -691,6 +691,45 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     return ret;
 }
 
+int CacheDB_UpdateMileageDepositState(bool fail, long long id, long long no) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[3] = {0};
+    const wchar_t* fn = fail ? L"CacheDB::UpdateMileageDepositStateToTheDepositFail"
+                             : L"CacheDB::UpdateMileageDepositStateToTheDepositSuccess";
+    const char* sql = fail
+        ? "{?=CALL dbo.usp_UpdateMileageDepositStateToTheDepositFail(?,?)}"
+        : "{?=CALL dbo.usp_UpdateMileageDepositStateToTheDepositSuccess(?,?)}";
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt, (SQLCHAR*)sql, SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(id), 0, &id, sizeof(id), &ind[1]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT,
+                              fail ? SQL_C_SLONG : SQL_C_SBIGINT,
+                              fail ? SQL_INTEGER : SQL_BIGINT,
+                              sizeof(no), 0, &no, sizeof(no), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, fail ? 0x1a64 : 0x1a3f,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", fn, ret);
+            break;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 bool CacheDB_BindRaidDungeon(long long dataId, int progressStep, long long expiration,
                              long long* raidDungeonId, int* dbRetValue) {
     *dbRetValue = -1;

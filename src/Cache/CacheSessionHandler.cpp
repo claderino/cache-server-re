@@ -123,6 +123,8 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[234] = &HandleGamePutCostumeIntoClosetExact;
     g_gameHandlers[237] = &HandleGameTakeCostumeFromClosetExact;
     g_gameHandlers[240] = &HandleGameMakeMileageDepositExact;
+    g_gameHandlers[243] = &HandleGameFinishMileageDepositNotifyExact;
+    g_gameHandlers[244] = &HandleGameFailMileageDepositNotifyExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4677,6 +4679,91 @@ bool HandleGameTakeCostumeFromClosetExact(blood::Session* s, blood::Packet* pack
 bool HandleGameMakeMileageDepositExact(blood::Session* s, blood::Packet* packet) {
     return ClosetFragmentReject(s, packet, L"HandleCacheGame_MakeMileageDepositReq",
                                 0x1175, 0x1181, 0x1183);
+}
+
+bool HandleGameFinishMileageDepositNotifyExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_FinishMileageDepositNotify";
+    LogLine(1, kGameFile, 0x11c4, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 id = 0, successNo = 0;
+    if (raw && usable >= 10) memcpy(&id, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&successNo, raw + 10, 8);
+    if (!raw || usable < 18) {
+        LogLine(0, L"JobContext.cpp", 0xf39, L"[%s], %s; failed to decompose packet",
+                L"job context", L"UpdateMileageDepositStateToTheDepositSuccessJob::Initialize");
+    } else {
+        LogLine(1, L"JobContext.cpp", 0xf3e,
+                L"[%s], %s; decomposed packet, mileageDepositId:%I64u, depositSuccessNo:%I64u",
+                L"job context", L"UpdateMileageDepositStateToTheDepositSuccessJob::Initialize",
+                id, successNo);
+        if (id == 0 || successNo == 0) {
+            LogLine(0, L"JobContext.cpp", 0xf48,
+                    L"[%s], %s; invalid parameter, mileageDepositId:%I64u, depositSuccessNo:%I64u",
+                    L"job context", L"UpdateMileageDepositStateToTheDepositSuccessJob::verifyParameter",
+                    id, successNo);
+        } else {
+            int ret = CacheDB_UpdateMileageDepositState(false, id, successNo);
+            if (ret != 0)
+                LogLine(0, L"JobContext.cpp", 0xf54,
+                        L"[%s], %s; failed to update mileage deposit state to the deposit success, dbRetValue:%d, mileageDepositId:%I64u, depositSuccessNo:%I64u",
+                        L"job context", L"UpdateMileageDepositStateToTheDepositSuccessJob::handleJob",
+                        ret, id, successNo);
+            else
+                LogLine(1, L"JobContext.cpp", 0xf5b,
+                        L"[%s], %s; succeeded to update mileage deposit state to the deposit success, mileageDepositId:%I64u, depositSuccessNo:%I64u",
+                        L"job context", L"UpdateMileageDepositStateToTheDepositSuccessJob::handleJob",
+                        id, successNo);
+        }
+    }
+    LogLine(1, kGameFile, 0x11cf, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameFailMileageDepositNotifyExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_FailMileageDepositNotify";
+    LogLine(1, kGameFile, 0x11d5, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 id = 0;
+    unsigned int errorNo = 0;
+    if (raw && usable >= 10) memcpy(&id, raw + 2, 8);
+    if (raw && usable >= 14) memcpy(&errorNo, raw + 10, 4);
+    if (!raw || usable < 14) {
+        LogLine(0, L"JobContext.cpp", 0xf76, L"[%s], %s; failed to decompose packet",
+                L"job context", L"UpdateMileageDepositStateToTheDepositFailJob::Initialize");
+    } else {
+        LogLine(1, L"JobContext.cpp", 0xf7b,
+                L"[%s], %s; decomposed packet, mileageDepositId:%I64u, depositErrorNo:%d",
+                L"job context", L"UpdateMileageDepositStateToTheDepositFailJob::Initialize",
+                id, (int)errorNo);
+        if (id == 0) {
+            LogLine(0, L"JobContext.cpp", 0xf85,
+                    L"[%s], %s; invalid parameter, mileageDepositId:%I64u, depositErrorNo:%d",
+                    L"job context", L"UpdateMileageDepositStateToTheDepositFailJob::verifyParameter",
+                    0, (int)errorNo);
+        } else {
+            int ret = CacheDB_UpdateMileageDepositState(true, id, (long long)(int)errorNo);
+            if (ret != 0)
+                LogLine(0, L"JobContext.cpp", 0xf91,
+                        L"[%s], %s; failed to update mileage deposit state to the deposit fail, dbRetValue:%d, mileageDepositId:%I64u, depositErrorNo:%d",
+                        L"job context", L"UpdateMileageDepositStateToTheDepositFailJob::handleJob",
+                        ret, id, (int)errorNo);
+            else
+                LogLine(1, L"JobContext.cpp", 0xf98,
+                        L"[%s], %s; succeeded to update mileage deposit state to the deposit fail, mileageDepositId:%I64u, depositErrorNo:%d",
+                        L"job context", L"UpdateMileageDepositStateToTheDepositFailJob::handleJob",
+                        id, (int)errorNo);
+        }
+    }
+    LogLine(1, kGameFile, 0x11e0, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
 }
 
 } // namespace cached

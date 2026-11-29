@@ -275,6 +275,8 @@ CASES = {
     'bind_raid_dungeon_zero_exp': (254, lambda: struct.pack('<QIQ', 2, 6, 0),
         '060000010300'),
     'bind_raid_dungeon_short': (254, lambda: struct.pack('<Q', 2), 'NONE'),
+    'finish_mileage_deposit_failure': (243, lambda: struct.pack('<QQ', 2, 6), 'NONE'),
+    'fail_mileage_deposit_failure': (244, lambda: struct.pack('<QI', 2, 6), 'NONE'),
     'deposit_guild_bank_manager_proc_fail': (143,
         lambda: struct.pack('<QQ', 2, 171) + wstr('TestGuild') + struct.pack('<I', 1),
         '160091000200000000000000ab000000000000000300'),
