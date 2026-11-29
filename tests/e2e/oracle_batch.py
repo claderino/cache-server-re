@@ -181,6 +181,19 @@ CASES = {
         '16002a000200000000000000ab000000000000000200'),
     'restore_pawn_invalid_count': (49, lambda: struct.pack('<QQ', 2, 171),
         '0e00330002000000000000002700'),
+    'restore_pawn_repeat_multi': (49,
+        lambda: struct.pack('<QQH', 2, 20, 3) +
+                (bytes([2]) + struct.pack('<Q', 777775) + bytes([4])) * 3,
+        '0c0032000200000000000000'),
+    'restore_pawn_repeat_mixed': (49,
+        lambda: struct.pack('<QQH', 2, 20, 3) +
+                (bytes([2]) + struct.pack('<Q', 777775) + bytes([4])) +
+                (bytes([9]) + struct.pack('<Q', 1) + bytes([1])) +
+                (bytes([1]) + struct.pack('<Q', 0) + bytes([1])),
+        '0c0032000200000000000000'),
+    'restore_pawn_repeat_type7': (49,
+        lambda: struct.pack('<QQH', 2, 20, 1) + bytes([7]) + struct.pack('<Q', 5) + bytes([6]),
+        '0c0032000200000000000000'),
     'restore_pawn_invalid_owner': (49, lambda: struct.pack('<QQ', 2, 0),
         '0e00330002000000000000002600'),
     'deposit_guild_bank_manager_proc_fail': (143,
