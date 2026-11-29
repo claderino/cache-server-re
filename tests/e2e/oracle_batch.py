@@ -248,6 +248,8 @@ CASES = {
         lambda: bytes([7]) + struct.pack('<QQ', 6, 2),
         '1700d10007060000000000000002000000000000000200'),
     'retrieve_pc_data_short': (207, lambda: bytes([7]) + struct.pack('<Q', 6), 'NONE'),
+    'load_mileage_retry_list': (248, lambda: struct.pack('<QQ', 2, 6),
+        '0a00f900020000000000'),
     'deposit_guild_bank_manager_proc_fail': (143,
         lambda: struct.pack('<QQ', 2, 171) + wstr('TestGuild') + struct.pack('<I', 1),
         '160091000200000000000000ab000000000000000300'),

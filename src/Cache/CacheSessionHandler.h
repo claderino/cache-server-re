@@ -77,6 +77,7 @@ bool HandleGameLoadUncompletedWarehouseItemAcquisitionExact(blood::Session*, blo
 bool HandleGamePreLoadSeasonContentsCombatRecordExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadRaidDungeonListExact(blood::Session*, blood::Packet*);
 bool HandleGameRetrievePcDataExact(blood::Session*, blood::Packet*);
+bool HandleGameLoadMileageDepositRetryListExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);

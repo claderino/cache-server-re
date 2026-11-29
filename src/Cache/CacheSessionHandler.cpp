@@ -112,6 +112,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[225] = &HandleGamePreLoadSeasonContentsCombatRecordExact;
     g_gameHandlers[251] = &HandleGameLoadRaidDungeonListExact;
     g_gameHandlers[207] = &HandleGameRetrievePcDataExact;
+    g_gameHandlers[248] = &HandleGameLoadMileageDepositRetryListExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4337,6 +4338,31 @@ bool HandleGameRetrievePcDataExact(blood::Session* s, blood::Packet* packet) {
     LogLine(3, kGameFile, 0x1271,
             L"[%s], %s; sent retrieve pc data failure ack, gameTid:0x%I64X, pcId:0x%I64X, selectReason:%d, failReason:%d",
             L"cache packet handler", fn, gameTid, pcId, (int)selectReason, 2);
+    return true;
+}
+
+bool HandleGameLoadMileageDepositRetryListExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_LoadMileageDepositRetryListReq";
+    LogLine(1, kGameFile, 0x1224, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    // The retry list is job-resident; with no queued deposits the original sends a
+    // header-only "hiCqqhohqqqqs;" frame (cmd 0xf9, i=2, count=0).
+    unsigned char body[8] = {0xf9, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00};
+    blood::Packet pkt; blood::Packet_Init(&pkt);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = sizeof(body) + 2;
+        memcpy(buf->Fields(), body, sizeof(body));
+        buf->next = NULL;
+        pkt.first = pkt.last = pkt.current = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+    LogLine(3, kGameFile, 0x1241,
+            L"[%s], %s; sent load mileage deposit retry list success ack, retryListCount:%d",
+            L"cache packet handler", fn, 0);
+    LogLine(1, kGameFile, 0x124b, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)packet;
     return true;
 }
 
