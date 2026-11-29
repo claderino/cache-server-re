@@ -42,7 +42,7 @@ The daemon reads `<conf>\cached.config.xml`, connects to the SQL Server named by
   to the original copy running on separate test ports (`..\analysis\e2e_result.md`).
 - Live e2e on offsets 20301/20302 with `BlGame01_RE`: **6/6 PASS**
   (`..\tests\e2e\e2e_client.py`).
-- Deterministic oracle batch: **140/140 PASS**, including byte-exact frames for
+- Deterministic oracle batch: **144/144 PASS**, including byte-exact frames for
   RestorePawn (49), UpdateSeasonGuildCombatRecord (104), AbandonGuildUniform (173/179),
   LoadUncompletedWarehouseItemAcquisition (204), RetrievePcData (207),
   ChangeCharacterAppearance/Sex/Race (213/216/219), PreLoadSeasonContentsCombatRecord (225),
