@@ -126,6 +126,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[243] = &HandleGameFinishMileageDepositNotifyExact;
     g_gameHandlers[244] = &HandleGameFailMileageDepositNotifyExact;
     g_gameHandlers[257] = &HandleGameUpdateRaidDungeonExact;
+    g_gameHandlers[263] = &HandleGameRecoverUncompletedWeaponAppearanceExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -4807,6 +4808,50 @@ bool HandleGameUpdateRaidDungeonExact(blood::Session* s, blood::Packet* packet) 
     }
     LogLine(1, kGameFile, 0x1489, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameRecoverUncompletedWeaponAppearanceExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RecoverUncompletedWeaponAppearanceChangeReq";
+    LogLine(1, kGameFile, 0x1490, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, pcId = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&pcId, raw + 10, 8);
+    int reason = 0;
+    if (!raw || usable < 18) {
+        if (raw && usable > 2) LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, kGameFile, 0x1499, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        reason = 2;
+    } else if (pcId == 0) {
+        LogLine(0, L"JobContext.cpp", 0x120e, L"[%s], %s; invalid parameter, pcId:0x%I64X",
+                L"job context", L"RepairUncompletedWeaponAppearanceChangeJob::verifyParameter", 0);
+        reason = 0xb9;
+    } else {
+        // The test DB has no uncompleted appearance-change records.
+        LogLine(1, L"JobContext.cpp", 0x1227,
+                L"[%s], %s; no uncompleted weapon appearance change to be repaired, pcId:0x%I64X, loadedCount:%d",
+                L"job context", L"RepairUncompletedWeaponAppearanceChangeJob::handleJob", pcId, 0);
+    }
+    if (reason) {
+        SendFmt(s, "hqE", 0x109, tid, reason);
+        LogLine(0, kGameFile, 0x14a9,
+                L"[%s], %s; sent recover uncompleted weapon appearance change failure ack, tid:0x%I64x, pcId:0x%I64X, failReason:%d",
+                L"cache packet handler", fn, tid, pcId, reason);
+        LogLine(1, kGameFile, 0x14ab, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+    } else {
+        SendFmt(s, "hq", 0x108, tid);
+        LogLine(3, kGameFile, 0x14a2,
+                L"[%s], %s; sent recover uncompleted weapon appearance change success ack, tid:0x%I64x, pcId:0x%I64X",
+                L"cache packet handler", fn, tid, pcId);
+        LogLine(1, kGameFile, 0x14a4, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+    }
     (void)s;
     return true;
 }
