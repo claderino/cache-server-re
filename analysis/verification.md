@@ -203,6 +203,7 @@ Raw output: `analysis/e2e_result.md`.
 | LeaveCraftUnion (306) | `"hqqc"` success (removes row), no-row case, invalid pc, short packet | dedicated `usp_LeaveCraftUnion` wrapper with exact (typo-preserved) log text; reply+log+DB state SAME (cmp_leave_union.py) |
 | RecoverUncompletedCraft (309) | `"hqqh"` success (rollback+rollforward), invalid pc, short packet | two dedicated 3/4-param proc wrappers with TransactionType=20 (recovered from decomp); reply+log+DB state SAME (cmp_recover_craft.py) |
 | RetryTakeDuelBotTrainingRoomReward (291) | `"hqq"` success (empty list), invalid tid/pc, negative pc DB failure, short packet | `usp_LoadIncompletionDuelBotTrainingRoomReward` wrapper; reply+log SAME |
+| RetryTakeAchievementReward (342) | `"hqq"` success, invalid/negative pc, short packet | `usp_LoadIncompletionAchievementReward` wrapper; reproduces original's quirk of sending a failure ack followed by a success ack on verify/DB failure; reply+log SAME |
 
 ## Known scope limits
 

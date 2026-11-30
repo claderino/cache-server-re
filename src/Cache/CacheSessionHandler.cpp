@@ -135,6 +135,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[306] = &HandleGameLeaveCraftUnionExact;
     g_gameHandlers[309] = &HandleGameRecoverUncompletedCraftExact;
     g_gameHandlers[291] = &HandleGameRetryTakeDuelBotTrainingRoomRewardExact;
+    g_gameHandlers[342] = &HandleGameRetryTakeAchievementRewardExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5297,6 +5298,58 @@ bool HandleGameRetryTakeDuelBotTrainingRoomRewardExact(blood::Session* s, blood:
                 L"cache packet handler", fn, 0);
     }
     LogLine(1, kGameFile, RTD_END, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameRetryTakeAchievementRewardExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RetryTakeAchievementRewardReq";
+    LogLine(1, kGameFile, 0x1716, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, pcId = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&pcId, raw + 10, 8);
+    if (!raw || usable < 18) {
+        if (raw && usable > 2) LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, kGameFile, 0x171e, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqqE", 0x158, tid, pcId, 4);
+        LogLine(1, kGameFile, 0x1720, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    int reason = 0;
+    if (tid == 0 || pcId == 0) {
+        LogLine(0, L"JobContext.cpp", 0x19ca,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"LoadIncompletionAchievementRewardJob::verifyParameter",
+                tid, pcId);
+        reason = 0xd2;
+    } else {
+        int ret = CacheDB_LoadIncompletionAchievementReward((long long)pcId);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x19d6,
+                    L"[%s], %s; failed to load incompletion achievement reward, dbRetValue:%d, gameTid:0x%I64X, pcId:%I64X",
+                    L"job context", L"LoadIncompletionAchievementRewardJob::handleJob",
+                    ret, tid, pcId);
+            reason = 3;
+        }
+    }
+    if (reason) {
+        // The original sends the failure ack and then falls through to the success ack.
+        SendFmt(s, "hqqE", 0x158, tid, pcId, reason);
+        LogLine(0, kGameFile, 0x1727,
+                L"[%s], %s; sent retry take achievement reward failure ack, failReason:%d",
+                L"cache packet handler", fn, reason);
+    }
+    SendFmt(s, "hqq", 0x157, tid, pcId);
+    LogLine(3, kGameFile, 0x172c,
+            L"[%s], %s; sent retry take achievement reward success ack, retryListCount:%d",
+            L"cache packet handler", fn, 0);
+    LogLine(1, kGameFile, 0x172e, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
