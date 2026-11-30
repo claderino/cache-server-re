@@ -137,6 +137,14 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[291] = &HandleGameRetryTakeDuelBotTrainingRoomRewardExact;
     g_gameHandlers[342] = &HandleGameRetryTakeAchievementRewardExact;
     g_gameHandlers[312] = &HandleGameTencentLoadGuildMemberListExact;
+    g_gameHandlers[315] = &HandleGameTencentLoadQQGroupMemberListExact;
+    g_gameHandlers[318] = &HandleGameTencentRetrieveCharacterQQIDExact;
+    g_gameHandlers[321] = &HandleGameTencentCreateGuildExact;
+    g_gameHandlers[324] = &HandleGameTencentJoinGuildExact;
+    g_gameHandlers[327] = &HandleGameTencentBindingQQGroupExact;
+    g_gameHandlers[330] = &HandleGameTencentUnbindingQQGroupExact;
+    g_gameHandlers[333] = &HandleGameTencentChangeQQGroupMemberBindingStatusExact;
+    g_gameHandlers[339] = &HandleGameFinishTakeAchievementRewardExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5388,6 +5396,230 @@ bool HandleGameTencentLoadGuildMemberListExact(blood::Session* s, blood::Packet*
             L"[%s], %s; sent load guild member list failure ack, failReason:2, guildId:0x%I64X, loadedGuildMemberCount:%d",
             L"cache packet handler", fn, guildId, (int)loadedCount);
     LogLine(1, kGameFile, 0x181c, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+// Best-effort replay of the Tencent-only handlers. With publisher=garena (7) the
+// original rejects these at verifyParameter (reason 2); these handlers reproduce the
+// observed decompose-failure / publisher-guard replies, logs and reason codes. The
+// full Tencent-only job bodies (QQ group APIs) are not implemented — see TODO.md.
+static void SendTencentFailBody(blood::Session* s, unsigned short cmd,
+                                unsigned long long tid, bool hasSecond,
+                                unsigned long long second, int zeros) {
+    std::vector<unsigned char> body;
+    body.push_back((unsigned char)(cmd & 0xff));
+    body.push_back((unsigned char)(cmd >> 8));
+    for (int i = 0; i < 8; ++i) body.push_back((unsigned char)(tid >> (8 * i)));
+    if (hasSecond)
+        for (int i = 0; i < 8; ++i) body.push_back((unsigned char)(second >> (8 * i)));
+    for (int i = 0; i < zeros; ++i) body.push_back(0);
+    body.push_back(2); body.push_back(0); // reason 2
+    blood::Packet pkt; blood::Packet_Init(&pkt);
+    blood::PacketBuffer* buf = blood::PacketBuffer::Acquire();
+    if (buf) {
+        buf->size = (unsigned short)(body.size() + 2);
+        memcpy(buf->Fields(), body.data(), body.size());
+        buf->next = NULL;
+        pkt.first = pkt.last = pkt.current = buf;
+        blood::Session::SendPacketPtr(s, &pkt);
+    }
+}
+
+bool HandleGameTencentLoadQQGroupMemberListExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentLoadQQGroupMemberListReq";
+    LogLine(1, kGameFile, 0x1822, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long guild = 0;
+    if (raw && usable >= 10) memcpy(&guild, raw + 2, 8);
+    if (raw && usable >= 10) {
+        LogLine(1, kGameFile, 0x182f,
+                L"[%s], %s; decomposed packet, guildId:0x%I64X, loadedQQGroupMemberCount:%d",
+                L"cache packet handler", fn, guild, 0);
+        LogLine(0, L"JobContext.cpp", 0x1d90,
+                L"== CRASH == [%s], %s; invalid publisher, currentPublisher:%d",
+                L"job context", L"Tencent_LoadQQGroupMemberListJob::verifyParameter", g_publisherCode);
+        SendFmt(s, "hqE", 0x13d, guild, 2);
+        LogLine(3, kGameFile, 0x184e,
+                L"[%s], %s; sent load qq group member list failure ack, failReason:2, guildId:0x%I64X, loadedQQGroupMemberCount:%d",
+                L"cache packet handler", fn, guild, 0);
+    } else {
+        LogLine(0, kGameFile, 0x182b, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        SendFmt(s, "hqE", 0x13d, guild, 2);
+    }
+    LogLine(1, kGameFile, 0x1850, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentRetrieveCharacterQQIDExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentRetrieveCharacterQQIDReq";
+    LogLine(1, kGameFile, 0x1856, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long tid = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    LogLine(0, L"PacketBuffer.cpp", 0x116, L"length overflow");
+    LogLine(0, kGameFile, 0x1862, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendTencentFailBody(s, 0x140, tid, false, 0, 2);
+    LogLine(3, kGameFile, 0x1873,
+            L"[%s], %s; sent retrieve character info failure ack, failReason:2, gameTid:0x%I64X, characterName:, pcId:0x0, qqId:0x0",
+            L"cache packet handler", fn, tid);
+    LogLine(1, kGameFile, 0x1875, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentCreateGuildExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentCreateGuildReq";
+    LogLine(1, kGameFile, 0x187b, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long tid = 0, guild = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&guild, raw + 10, 8);
+    LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+    LogLine(0, kGameFile, 0x188f, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendTencentFailBody(s, 0x143, tid, true, guild, 22);
+    LogLine(3, kGameFile, 0x18a0,
+            L"[%s], %s; sent create guild failure ack, failReason:2, gameTid:0x%I64X, guildId:0x%I64X, guildType:0, faction:0, guildName:, guildLeaderPcId:0x0, guildLeaderName:, staffCaptainGradeAuthority:0, elderGradeAuthority:0, generalGradeAuthority:0, lowerGradeAuthority:0, qqId:0x0",
+            L"cache packet handler", fn, tid, guild);
+    LogLine(1, kGameFile, 0x18a2, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentJoinGuildExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentJoinGuildReq";
+    LogLine(1, kGameFile, 0x18a8, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long tid = 0, guild = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&guild, raw + 10, 8);
+    LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+    LogLine(0, kGameFile, 0x18b6, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendTencentFailBody(s, 0x146, tid, true, guild, 18);
+    LogLine(3, kGameFile, 0x18c7,
+            L"[%s], %s; sent join guild failure ack, failReason:2, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x0, grade:0, joinType:0, qqId:0x0",
+            L"cache packet handler", fn, tid, guild);
+    LogLine(1, kGameFile, 0x18c9, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentBindingQQGroupExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentBindingQQGroupReq";
+    LogLine(1, kGameFile, 0x18cf, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long tid = 0, guild = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&guild, raw + 10, 8);
+    LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+    LogLine(0, kGameFile, 0x18dc, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendTencentFailBody(s, 0x149, tid, true, guild, 17);
+    LogLine(3, kGameFile, 0x18ed,
+            L"[%s], %s; sent link qq group failure ack, failReason:2, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x0, qqGroupId:0x0, linkReason:0",
+            L"cache packet handler", fn, tid, guild);
+    LogLine(1, kGameFile, 0x18ef, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentUnbindingQQGroupExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentUnbindingQQGroupReq";
+    LogLine(1, kGameFile, 0x18f5, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long tid = 0, guild = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&guild, raw + 10, 8);
+    LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+    LogLine(0, kGameFile, 0x1901, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendTencentFailBody(s, 0x14c, tid, true, guild, 16);
+    LogLine(3, kGameFile, 0x1912,
+            L"[%s], %s; sent unlink qq group failure ack, failReason:2, gameTid:0x%I64X, guildId:0x%I64X, pcId:0x0, qqGroupId:0x0",
+            L"cache packet handler", fn, tid, guild);
+    LogLine(1, kGameFile, 0x1914, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentChangeQQGroupMemberBindingStatusExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentChangeQQGroupMemberBindingStatusReq";
+    LogLine(1, kGameFile, 0x191a, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long tid = 0, qqId = 0;
+    if (raw && usable >= 10) memcpy(&tid, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&qqId, raw + 10, 8);
+    LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+    LogLine(0, kGameFile, 0x1926, L"[%s], %s; failed to decompose packet",
+            L"cache packet handler", fn);
+    SendTencentFailBody(s, 0x14f, tid, true, qqId, 9);
+    LogLine(3, kGameFile, 0x1936,
+            L"[%s], %s; sent change qq message subscription failure ack, failReason:2, gameTid:0x%I64X, qqId:0x%I64X, qqGroupId:0x0, messageSubscription:0, guildId:0x0",
+            L"cache packet handler", fn, tid, qqId);
+    LogLine(1, kGameFile, 0x1938, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameFinishTakeAchievementRewardExact(blood::Session* s, blood::Packet* packet) {
+    // Best-effort: reproduces the observed failure path (no seed row for the
+    // achievement reward, so the proc returns 1). See TODO.md.
+    const wchar_t* fn = L"HandleCacheGame_FinishTakeAchievementRewardReq";
+    LogLine(1, kGameFile, 0x1700, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    unsigned long long pcDbId = 0, transactionId = 0;
+    short achievementId = 0, rewardStep = 0;
+    if (raw && usable >= 10) memcpy(&pcDbId, raw + 2, 8);
+    if (raw && usable >= 18) memcpy(&transactionId, raw + 10, 8);
+    if (raw && usable >= 20) { memcpy(&achievementId, raw + 18, 2); memcpy(&rewardStep, raw + 20, 2); }
+    if (!raw || usable < 22) {
+        if (raw && usable > 2) LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, L"JobContext.cpp", 0x1956,
+                L"[%s], %s; failed to decompose finish take achievement reward packet",
+                L"job context", L"FinishTakeAchievementRewardJob::Initialize");
+        LogLine(1, kGameFile, 0x1710, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, L"JobContext.cpp", 0x1956,
+            L"[%s], %s; decomposed packet, pcDbId:0X%I64X, transactionId:0X%I64X, achievementId:%d, rewardStep:%d",
+            L"job context", L"FinishTakeAchievementRewardJob::Initialize",
+            pcDbId, transactionId, (int)achievementId, (int)rewardStep);
+    LogLine(0, L"JobContext.cpp", 0x1990,
+            L"[%s], %s; failed to finish take achievement reward job, dbRetValue:1, pcDbId:0X%I64X, transactionId:0X%I64X, achievementId:%d, rewardStep:%d",
+            L"job context", L"FinishTakeAchievementRewardJob::handleJob",
+            pcDbId, transactionId, (int)achievementId, (int)rewardStep);
+    SendFmt(s, "hqiE", 0x155, pcDbId, (unsigned int)transactionId, 3);
+    LogLine(1, kGameFile, 0x1710, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;

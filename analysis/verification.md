@@ -205,6 +205,8 @@ Raw output: `analysis/e2e_result.md`.
 | RetryTakeDuelBotTrainingRoomReward (291) | `"hqq"` success (empty list), invalid tid/pc, negative pc DB failure, short packet | `usp_LoadIncompletionDuelBotTrainingRoomReward` wrapper; reply+log SAME |
 | RetryTakeAchievementReward (342) | `"hqq"` success, invalid/negative pc, short packet | `usp_LoadIncompletionAchievementReward` wrapper; reproduces original's quirk of sending a failure ack followed by a success ack on verify/DB failure; reply+log SAME |
 | TencentLoadGuildMemberList (312) | `"hq"` with garena publisher (7) | reproduces original's publisher guard failure (reason 2) with exact JobContext crash log and 0x13a `hqE` reply; reply+log SAME |
+| Tencent family (315/318/321/324/327/330/333) | 16-byte probe payloads | **best-effort**: reproduces the observed decompose-failure and publisher-guard replies (exact bytes), log lines/levels and reason 2; the Tencent-only job bodies (QQ group APIs) are NOT implemented — see `TODO.md` |
+| FinishTakeAchievementReward (339) | all-0x02 payload | **best-effort**: reproduces the observed failure reply and JobContext logs; the real proc completion path is not implemented — see `TODO.md` |
 
 ## Known scope limits
 
