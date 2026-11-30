@@ -98,6 +98,7 @@ int CacheDB_LoadSeasonContentsRankingLog(long long pcId);
 int CacheDB_UpdateDuelBotTrainingRoomScore(bool isInsert, long long pcId, short version,
                                            short job, const unsigned char* grades);
 int CacheDB_AbortCraft(long long pcId, long long craftId);
+int CacheDB_JoinCraftUnion(long long pcId, unsigned char unionType, unsigned char quota);
 struct DbTimestamp { short year; unsigned short month, day, hour, minute, second; unsigned int fraction; };
 struct ContractGuildUniformPayment { int itemDataId; short itemLevel; int itemAmount; };
 // sub_32660 CacheDB__ContractGuildUniform: 122 ODBC placeholders (1 return + 121 args).

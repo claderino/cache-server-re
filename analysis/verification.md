@@ -199,6 +199,7 @@ Raw output: `analysis/e2e_result.md`.
 | LoadSeasonContentsRankingLogList (275) | `"hqq"` success (empty list), invalid pc, short packet | `usp_LoadSeasonContentsRankingLog` wrapper; header-only 0x114 reply, 0x115 failure ack and exact logs; reply+log SAME |
 | UpdateDuelBotTrainingRoomScore (285) | `"hqqhhQhh" + 20 grades`, update/insert branches, invalid pc, short packet | dedicated 23-param `usp_Update/InsertDuelBotTrainingRoomScore` wrappers with exact 20-field JobContext logs; reply+log+DB state SAME (cmp285.py, DB restored between daemons) |
 | AbortCraft (300) | `"hqqq"` success (seeded in-progress craft), no-such-craft DB failure, invalid pc, short packet | dedicated `usp_AbortCraft` wrapper with exact CacheDB/JobContext logs; reply+log+DB state SAME (cmp_abort_craft.py, DB restored between daemons) |
+| JoinCraftUnion (303) | `"hqqch"` success, quota failure, invalid pc, short packet | dedicated `usp_JoinCraftUnion` wrapper (3 placeholders), signed unionType/quota in logs, exact reason 0x16/3; reply+log+DB state SAME (cmp_join_union.py) |
 
 ## Known scope limits
 

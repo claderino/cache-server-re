@@ -131,6 +131,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[275] = &HandleGameLoadSeasonContentsRankingLogListExact;
     g_gameHandlers[285] = &HandleGameUpdateDuelBotTrainingRoomScoreExact;
     g_gameHandlers[300] = &HandleGameAbortCraftExact;
+    g_gameHandlers[303] = &HandleGameJoinCraftUnionExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5065,6 +5066,62 @@ bool HandleGameAbortCraftExact(blood::Session* s, blood::Packet* packet) {
                 L"job context", L"AbortCraftJob::ReplySuccess", tid, pcId, craftId);
     }
     LogLine(1, kGameFile, 0x179f, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameJoinCraftUnionExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_JoinCraftUnionReq";
+    #define JCU_TYPE (int)(signed char)unionType
+    #define JCU_QUOTA (int)(signed char)quota
+    LogLine(1, kGameFile, 0x17a6, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    unsigned char unionType = 0, quota = 0;
+    if (!blood::Packet_Decompose(packet, "hqqch", &cmd, &tid, &pcId, &unionType, &quota)) {
+        LogLine(0, L"JobContext.cpp", 0x1ab2,
+                L"[%s], %s; fail to decompose, tid:0x%I64X, pcId:0x%I64X, unionType:%d, quota:%d",
+                L"job context", L"JoinCraftUnionJob::Initialize", tid, pcId, JCU_TYPE, JCU_QUOTA);
+        LogLine(1, kGameFile, 0x17ae, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, L"JobContext.cpp", 0x1ab6,
+            L"[%s], %s; initialize ok, tid:0x%I64X, pcId:0x%I64X, unionType:%d, quota:%d",
+            L"job context", L"JoinCraftUnionJob::Initialize", tid, pcId, JCU_TYPE, JCU_QUOTA);
+    int reason = 0;
+    if (pcId == 0 || unionType < 1 || unionType > 9 || quota < 1) {
+        LogLine(0, L"JobContext.cpp", 0x1adc,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X, unionType:%d, quota:%d",
+                L"job context", L"JoinCraftUnionJob::verifyParameter",
+                tid, pcId, JCU_TYPE, JCU_QUOTA);
+        reason = 0x16;
+    } else {
+        int ret = CacheDB_JoinCraftUnion((long long)pcId, unionType, quota);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x1ae8,
+                    L"[%s], %s; failed to join craft union, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X, unionType:%d, quota:%d",
+                    L"job context", L"JoinCraftUnionJob::handleJob", ret, tid, pcId,
+                    JCU_TYPE, JCU_QUOTA);
+            reason = 3;
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqqcE", 0x131, tid, pcId, unionType, reason);
+        LogLine(1, L"JobContext.cpp", 0x1ad2,
+                L"[%s], %s; sent join craft union failure ack, tid:0x%I64X, pcId:0x%I64X, unionType:%d, quota:%d, failReason:%d",
+                L"job context", L"JoinCraftUnionJob::ReplyFailure",
+                tid, pcId, JCU_TYPE, JCU_QUOTA, reason);
+    } else {
+        SendFmt(s, "hqqc", 0x130, tid, pcId, unionType);
+        LogLine(1, L"JobContext.cpp", 0x1ac4,
+                L"[%s], %s; sent join craft union ok ack, tid:0x%I64X, pcId:0x%I64X, unionType:%d, quota:%d",
+                L"job context", L"JoinCraftUnionJob::ReplySuccess",
+                tid, pcId, JCU_TYPE, JCU_QUOTA);
+    }
+    LogLine(1, kGameFile, 0x17b7, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
