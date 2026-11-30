@@ -101,6 +101,7 @@ bool HandleGameLeaveCraftUnionExact(blood::Session*, blood::Packet*);
 bool HandleGameRecoverUncompletedCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameRetryTakeDuelBotTrainingRoomRewardExact(blood::Session*, blood::Packet*);
 bool HandleGameRetryTakeAchievementRewardExact(blood::Session*, blood::Packet*);
+bool HandleGameTencentLoadGuildMemberListExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);

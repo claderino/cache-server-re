@@ -334,6 +334,8 @@ CASES = {
         '1400570102000000000000000600000000000000'),
     'retry_achievement_reward_short': (342, lambda: struct.pack('<Q', 2),
         '16005801020000000000000000000000000000000400'),
+    'tencent_load_guild_member_publisher': (312, lambda: struct.pack('<QQ', 2, 6),
+        '0e003a0102000000000000000200'),
     'deposit_guild_bank_manager_proc_fail': (143,
         lambda: struct.pack('<QQ', 2, 171) + wstr('TestGuild') + struct.pack('<I', 1),
         '160091000200000000000000ab000000000000000300'),

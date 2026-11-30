@@ -691,6 +691,10 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     return ret;
 }
 
+bool CachePublisherIsTencent() {
+    return g_publisherCode == 1;
+}
+
 int CacheDB_LoadIncompletionAchievementReward(long long pcId) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return -1;

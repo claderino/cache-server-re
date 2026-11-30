@@ -104,6 +104,8 @@ int CacheDB_RollbackRegisterCraft(long long pcId);
 int CacheDB_RollforwardTakeCraft(long long pcId, short maxRewardExp);
 int CacheDB_LoadIncompletionDuelBotTrainingRoomReward(long long pcId);
 int CacheDB_LoadIncompletionAchievementReward(long long pcId);
+// Tencent-only handlers fail verifyParameter immediately under publisher=garena (7).
+bool CachePublisherIsTencent();
 struct DbTimestamp { short year; unsigned short month, day, hour, minute, second; unsigned int fraction; };
 struct ContractGuildUniformPayment { int itemDataId; short itemLevel; int itemAmount; };
 // sub_32660 CacheDB__ContractGuildUniform: 122 ODBC placeholders (1 return + 121 args).

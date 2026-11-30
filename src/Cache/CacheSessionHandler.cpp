@@ -136,6 +136,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[309] = &HandleGameRecoverUncompletedCraftExact;
     g_gameHandlers[291] = &HandleGameRetryTakeDuelBotTrainingRoomRewardExact;
     g_gameHandlers[342] = &HandleGameRetryTakeAchievementRewardExact;
+    g_gameHandlers[312] = &HandleGameTencentLoadGuildMemberListExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5350,6 +5351,43 @@ bool HandleGameRetryTakeAchievementRewardExact(blood::Session* s, blood::Packet*
             L"[%s], %s; sent retry take achievement reward success ack, retryListCount:%d",
             L"cache packet handler", fn, 0);
     LogLine(1, kGameFile, 0x172e, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameTencentLoadGuildMemberListExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_TencentLoadGuildMemberListReq";
+    LogLine(1, kGameFile, 0x17ee, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 guildId = 0;
+    short loadedCount = 0;
+    if (raw && usable >= 10) memcpy(&guildId, raw + 2, 8);
+    if (!raw || usable < 10) {
+        LogLine(0, kGameFile, 0x17f7, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+    } else {
+        LogLine(1, kGameFile, 0x17fb,
+                L"[%s], %s; decomposed packet, guildId:0x%I64X, loadedGuildMemberCount:%d",
+                L"cache packet handler", fn, guildId, (int)loadedCount);
+        if (CachePublisherIsTencent())
+            LogLine(0, L"JobContext.cpp", 0x1d0c,
+                    L"[%s], %s; invalid parameter, guildId:0x%I64X, loadedGuildMemberCount:%d",
+                    L"job context", L"Tencent_LoadGuildMemberListJob::verifyParameter",
+                    guildId, (int)loadedCount);
+        else
+            LogLine(0, L"JobContext.cpp", 0x1d05,
+                    L"== CRASH == [%s], %s; invalid publisher, currentPublisher:%d",
+                    L"job context", L"Tencent_LoadGuildMemberListJob::verifyParameter",
+                    g_publisherCode);
+    }
+    SendFmt(s, "hqE", 0x13a, guildId, 2);
+    LogLine(3, kGameFile, 0x181a,
+            L"[%s], %s; sent load guild member list failure ack, failReason:2, guildId:0x%I64X, loadedGuildMemberCount:%d",
+            L"cache packet handler", fn, guildId, (int)loadedCount);
+    LogLine(1, kGameFile, 0x181c, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
