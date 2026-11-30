@@ -130,6 +130,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[272] = &HandleGameRetryTakeRankingRewardExact;
     g_gameHandlers[275] = &HandleGameLoadSeasonContentsRankingLogListExact;
     g_gameHandlers[285] = &HandleGameUpdateDuelBotTrainingRoomScoreExact;
+    g_gameHandlers[300] = &HandleGameAbortCraftExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5017,6 +5018,55 @@ bool HandleGameUpdateDuelBotTrainingRoomScoreExact(blood::Session* s, blood::Pac
     }
     LogLine(1, kGameFile, 0x1632, L"[%s], %s; <END PACKET HANDLER>", L"cache packet handler", fn);
     (void)dbFail; (void)s;
+    return true;
+}
+
+bool HandleGameAbortCraftExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_AbortCraftReq";
+    LogLine(1, kGameFile, 0x178e, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0, craftId = 0;
+    if (!blood::Packet_Decompose(packet, "hqqq", &cmd, &tid, &pcId, &craftId)) {
+        LogLine(0, L"JobContext.cpp", 0x1bea,
+                L"[%s], %s; fail to decompose, tid:0x%I64X, pcId:0x%I64X, craftId:0x%I64X",
+                L"job context", L"AbortCraftJob::Initialize", tid, pcId, craftId);
+        LogLine(1, kGameFile, 0x1796, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, L"JobContext.cpp", 0x1bee,
+            L"[%s], %s; initialize ok, tid:0x%I64X, pcId:0x%I64X, craftId:0x%I64X",
+            L"job context", L"AbortCraftJob::Initialize", tid, pcId, craftId);
+    int reason = 0;
+    if (pcId == 0 || craftId == 0) {
+        LogLine(0, L"JobContext.cpp", 0x1c12,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X, craftId:0x%I64X",
+                L"job context", L"AbortCraftJob::verifyParameter", tid, pcId, craftId);
+        reason = 4;
+    } else {
+        int ret = CacheDB_AbortCraft((long long)pcId, (long long)craftId);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x1c1e,
+                    L"[%s], %s; failed to abort craft, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X, craftId:0x%I64X",
+                    L"job context", L"AbortCraftJob::handleJob", ret, tid, pcId, craftId);
+            reason = 3;
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqqqE", 0x12e, tid, pcId, craftId, reason);
+        LogLine(1, L"JobContext.cpp", 0x1c0a,
+                L"[%s], %s; sent abort craft failure ack, tid:0x%I64X, pcId:0x%I64X, craftId:0x%I64X, failReason:%d",
+                L"job context", L"AbortCraftJob::ReplyFailure", tid, pcId, craftId, reason);
+    } else {
+        SendFmt(s, "hqqq", 0x12d, tid, pcId, craftId);
+        LogLine(1, L"JobContext.cpp", 0x1bfc,
+                L"[%s], %s; sent abort craft ok ack, tid:0x%I64X, pcId:0x%I64X, craftId:0x%I64X",
+                L"job context", L"AbortCraftJob::ReplySuccess", tid, pcId, craftId);
+    }
+    LogLine(1, kGameFile, 0x179f, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
     return true;
 }
 

@@ -95,6 +95,7 @@ bool HandleGameRecoverUncompletedWeaponAppearanceExact(blood::Session*, blood::P
 bool HandleGameRetryTakeRankingRewardExact(blood::Session*, blood::Packet*);
 bool HandleGameLoadSeasonContentsRankingLogListExact(blood::Session*, blood::Packet*);
 bool HandleGameUpdateDuelBotTrainingRoomScoreExact(blood::Session*, blood::Packet*);
+bool HandleGameAbortCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);
