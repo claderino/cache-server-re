@@ -200,6 +200,7 @@ Raw output: `analysis/e2e_result.md`.
 | UpdateDuelBotTrainingRoomScore (285) | `"hqqhhQhh" + 20 grades`, update/insert branches, invalid pc, short packet | dedicated 23-param `usp_Update/InsertDuelBotTrainingRoomScore` wrappers with exact 20-field JobContext logs; reply+log+DB state SAME (cmp285.py, DB restored between daemons) |
 | AbortCraft (300) | `"hqqq"` success (seeded in-progress craft), no-such-craft DB failure, invalid pc, short packet | dedicated `usp_AbortCraft` wrapper with exact CacheDB/JobContext logs; reply+log+DB state SAME (cmp_abort_craft.py, DB restored between daemons) |
 | JoinCraftUnion (303) | `"hqqch"` success, quota failure, invalid pc, short packet | dedicated `usp_JoinCraftUnion` wrapper (3 placeholders), signed unionType/quota in logs, exact reason 0x16/3; reply+log+DB state SAME (cmp_join_union.py) |
+| LeaveCraftUnion (306) | `"hqqc"` success (removes row), no-row case, invalid pc, short packet | dedicated `usp_LeaveCraftUnion` wrapper with exact (typo-preserved) log text; reply+log+DB state SAME (cmp_leave_union.py) |
 
 ## Known scope limits
 

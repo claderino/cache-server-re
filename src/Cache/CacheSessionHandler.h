@@ -97,6 +97,7 @@ bool HandleGameLoadSeasonContentsRankingLogListExact(blood::Session*, blood::Pac
 bool HandleGameUpdateDuelBotTrainingRoomScoreExact(blood::Session*, blood::Packet*);
 bool HandleGameAbortCraftExact(blood::Session*, blood::Packet*);
 bool HandleGameJoinCraftUnionExact(blood::Session*, blood::Packet*);
+bool HandleGameLeaveCraftUnionExact(blood::Session*, blood::Packet*);
 bool HandleGameCreateCharacterExact(blood::Session*, blood::Packet*);
 bool HandleGameDepositGuildBankByManagerExact(blood::Session*, blood::Packet*);
 bool HandleGameDonateCraftNormalExact(blood::Session*, blood::Packet*);

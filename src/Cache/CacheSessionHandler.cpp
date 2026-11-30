@@ -132,6 +132,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[285] = &HandleGameUpdateDuelBotTrainingRoomScoreExact;
     g_gameHandlers[300] = &HandleGameAbortCraftExact;
     g_gameHandlers[303] = &HandleGameJoinCraftUnionExact;
+    g_gameHandlers[306] = &HandleGameLeaveCraftUnionExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5122,6 +5123,62 @@ bool HandleGameJoinCraftUnionExact(blood::Session* s, blood::Packet* packet) {
                 tid, pcId, JCU_TYPE, JCU_QUOTA);
     }
     LogLine(1, kGameFile, 0x17b7, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameLeaveCraftUnionExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_LeaveCraftUnionReq";
+    LogLine(1, kGameFile, 0x17bd, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    unsigned char unionType = 0;
+    if (!blood::Packet_Decompose(packet, "hqqc", &cmd, &tid, &pcId, &unionType)) {
+        LogLine(0, L"JobContext.cpp", 0x1b10,
+                L"[%s], %s; fail to decompose, tid:0x%I64X, pcId:0x%I64X, unionType:%d",
+                L"job context", L"LeaveCraftUnionJob::Initialize",
+                tid, pcId, (int)(signed char)unionType);
+        LogLine(1, kGameFile, 0x17c5, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, L"JobContext.cpp", 0x1b14,
+            L"[%s], %s; initialize ok, tid:0x%I64X, pcId:0x%I64X, unionType:%d",
+            L"job context", L"LeaveCraftUnionJob::Initialize",
+            tid, pcId, (int)(signed char)unionType);
+    int reason = 0;
+    if (pcId == 0 || (signed char)unionType < 1 || (signed char)unionType > 9) {
+        LogLine(0, L"JobContext.cpp", 0x1b3a,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X, unionType:%d",
+                L"job context", L"LeaveCraftUnionJob::verifyParameter",
+                tid, pcId, (int)(signed char)unionType);
+        reason = 0x16;
+    } else {
+        int ret = CacheDB_LeaveCraftUnion((long long)pcId, unionType);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x1b46,
+                    L"[%s], %s; failed to laeve craft union, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X, unionType:%d",
+                    L"job context", L"LeaveCraftUnionJob::handleJob", ret, tid, pcId,
+                    (int)(signed char)unionType);
+            reason = 3;
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqqcE", 0x134, tid, pcId, unionType, reason);
+        LogLine(1, L"JobContext.cpp", 0x1b30,
+                L"[%s], %s; sent join craft union failure ack, tid:0x%I64X, pcId:0x%I64X, unionType:%d, failReason:%d",
+                L"job context", L"LeaveCraftUnionJob::ReplyFailure",
+                tid, pcId, (int)(signed char)unionType, reason);
+    } else {
+        SendFmt(s, "hqqc", 0x133, tid, pcId, unionType);
+        LogLine(1, L"JobContext.cpp", 0x1b22,
+                L"[%s], %s; sent join craft union ok ack, tid:0x%I64X, pcId:0x%I64X, unionType:%d",
+                L"job context", L"LeaveCraftUnionJob::ReplySuccess",
+                tid, pcId, (int)(signed char)unionType);
+    }
+    LogLine(1, kGameFile, 0x17ce, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
