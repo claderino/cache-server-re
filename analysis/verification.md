@@ -202,6 +202,7 @@ Raw output: `analysis/e2e_result.md`.
 | JoinCraftUnion (303) | `"hqqch"` success, quota failure, invalid pc, short packet | dedicated `usp_JoinCraftUnion` wrapper (3 placeholders), signed unionType/quota in logs, exact reason 0x16/3; reply+log+DB state SAME (cmp_join_union.py) |
 | LeaveCraftUnion (306) | `"hqqc"` success (removes row), no-row case, invalid pc, short packet | dedicated `usp_LeaveCraftUnion` wrapper with exact (typo-preserved) log text; reply+log+DB state SAME (cmp_leave_union.py) |
 | RecoverUncompletedCraft (309) | `"hqqh"` success (rollback+rollforward), invalid pc, short packet | two dedicated 3/4-param proc wrappers with TransactionType=20 (recovered from decomp); reply+log+DB state SAME (cmp_recover_craft.py) |
+| RetryTakeDuelBotTrainingRoomReward (291) | `"hqq"` success (empty list), invalid tid/pc, negative pc DB failure, short packet | `usp_LoadIncompletionDuelBotTrainingRoomReward` wrapper; reply+log SAME |
 
 ## Known scope limits
 

@@ -134,6 +134,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[303] = &HandleGameJoinCraftUnionExact;
     g_gameHandlers[306] = &HandleGameLeaveCraftUnionExact;
     g_gameHandlers[309] = &HandleGameRecoverUncompletedCraftExact;
+    g_gameHandlers[291] = &HandleGameRetryTakeDuelBotTrainingRoomRewardExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5244,6 +5245,58 @@ bool HandleGameRecoverUncompletedCraftExact(blood::Session* s, blood::Packet* pa
                 tid, pcId, (int)maxRewardExp);
     }
     LogLine(1, kGameFile, 0x17e5, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameRetryTakeDuelBotTrainingRoomRewardExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RetryTakeDuelBotTrainingRoomRewardReq";
+    #define RTD_END 0x16a7
+    LogLine(1, kGameFile, 0x168d, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    const unsigned char* raw = packet && packet->current ? packet->current->fields : NULL;
+    int usable = packet && packet->current ? (int)packet->current->size - 2 : 0;
+    blood::u64 tid = 0, pcId = 0;
+    if (!raw || usable < 18) {
+        if (raw && usable > 2) LogLine(0, L"PacketBuffer.cpp", 0x19d, L"Decompose overflow.");
+        LogLine(0, kGameFile, 0x1695, L"[%s], %s; failed to decompose packet",
+                L"cache packet handler", fn);
+        LogLine(1, kGameFile, RTD_END, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    memcpy(&tid, raw + 2, 8);
+    memcpy(&pcId, raw + 10, 8);
+    int reason = 0;
+    if (tid == 0 || pcId == 0) {
+        LogLine(0, L"JobContext.cpp", 0x191f,
+                L"[%s], %s; invalid parameter, gameTid:0x%I64X, pcId:0x%I64X",
+                L"job context", L"LoadIncompletionDuelBotTrainingRoomRewardJob::verifyParameter",
+                tid, pcId);
+        reason = 199;
+    } else {
+        int ret = CacheDB_LoadIncompletionDuelBotTrainingRoomReward((long long)pcId);
+        if (ret != 0) {
+            LogLine(0, L"JobContext.cpp", 0x192b,
+                    L"[%s], %s; failed to load incompletion duelbot training room reward, dbRetValue:%d, gameTid:0x%I64X, pcId:%I64X",
+                    L"job context", L"LoadIncompletionDuelBotTrainingRoomRewardJob::handleJob",
+                    ret, tid, pcId);
+            reason = 3;
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqqE", 0x125, tid, pcId, reason);
+        LogLine(0, kGameFile, 0x16a4,
+                L"[%s], %s; sent retry take duelbot training room reward failure ack, failReason:%d",
+                L"cache packet handler", fn, reason);
+    } else {
+        SendFmt(s, "hqq", 0x124, tid, pcId);
+        LogLine(3, kGameFile, 0x169e,
+                L"[%s], %s; sent retry take duelbot training room reward success ack, retryListCount:%d",
+                L"cache packet handler", fn, 0);
+    }
+    LogLine(1, kGameFile, RTD_END, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
