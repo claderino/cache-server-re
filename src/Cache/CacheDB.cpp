@@ -691,6 +691,77 @@ int CacheDB_AbandonGuildUniform(long long guildId, long long uniformId, long lon
     return ret;
 }
 
+int CacheDB_RollbackRegisterCraft(long long pcId) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[4] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_RollbackToRegisterCraft(?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[1]);
+        if (!RcOk(rc)) break;
+        int txType = 20; // original binds 0x14 as TransactionType
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(txType), 0, &txType, sizeof(txType), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, 0x288f,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::RollbackRegisterCraft", ret);
+            break;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
+int CacheDB_RollforwardTakeCraft(long long pcId, short maxRewardExp) {
+    DbTransaction* tx = GetTransaction(1);
+    if (!tx) return -1;
+    int ret = -1;
+    SQLLEN ind[4] = {0};
+    do {
+        SQLRETURN rc = SQLPrepareA(tx->stmt,
+            (SQLCHAR*)"{?=CALL dbo.usp_RollforwardToTakeCraft(?,?,?)}", SQL_NTS);
+        if (!RcOk(rc)) break;
+        tx->prepared = true;
+        rc = SQLBindParameter(tx->stmt, 1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(ret), 0, &ret, sizeof(ret), &ind[0]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT,
+                              sizeof(pcId), 0, &pcId, sizeof(pcId), &ind[1]);
+        if (!RcOk(rc)) break;
+        int txType = 20; // original binds 0x14 as TransactionType
+        rc = SQLBindParameter(tx->stmt, 3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER,
+                              sizeof(txType), 0, &txType, sizeof(txType), &ind[2]);
+        if (!RcOk(rc)) break;
+        rc = SQLBindParameter(tx->stmt, 4, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT,
+                              sizeof(maxRewardExp), 0, &maxRewardExp, sizeof(maxRewardExp), &ind[3]);
+        if (!RcOk(rc)) break;
+        rc = SQLExecute(tx->stmt);
+        if (!RcOk(rc)) {
+            LogDiagV(SQL_HANDLE_STMT, tx->stmt, L"SQLExecute()", 0xba);
+            LogLine(0, kAppFile, 0x297c,
+                    L"[%s], %s; failed to execute stored procedure, dbRetValue:%d",
+                    L"cache db", L"CacheDB::RollforwardTakeCraft", ret);
+            break;
+        }
+        tx->colsBound = true;
+    } while (false);
+    ReleaseTransaction(tx);
+    return ret;
+}
+
 int CacheDB_LeaveCraftUnion(long long pcId, unsigned char unionType) {
     DbTransaction* tx = GetTransaction(1);
     if (!tx) return -1;

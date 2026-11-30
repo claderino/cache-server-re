@@ -133,6 +133,7 @@ void CacheGameChannelMgr_Init() {
     g_gameHandlers[300] = &HandleGameAbortCraftExact;
     g_gameHandlers[303] = &HandleGameJoinCraftUnionExact;
     g_gameHandlers[306] = &HandleGameLeaveCraftUnionExact;
+    g_gameHandlers[309] = &HandleGameRecoverUncompletedCraftExact;
     g_gameHandlers[16] = &HandleGameCreateCharacterExact;
     g_gameHandlers[143] = &HandleGameDepositGuildBankByManagerExact;
     g_gameHandlers[155] = &HandleGameDonateCraftNormalExact;
@@ -5179,6 +5180,70 @@ bool HandleGameLeaveCraftUnionExact(blood::Session* s, blood::Packet* packet) {
                 tid, pcId, (int)(signed char)unionType);
     }
     LogLine(1, kGameFile, 0x17ce, L"[%s], %s; <END PACKET HANDLER>",
+            L"cache packet handler", fn);
+    (void)s;
+    return true;
+}
+
+bool HandleGameRecoverUncompletedCraftExact(blood::Session* s, blood::Packet* packet) {
+    const wchar_t* fn = L"HandleCacheGame_RecoverUncompletedCraftReq";
+    LogLine(1, kGameFile, 0x17d4, L"[%s], %s; <BEGIN PACKET HANDLER>",
+            L"cache packet handler", fn);
+    blood::u16 cmd = 0;
+    blood::u64 tid = 0, pcId = 0;
+    short maxRewardExp = 0;
+    if (!blood::Packet_Decompose(packet, "hqqh", &cmd, &tid, &pcId, &maxRewardExp)) {
+        LogLine(0, L"JobContext.cpp", 0x1c47,
+                L"[%s], %s; fail to decompose, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d",
+                L"job context", L"RecoverUncompletedCraftJob::Initialize",
+                tid, pcId, (int)maxRewardExp);
+        LogLine(1, kGameFile, 0x17dc, L"[%s], %s; <END PACKET HANDLER>",
+                L"cache packet handler", fn);
+        return true;
+    }
+    LogLine(1, L"JobContext.cpp", 0x1c4b,
+            L"[%s], %s; initialize ok, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d",
+            L"job context", L"RecoverUncompletedCraftJob::Initialize",
+            tid, pcId, (int)maxRewardExp);
+    int reason = 0;
+    if (pcId == 0) {
+        LogLine(0, L"JobContext.cpp", 0x1c6f,
+                L"[%s], %s; invalid parameter, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d",
+                L"job context", L"RecoverUncompletedCraftJob::verifyParameter",
+                tid, 0, (int)maxRewardExp);
+        reason = 4;
+    } else {
+        int ret = CacheDB_RollbackRegisterCraft((long long)pcId);
+        bool rollforward = false;
+        if (ret == 0) { ret = CacheDB_RollforwardTakeCraft((long long)pcId, maxRewardExp); rollforward = true; }
+        if (ret != 0) {
+            if (rollforward)
+                LogLine(0, L"JobContext.cpp", 0x1c81,
+                        L"[%s], %s; failed to rollforward take craft, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d",
+                        L"job context", L"RecoverUncompletedCraftJob::handleJob",
+                        ret, tid, pcId, (int)maxRewardExp);
+            else
+                LogLine(0, L"JobContext.cpp", 0x1c7b,
+                        L"[%s], %s; failed to rollback registration craft, dbRetValue:%d, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d",
+                        L"job context", L"RecoverUncompletedCraftJob::handleJob",
+                        ret, tid, pcId, (int)maxRewardExp);
+            reason = 3;
+        }
+    }
+    if (reason) {
+        SendFmt(s, "hqqE", 0x137, tid, pcId, reason);
+        LogLine(1, L"JobContext.cpp", 0x1c67,
+                L"[%s], %s; sent recover uncompleted craft failure ack, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d, failReason:%d",
+                L"job context", L"RecoverUncompletedCraftJob::ReplyFailure",
+                tid, pcId, (int)maxRewardExp, reason);
+    } else {
+        SendFmt(s, "hqq", 0x136, tid, pcId);
+        LogLine(1, L"JobContext.cpp", 0x1c59,
+                L"[%s], %s; sent recover uncompleted craft ok ack, tid:0x%I64X, pcId:0x%I64X, maxRewardExp:%d",
+                L"job context", L"RecoverUncompletedCraftJob::ReplySuccess",
+                tid, pcId, (int)maxRewardExp);
+    }
+    LogLine(1, kGameFile, 0x17e5, L"[%s], %s; <END PACKET HANDLER>",
             L"cache packet handler", fn);
     (void)s;
     return true;
